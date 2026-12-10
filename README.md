@@ -87,7 +87,7 @@ conta técnica do profile-gamer (`PROFILE_GAMER_BOT_EMAIL` / `PROFILE_GAMER_BOT_
   compartilhado leva a leitura junto.
 - Sem as duas variáveis, a seção "Leitura da IA" não aparece.
 
-Migration: `supabase/migrations/20261210000000_profile_gamer_ai_readings.sql`.
+Migration: `supabase/migrations/20261210192331_profile_gamer_ai_readings.sql`.
 
 ## Validação (igual ao CI)
 
