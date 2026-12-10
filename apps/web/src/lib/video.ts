@@ -582,6 +582,9 @@ export function pickMimeType(withAudio = false): string | null {
     ? [
         "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
         "video/mp4;codecs=avc1,mp4a.40.2",
+        // Chrome não grava AAC: H.264 + Opus em MP4 (o "video/mp4" puro sai em VP9, que o iPhone não toca).
+        "video/mp4;codecs=avc1.42E01E,opus",
+        "video/mp4;codecs=avc1,opus",
         "video/mp4",
         "video/webm;codecs=vp9,opus",
         "video/webm;codecs=vp8,opus",
