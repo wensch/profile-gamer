@@ -1,4 +1,20 @@
+import { PosterWall } from "@/components/PosterWall";
 import { SearchForm } from "@/components/SearchForm";
+import { getDossier } from "@/lib/steam";
+
+// Revalida o mural de capas de hora em hora.
+export const revalidate = 3600;
+
+async function wallImages(): Promise<string[]> {
+  try {
+    const d = await getDossier("aceitavel");
+    const names = [...d.metrics.top7.map((t) => t.name), ...d.wishlist.slice(0, 60).map((w) => w.name)];
+    const byName = new Map([...d.library, ...d.wishlist].map((g) => [g.name, g.art?.capsule ?? null]));
+    return [...new Set(names.map((n) => byName.get(n)).filter((x): x is string => !!x))].slice(0, 40);
+  } catch {
+    return [];
+  }
+}
 
 const FEATURES = [
   { code: "01", title: "Arquétipo Gamer", text: "Um título único gerado a partir do que você joga e do que deseja." },
@@ -7,12 +23,15 @@ const FEATURES = [
   { code: "04", title: "Padrão 8 ou 80", text: "Imersão total, triagem rápida, caçador de demos e backlog de ouro." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const images = await wallImages();
   return (
-    <main className="mx-auto max-w-6xl px-4">
+    <main className="relative isolate">
+      <PosterWall images={images} />
+      <div className="mx-auto max-w-6xl px-4">
       <section className="relative flex min-h-[calc(100dvh-9rem)] flex-col items-center justify-center py-16 text-center">
         <span className="stamp animate-rise border-accent/40 text-accent">Arquivo aberto · acesso público</span>
-        <h1 className="mt-6 max-w-3xl animate-rise text-4xl leading-tight font-bold tracking-tight text-white [animation-delay:60ms] sm:text-6xl">
+        <h1 className="font-display mt-6 max-w-3xl animate-rise text-4xl leading-tight font-bold tracking-tight text-white [animation-delay:60ms] sm:text-6xl">
           O dossiê de inteligência do seu{" "}
           <span className="bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">perfil gamer</span>
         </h1>
@@ -38,6 +57,7 @@ export default function Home() {
           </div>
         ))}
       </section>
+      </div>
     </main>
   );
 }

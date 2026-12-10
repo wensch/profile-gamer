@@ -331,5 +331,7 @@ export function classifyGame(name: string, tags: string[] = []): PillarId {
   let best: PillarId = "other";
   let bestScore = 2; // limiar mínimo
   for (const [pillar, s] of score) if (s > bestScore) [best, bestScore] = [pillar, s];
+  // "Narrativa & RPG" é o pilar dos jogos de alto orçamento; narrativa indie é autoral.
+  if (best === "narrative" && tags.includes("Indie")) return "indie";
   return best;
 }

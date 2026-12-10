@@ -1,6 +1,7 @@
 // Perfil de demonstração "Aceitavel", montado a partir do dossiê de referência.
 // Permite usar o app inteiro sem STEAM_API_KEY e sem rede.
 import type { RawProfileData } from "../types";
+import { ACEITAVEL_APPIDS } from "./aceitavel.appids";
 import { ACEITAVEL_BACKLOG, ACEITAVEL_PLAYED, ACEITAVEL_WISHLIST } from "./aceitavel.seed";
 
 export const ACEITAVEL_STEAM_ID = "76561198202813957";
@@ -18,10 +19,12 @@ export function buildAceitavelDemo(): RawProfileData {
       vanity: "aceitave1",
       countryCode: "BR",
       createdAt: null,
+      memberSince: "June 20, 2015",
+      location: "Brasil",
     },
     library: [
       ...ACEITAVEL_PLAYED.map(([name, minutes, unlocked, total]) => ({
-        appId: null,
+        appId: ACEITAVEL_APPIDS[name] ?? null,
         name,
         minutes,
         minutesRecent: 0,
@@ -29,10 +32,12 @@ export function buildAceitavelDemo(): RawProfileData {
         achievements: total != null ? { unlocked: unlocked ?? 0, total } : null,
         tags: [],
         reviewPercent: null,
+        reviewCount: null,
         headerImage: null,
+        art: null,
       })),
       ...ACEITAVEL_BACKLOG.map((name) => ({
-        appId: null,
+        appId: ACEITAVEL_APPIDS[name] ?? null,
         name,
         minutes: 0,
         minutesRecent: 0,
@@ -40,11 +45,13 @@ export function buildAceitavelDemo(): RawProfileData {
         achievements: null,
         tags: [],
         reviewPercent: null,
+        reviewCount: null,
         headerImage: null,
+        art: null,
       })),
     ],
     wishlist: ACEITAVEL_WISHLIST.map(([priority, name, priceCents, free]) => ({
-      appId: null,
+      appId: ACEITAVEL_APPIDS[name] ?? null,
       name,
       priority,
       dateAdded: null,
@@ -56,7 +63,9 @@ export function buildAceitavelDemo(): RawProfileData {
       releaseLabel: free === 1 || priceCents != null ? null : "Sem preço / Não lançado",
       tags: [],
       reviewPercent: null,
+        reviewCount: null,
       headerImage: null,
+        art: null,
     })),
     libraryStatus: "ok",
     wishlistStatus: "ok",

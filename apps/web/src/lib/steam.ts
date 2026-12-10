@@ -3,6 +3,7 @@
 import "server-only";
 import {
   analyzeProfile,
+  type GameArt,
   isSteamId64,
   parseSteamInput,
   type Achievements,
@@ -112,6 +113,10 @@ function chunk<T>(arr: T[], size: number): T[][] {
   return out;
 }
 
+/** O mesmo avatar é servido por vários CDNs; usamos um só. */
+const normalizeAvatar = (url: string | null | undefined) =>
+  url ? url.replace(/^https:\/\/avatars\.(fastly|akamai|cloudflare)\.steamstatic\.com\//, "https://avatars.steamstatic.com/") : null;
+
 const xmlTag = (xml: string, tag: string) =>
   xml.match(new RegExp(`<${tag}>\\s*(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?\\s*</${tag}>`))?.[1]?.trim() ?? null;
 
@@ -157,11 +162,13 @@ export async function getPlayerProfile(steamId: string): Promise<PlayerProfile &
       return {
         steamId,
         personaName: p.personaname ?? steamId,
-        avatarUrl: p.avatarfull ?? null,
+        avatarUrl: normalizeAvatar(p.avatarfull),
         profileUrl: p.profileurl ?? `${COMMUNITY}/profiles/${steamId}`,
         vanity,
         countryCode: p.loccountrycode ?? null,
         createdAt: p.timecreated ?? null,
+        memberSince: null,
+        location: null,
         isPublic: p.communityvisibilitystate === 3,
       };
     }
@@ -173,11 +180,13 @@ export async function getPlayerProfile(steamId: string): Promise<PlayerProfile &
     return {
       steamId,
       personaName: xmlTag(xml, "steamID") ?? steamId,
-      avatarUrl: xmlTag(xml, "avatarFull"),
+      avatarUrl: normalizeAvatar(xmlTag(xml, "avatarFull")),
       profileUrl: vanity ? `${COMMUNITY}/id/${vanity}` : `${COMMUNITY}/profiles/${steamId}`,
       vanity: vanity || null,
       countryCode: null,
       createdAt: null,
+      memberSince: xmlTag(xml, "memberSince"),
+      location: xmlTag(xml, "location"),
       isPublic: xmlTag(xml, "privacyState") === "public",
     };
   });
@@ -197,7 +206,9 @@ interface StoreMeta {
   releaseLabel: string | null;
   tagIds: number[];
   reviewPercent: number | null;
+  reviewCount: number | null;
   headerImage: string | null;
+  art: GameArt | null;
 }
 
 async function getTagNames(): Promise<Map<number, string>> {
@@ -221,10 +232,14 @@ function parseStoreItem(it: any): StoreMeta | null {
   const release = it.release ?? {};
   const comingSoon = !!release.is_coming_soon;
   const assets = it.assets ?? {};
-  const header =
-    assets.asset_url_format && assets.header
-      ? ASSETS + String(assets.asset_url_format).replace("${FILENAME}", assets.header)
-      : null;
+  const asset = (file?: string) =>
+    assets.asset_url_format && file ? ASSETS + String(assets.asset_url_format).replace("${FILENAME}", file) : null;
+  const header = asset(assets.header);
+  const art: GameArt = {
+    header,
+    capsule: asset(assets.library_capsule_2x ?? assets.library_capsule),
+    hero: asset(assets.library_hero ?? assets.hero_capsule),
+  };
   const finalCents = opt?.final_price_in_cents != null ? Number(opt.final_price_in_cents) : null;
   const tagIds: number[] = Array.isArray(it.tags)
     ? [...it.tags].sort((a: any, b: any) => (b.weight ?? 0) - (a.weight ?? 0)).map((t: any) => t.tagid)
@@ -242,7 +257,9 @@ function parseStoreItem(it: any): StoreMeta | null {
     releaseLabel: comingSoon ? (release.coming_soon_display ?? "Em breve") : null,
     tagIds,
     reviewPercent: it.reviews?.summary_filtered?.percent_positive ?? null,
+    reviewCount: it.reviews?.summary_filtered?.review_count ?? null,
     headerImage: header,
+    art,
   };
 }
 
@@ -281,7 +298,9 @@ async function getAppDetails(appId: number): Promise<StoreMeta | null> {
     releaseLabel: d.release_date?.coming_soon ? (d.release_date?.date ?? "Em breve") : null,
     tagIds: [],
     reviewPercent: null,
+    reviewCount: null,
     headerImage: d.header_image ?? null,
+    art: { header: d.header_image ?? null, capsule: null, hero: null },
   };
 }
 
@@ -333,7 +352,9 @@ export async function getWishlist(steamId: string): Promise<{ status: BlockStatu
       releaseLabel: m?.releaseLabel ?? (m?.priceCents == null ? "Sem preço / Não lançado" : null),
       tags: (m?.tagIds ?? []).map((id) => tagNames.get(id)).filter(Boolean) as string[],
       reviewPercent: m?.reviewPercent ?? null,
+      reviewCount: m?.reviewCount ?? null,
       headerImage: m?.headerImage ?? null,
+      art: m?.art ?? null,
     };
   });
   return { status: "ok", items };
@@ -387,7 +408,9 @@ export async function getLibrary(steamId: string): Promise<{ status: BlockStatus
       achievements: ach.get(g.appid) ?? null,
       tags: (m?.tagIds ?? []).map((id) => tagNames.get(id)).filter(Boolean) as string[],
       reviewPercent: m?.reviewPercent ?? null,
+      reviewCount: m?.reviewCount ?? null,
       headerImage: m?.headerImage ?? `https://cdn.akamai.steamstatic.com/steam/apps/${g.appid}/header.jpg`,
+      art: m?.art ?? null,
     };
   });
   return { status: "ok", games };
@@ -396,9 +419,53 @@ export async function getLibrary(steamId: string): Promise<{ status: BlockStatus
 // ----------------------------------------------------------------------------
 // 6. Orquestração: dossiê completo
 
+/**
+ * Demo: os números vêm do dossiê de referência (fixos), mas capas, tags, notas e
+ * avatar são buscados ao vivo na Steam (sem chave). Sem rede, cai no demo puro.
+ */
+async function getEnrichedDemo(): Promise<RawProfileData> {
+  return cached(
+    "demo:aceitavel",
+    async () => {
+      const demo = buildAceitavelDemo();
+      try {
+        const ids = [...demo.library, ...demo.wishlist].map((g) => g.appId).filter((id): id is number => id != null);
+        const [meta, tagNames, profile] = await Promise.all([
+          getStoreMetadata(ids),
+          getTagNames(),
+          getPlayerProfile(demo.profile.steamId).catch(() => null),
+        ]);
+        const enrich = <T extends LibraryGame | WishlistItem>(g: T): T => {
+          const m = g.appId != null ? meta.get(g.appId) : undefined;
+          if (!m) return g;
+          return {
+            ...g,
+            tags: m.tagIds.map((id) => tagNames.get(id)).filter(Boolean) as string[],
+            reviewPercent: m.reviewPercent,
+            reviewCount: m.reviewCount,
+            headerImage: m.headerImage,
+            art: m.art,
+          };
+        };
+        return {
+          ...demo,
+          profile: profile
+            ? { ...demo.profile, avatarUrl: profile.avatarUrl, memberSince: profile.memberSince ?? demo.profile.memberSince }
+            : demo.profile,
+          library: demo.library.map(enrich),
+          wishlist: demo.wishlist.map(enrich),
+        };
+      } catch {
+        return demo;
+      }
+    },
+    6 * 60 * 60 * 1000,
+  );
+}
+
 export async function getRawProfile(input: string): Promise<RawProfileData> {
   const parsed = parseSteamInput(input);
-  if (parsed?.kind === "demo") return buildAceitavelDemo();
+  if (parsed?.kind === "demo") return getEnrichedDemo();
 
   const steamId = await resolveSteamId(input);
   return cached(`raw:${steamId}`, async () => {

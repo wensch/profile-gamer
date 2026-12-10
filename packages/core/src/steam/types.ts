@@ -13,6 +13,15 @@ export interface PlayerProfile {
   vanity: string | null;
   countryCode: string | null;
   createdAt: number | null; // unix (s)
+  memberSince: string | null; // texto livre vindo da Steam (ex.: "June 20, 2015")
+  location: string | null;
+}
+
+/** Artes oficiais da loja (URLs completas). */
+export interface GameArt {
+  header: string | null; // 460x215
+  capsule: string | null; // vertical 600x900 (biblioteca)
+  hero: string | null; // banner largo 1920x620
 }
 
 export interface Achievements {
@@ -29,7 +38,9 @@ export interface LibraryGame {
   achievements: Achievements | null;
   tags: string[]; // nomes de tags da Steam (inglês), mais relevantes primeiro
   reviewPercent: number | null; // % de análises positivas
+  reviewCount: number | null;
   headerImage: string | null;
+  art: GameArt | null;
 }
 
 export interface WishlistItem {
@@ -45,7 +56,9 @@ export interface WishlistItem {
   releaseLabel: string | null;
   tags: string[];
   reviewPercent: number | null;
+  reviewCount: number | null;
   headerImage: string | null;
+  art: GameArt | null;
 }
 
 /** Dados brutos normalizados, antes da análise. */

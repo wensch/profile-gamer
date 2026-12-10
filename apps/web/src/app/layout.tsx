@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 
 const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "Profile Gamer";
@@ -25,7 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
             <Link href="/" className="flex items-center gap-2 text-ink hover:text-white">
               <Logo className="h-6 w-6 text-accent" />
-              <span className="font-mono text-sm font-semibold tracking-[0.2em]">
+              <span className="font-display text-sm font-bold tracking-[0.2em]">
                 PROFILE<span className="text-accent">//</span>GAMER
               </span>
             </Link>

@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  Legend,
+  PolarAngleAxis,
+  PolarGrid,
+  Radar,
+  RadarChart,
   Bar,
   BarChart,
   Cell,
@@ -11,7 +16,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatHours, PILLARS, type Dossier } from "@app/core/steam";
+import { formatHours, PILLARS, PILLAR_ORDER, type Dossier } from "@app/core/steam";
 
 const BAND_COLORS: Record<string, string> = {
   free: "#22c55e",
@@ -105,4 +110,47 @@ export function PriceBandChart({ dossier }: { dossier: Dossier }) {
 
 function Empty({ text }: { text: string }) {
   return <p className="py-10 text-center text-sm text-mute">{text}</p>;
+}
+
+/** "DNA gamer": % das horas vs % da wishlist por pilar. */
+export function PillarRadar({ dossier }: { dossier: Dossier }) {
+  const wishedTotal = dossier.wishedPillars.filter((p) => p.id !== "other").reduce((s, p) => s + p.count, 0);
+  const playedTotal = dossier.playedPillars.filter((p) => p.id !== "other").reduce((s, p) => s + p.minutes, 0);
+  const data = PILLAR_ORDER.filter((id) => id !== "other" && id !== "tools").map((id) => ({
+    pillar: PILLARS[id].short,
+    jogado: playedTotal
+      ? Math.round(((dossier.playedPillars.find((p) => p.id === id)?.minutes ?? 0) / playedTotal) * 100)
+      : 0,
+    desejado: wishedTotal
+      ? Math.round(((dossier.wishedPillars.find((p) => p.id === id)?.count ?? 0) / wishedTotal) * 100)
+      : 0,
+  }));
+  return (
+    <div className="h-[340px] w-full">
+      <ResponsiveContainer>
+        <RadarChart data={data} outerRadius="72%">
+          <PolarGrid stroke="#2a475e" />
+          <PolarAngleAxis dataKey="pillar" tick={{ fill: "#8f98a0", fontSize: 11 }} />
+          <Radar
+            name="Horas jogadas"
+            dataKey="jogado"
+            stroke="#66c0f4"
+            fill="#66c0f4"
+            fillOpacity={0.35}
+            isAnimationActive={false}
+          />
+          <Radar
+            name="Wishlist"
+            dataKey="desejado"
+            stroke="#f59e0b"
+            fill="#f59e0b"
+            fillOpacity={0.2}
+            isAnimationActive={false}
+          />
+          <Legend wrapperStyle={{ fontSize: 12, color: "#c7d5e0" }} />
+          <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v}%`, ""]} />
+        </RadarChart>
+      </ResponsiveContainer>
+    </div>
+  );
 }

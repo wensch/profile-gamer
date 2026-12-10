@@ -44,9 +44,12 @@ const ACCLAIMED = [
 const ACCLAIMED_KEYS = ACCLAIMED.map(normalizeTitle);
 
 function isAcclaimed(g: LibraryGame): boolean {
-  if (g.reviewPercent != null) return g.reviewPercent >= GOLDEN_MIN_REVIEW;
   const n = normalizeTitle(g.name);
-  return ACCLAIMED_KEYS.some((k) => n === k || n.startsWith(k + " "));
+  const inList = ACCLAIMED_KEYS.some((k) => n === k || n.startsWith(k + " "));
+  if (g.reviewPercent == null) return inList;
+  // Com nota da Steam: excepcional (95%+) ou clássico consagrado bem avaliado.
+  const popular = (g.reviewCount ?? 0) >= 10_000;
+  return (popular && g.reviewPercent >= GOLDEN_MIN_REVIEW) || (inList && g.reviewPercent >= 80);
 }
 
 export function formatHours(minutes: number): string {
@@ -152,12 +155,16 @@ function buildArchetype(
   insights: Insight[],
   name: string,
 ): Archetype {
-  const real = (id: PillarId) => id !== "other";
+  const real = (id: PillarId) => id !== "other" && id !== "tools";
   const primary = played.find((p) => real(p.id))?.id ?? wished.find((p) => real(p.id))?.id ?? "other";
-  const soul =
-    wished.find((p) => real(p.id) && p.id !== primary)?.id ??
-    played.find((p) => real(p.id) && p.id !== primary)?.id ??
-    primary;
+  // "Alma" = o que deseja muito além do que já joga (maior saldo wishlist% - horas%).
+  const wishedTotal = wished.filter((p) => real(p.id)).reduce((s, p) => s + p.count, 0);
+  const playedTotal = played.filter((p) => real(p.id)).reduce((s, p) => s + p.minutes, 0);
+  const gap = (id: PillarId) =>
+    (wishedTotal ? (wished.find((p) => p.id === id)?.count ?? 0) / wishedTotal : 0) -
+    (playedTotal ? (played.find((p) => p.id === id)?.minutes ?? 0) / playedTotal : 0);
+  const candidates = [...new Set([...wished, ...played].map((p) => p.id))].filter((id) => real(id) && id !== primary);
+  const soul = candidates.sort((a, b) => gap(b) - gap(a))[0] ?? primary;
 
   const title = `${NOUN[primary]} ${ADJECTIVE[primary]} com Alma de ${NOUN[soul]}`;
 
@@ -307,7 +314,7 @@ export function analyzeProfile(raw: RawProfileData): Dossier {
     .sort((a, b) => Number(!!b.full) - Number(!!a.full));
   const golden = library
     .filter((g) => g.minutes === 0 && !DEMO_RE.test(g.name) && isAcclaimed(g))
-    .sort((a, b) => (b.reviewPercent ?? 0) - (a.reviewPercent ?? 0));
+    .sort((a, b) => (b.reviewCount ?? 0) - (a.reviewCount ?? 0) || (b.reviewPercent ?? 0) - (a.reviewPercent ?? 0));
   const family = playedList
     .filter((g) => g.minutes <= FAMILY_MAX_MINUTES && !DEMO_RE.test(g.name))
     .map((g) => ({ g, w: findInWishlist(g.name) }))

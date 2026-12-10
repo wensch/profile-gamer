@@ -13,12 +13,16 @@
   --color-mute: #8f98a0;
   --color-danger: #f87171;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-scan: scan 6s linear infinite;
   --animate-glow: glow 2.4s ease-in-out infinite;
+  --animate-spin-slow: spin 8s linear infinite;
+  --animate-shimmer: shimmer 5s ease-in-out infinite;
+  --animate-drift: drift 24s ease-in-out infinite alternate;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(8px); }
@@ -27,6 +31,14 @@
   @keyframes scan {
     from { transform: translateY(-100%); }
     to { transform: translateY(100%); }
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-120%) skewX(-18deg); }
+    55%, 100% { transform: translateX(220%) skewX(-18deg); }
+  }
+  @keyframes drift {
+    from { transform: scale(1.08) translate3d(0, 0, 0); }
+    to { transform: scale(1.16) translate3d(-2%, -1%, 0); }
   }
   @keyframes glow {
     0%, 100% { box-shadow: 0 0 0 1px rgb(245 158 11 / 0.35), 0 0 12px -2px rgb(245 158 11 / 0.35); }
@@ -86,6 +98,28 @@
     border-bottom-width: 2px;
     border-right-width: 2px;
     border-bottom-right-radius: 6px;
+  }
+  /* Pôster com leve elevação no hover */
+  .poster {
+    @apply relative overflow-hidden rounded-xl bg-panel ring-1 ring-white/5 transition duration-300 ease-out;
+    box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.9);
+  }
+  .poster:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 26px 50px -20px rgb(26 159 255 / 0.35);
+  }
+  .poster-gold {
+    box-shadow: 0 0 0 2px rgb(245 158 11 / 0.75), 0 18px 40px -18px rgb(245 158 11 / 0.55);
+  }
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(199 213 224 / 0.35);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
   .section-code {
     @apply font-mono text-[11px] tracking-[0.25em] text-accent/80 uppercase;

@@ -2,18 +2,21 @@
 
 // Um único componente cliente recebe o dossiê: o payload (biblioteca + wishlist)
 // viaja uma vez só do servidor para o navegador.
-import { formatBRL, type Dossier } from "@app/core/steam";
+import type { Dossier } from "@app/core/steam";
 import { Section } from "@/components/ui/Section";
-import { HoursByPillarChart, PriceBandChart } from "./Charts";
+import { DossierProvider } from "@/lib/art";
+import { HoursByPillarChart, PillarRadar, PriceBandChart } from "./Charts";
 import { ExportBar } from "./ExportBar";
 import { Explorer } from "./Explorer";
+import { HallOfFame, TrophyRoom } from "./HallOfFame";
 import { Insights } from "./Insights";
 import { MetricsGrid } from "./MetricsGrid";
-import { PlayedPillars, WishedPillars } from "./Pillars";
-import { PlayerCard } from "./PlayerCard";
+import { HotRadar, PlayedPillars, WishedPillars } from "./Pillars";
+import { ProfileHero } from "./ProfileHero";
 import { StatusBanner } from "./StatusBanner";
 
 const NAV = [
+  ["hall", "Hall da Fama"],
   ["raio-x", "Raio-X"],
   ["pilares", "Pilares"],
   ["wishlist", "Wishlist"],
@@ -27,15 +30,17 @@ export function DossierView({ dossier, shareUrl }: { dossier: Dossier; shareUrl:
   const hasWishlist = dossier.wishlist.length > 0;
 
   return (
-    <main className="mx-auto max-w-6xl space-y-12 px-4 py-8">
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Seções" className="no-print flex flex-wrap gap-1">
+    <DossierProvider dossier={dossier}>
+      <ProfileHero />
+
+      <div className="no-print z-20 border-b border-line/40 bg-void/85 backdrop-blur-md md:sticky md:top-14">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+          <nav aria-label="Seções" className="no-scrollbar flex gap-1 overflow-x-auto">
             {NAV.map(([id, label]) => (
               <a
                 key={id}
                 href={`#${id}`}
-                className="rounded px-2.5 py-1 font-mono text-[11px] tracking-wider text-mute uppercase hover:bg-panel hover:text-accent"
+                className="shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-mute transition hover:bg-panel hover:text-accent"
               >
                 {label}
               </a>
@@ -43,115 +48,108 @@ export function DossierView({ dossier, shareUrl }: { dossier: Dossier; shareUrl:
           </nav>
           <ExportBar dossier={dossier} shareUrl={shareUrl} />
         </div>
-        <StatusBanner dossier={dossier} />
-        <PlayerCard dossier={dossier} />
       </div>
 
-      <Section id="raio-x" code="01" title="Raio-X Numérico da Conta" subtitle="As métricas que definem o comportamento.">
-        <MetricsGrid dossier={dossier} />
-      </Section>
+      <main className="mx-auto max-w-6xl space-y-20 px-4 py-10">
+        <StatusBanner dossier={dossier} />
 
-      <Section
-        id="pilares"
-        code="02"
-        title="Os Pilares do Jogador"
-        subtitle="Onde as horas realmente vão: jogos agrupados por afinidade mecânica e temática."
-      >
-        {hasLibrary ? (
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-            <div className="dossier-card p-5">
-              <div className="mb-2 text-xs text-mute">Distribuição de horas por pilar</div>
-              <HoursByPillarChart dossier={dossier} />
+        {hasLibrary && (
+          <Section id="hall" code="01" title="Hall da Fama" subtitle="Os 7 jogos que mais receberam horas da vida.">
+            <HallOfFame />
+            <div className="mt-6">
+              <TrophyRoom />
             </div>
+          </Section>
+        )}
+
+        <Section id="raio-x" code="02" title="Raio-X Numérico" subtitle="As métricas que definem o comportamento.">
+          <MetricsGrid dossier={dossier} />
+        </Section>
+
+        <Section
+          id="pilares"
+          code="03"
+          title="Os Pilares do Jogador"
+          subtitle="Onde as horas realmente vão: jogos agrupados por afinidade mecânica e temática."
+        >
+          <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
             <div className="dossier-card p-5">
-              <div className="font-mono text-[10px] tracking-[0.25em] text-gold/90">LEITURA DO ARQUÉTIPO</div>
-              <p className="mt-2 text-lg font-semibold text-white">{dossier.archetype.title}</p>
-              <p className="mt-3 text-sm leading-relaxed text-ink">{dossier.archetype.description}</p>
-              {m.perfectGames.length > 0 && (
-                <div className="mt-4 border-t border-line/50 pt-4">
-                  <div className="text-xs text-mute">Platinas de honra (100% das conquistas)</div>
-                  <ul className="mt-2 flex flex-wrap gap-1.5">
-                    {m.perfectGames.slice(0, 8).map((g) => (
-                      <li
-                        key={g.name}
-                        className="animate-glow rounded border border-gold/50 bg-gold/10 px-2 py-0.5 text-xs text-gold"
-                      >
-                        ★ {g.name} <span className="font-mono opacity-80">{g.achievements.unlocked}/{g.achievements.total}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              <div className="text-xs tracking-wide text-mute uppercase">DNA gamer: o que joga × o que deseja</div>
+              <PillarRadar dossier={dossier} />
+            </div>
+            <div className="dossier-card flex flex-col p-5">
+              <div className="text-xs tracking-wide text-mute uppercase">Horas por pilar</div>
+              {hasLibrary ? (
+                <HoursByPillarChart dossier={dossier} />
+              ) : (
+                <p className="py-10 text-sm text-mute">Biblioteca indisponível para este perfil.</p>
               )}
             </div>
           </div>
-        ) : (
-          <p className="text-sm text-mute">Biblioteca indisponível para este perfil.</p>
-        )}
-        {hasLibrary && (
-          <div className="mt-6">
-            <PlayedPillars dossier={dossier} />
+          <div className="dossier-card mt-5 p-6">
+            <div className="font-mono text-[10px] tracking-[0.3em] text-gold">LEITURA DO ARQUÉTIPO</div>
+            <p className="font-display mt-2 text-xl font-bold text-white sm:text-2xl">{dossier.archetype.title}</p>
+            <p className="mt-3 max-w-4xl leading-relaxed text-ink">{dossier.archetype.description}</p>
           </div>
-        )}
-      </Section>
-
-      <Section
-        id="wishlist"
-        code="03"
-        title="O Que Mais Deseja"
-        subtitle={`Padrões da wishlist de ${m.wishlistCount.toLocaleString("pt-BR")} jogos.`}
-      >
-        {hasWishlist ? (
-          <>
-            <div className="grid gap-6 lg:grid-cols-2">
-              <div className="dossier-card p-5">
-                <div className="mb-3 text-xs text-mute">Faixas de preço</div>
-                <PriceBandChart dossier={dossier} />
-              </div>
-              <div className="dossier-card p-5">
-                <div className="text-xs text-mute">Top 10 imediato: o radar mais quente</div>
-                <ol className="mt-3 space-y-1.5">
-                  {dossier.topWishlist.map((t) => (
-                    <li key={t.priority} className="flex items-center gap-3 text-sm">
-                      <span className="w-8 font-mono text-xs text-accent">#{t.priority}</span>
-                      <span className="flex-1 truncate text-ink">{t.name}</span>
-                      <span className="font-mono text-xs text-mute">
-                        {t.priceCents != null ? formatBRL(t.priceCents) : "não lançado"}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-                {m.topExpensive.length > 0 && (
-                  <p className="mt-4 border-t border-line/50 pt-3 text-xs text-mute">
-                    Mais caros:{" "}
-                    {m.topExpensive
-                      .slice(0, 4)
-                      .map((t) => `${t.name} (${formatBRL(t.priceCents)})`)
-                      .join(" · ")}
-                  </p>
-                )}
-              </div>
+          {hasLibrary && (
+            <div className="mt-5">
+              <PlayedPillars />
             </div>
-            <div className="mt-6">
-              <WishedPillars dossier={dossier} />
-            </div>
-          </>
-        ) : (
-          <p className="text-sm text-mute">Wishlist indisponível para este perfil.</p>
-        )}
-      </Section>
+          )}
+        </Section>
 
-      <Section
-        id="insights"
-        code="04"
-        title='Cruzamento Comportamental: o padrão "8 ou 80"'
-        subtitle="Insights detectados automaticamente cruzando horas, demos, notas e wishlist."
-      >
-        <Insights dossier={dossier} />
-      </Section>
+        <Section
+          id="wishlist"
+          code="04"
+          title="O Que Mais Deseja"
+          subtitle={`Padrões da wishlist de ${m.wishlistCount.toLocaleString("pt-BR")} jogos.`}
+        >
+          {hasWishlist ? (
+            <>
+              <div className="mb-2 text-xs tracking-wide text-mute uppercase">Radar mais quente: top 10</div>
+              <HotRadar />
+              <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_1fr]">
+                <div className="dossier-card p-5">
+                  <div className="mb-3 text-xs tracking-wide text-mute uppercase">Faixas de preço</div>
+                  <PriceBandChart dossier={dossier} />
+                </div>
+                <div className="dossier-card p-5">
+                  <div className="text-xs tracking-wide text-mute uppercase">Os mais caros da lista</div>
+                  <ol className="mt-3 space-y-2">
+                    {m.topExpensive.map((t) => (
+                      <li key={t.priority} className="flex items-center gap-3 text-sm">
+                        <span className="w-10 font-mono text-xs text-accent">#{t.priority}</span>
+                        <span className="min-w-0 flex-1 truncate text-ink">{t.name}</span>
+                        <span className="font-mono text-gold">
+                          {(t.priceCents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+              <div className="mt-5">
+                <WishedPillars />
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-mute">Wishlist indisponível para este perfil.</p>
+          )}
+        </Section>
 
-      <Section id="explorador" code="05" title="Explorador" subtitle="Biblioteca e wishlist completas, com busca, filtros e ordenação.">
-        <Explorer dossier={dossier} />
-      </Section>
-    </main>
+        <Section
+          id="insights"
+          code="05"
+          title='O padrão "8 ou 80"'
+          subtitle="Insights detectados cruzando horas, demos, notas e wishlist."
+        >
+          <Insights />
+        </Section>
+
+        <Section id="explorador" code="06" title="Explorador" subtitle="Biblioteca e wishlist completas, com busca, filtros e ordenação.">
+          <Explorer dossier={dossier} />
+        </Section>
+      </main>
+    </DossierProvider>
   );
 }
