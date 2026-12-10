@@ -105,7 +105,9 @@ export function AiReading({ query, initial }: { query: string; initial: AiInitia
       {r.recommendations.length > 0 && (
         <div>
           <div className="mb-3 text-xs tracking-wide text-mute uppercase">Recomendações fora da biblioteca</div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={`grid gap-4 sm:grid-cols-2 ${r.recommendations.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+          >
             {r.recommendations.map((rec) => (
               <RecCard key={rec.name} rec={rec} />
             ))}

@@ -5,9 +5,11 @@ import {
   AI_SYSTEM,
   buildAiPrompt,
   parseAiReading,
+  normalizeTitle,
   type AiReading,
   type Dossier,
 } from "@app/core/steam";
+import { getStoreMetadata } from "@/lib/steam";
 
 // Leitura por IA sem login do visitante: o servidor entra no Supabase com uma
 // conta técnica (só variáveis de servidor, nunca NEXT_PUBLIC_) e chama o ai-gateway.
@@ -162,24 +164,27 @@ export async function getOrCreateReading(dossier: Dossier, ip: string): Promise<
 type SearchItem = { id: number; name: string; tiny_image?: string };
 
 async function withStoreArt(recs: AiReading["recommendations"]): Promise<AiReading["recommendations"]> {
-  return Promise.all(
+  // 1) busca pública para achar o appid; 2) arte oficial pelo mesmo caminho do dossiê
+  //    (os jogos novos usam URLs de arte com hash, então não dá para montar na mão).
+  const withIds = await Promise.all(
     recs.map(async (r) => {
       try {
         const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(r.name)}&cc=BR&l=brazilian`;
         const res = await fetch(url, { signal: AbortSignal.timeout(6000), next: { revalidate: 86_400 } });
         if (!res.ok) return r;
         const items = ((await res.json()) as { items?: SearchItem[] }).items ?? [];
-        const want = r.name.toLowerCase();
-        const hit = items.find((i) => i.name.toLowerCase() === want) ?? items[0];
-        if (!hit) return r;
-        return {
-          ...r,
-          appId: hit.id,
-          image: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${hit.id}/header.jpg`,
-        };
+        const want = normalizeTitle(r.name);
+        const hit = items.find((i) => normalizeTitle(i.name) === want) ?? items[0];
+        return hit ? { ...r, appId: hit.id } : r;
       } catch {
         return r;
       }
     }),
   );
+  const ids = withIds.map((r) => r.appId).filter((id): id is number => typeof id === "number");
+  const meta = ids.length ? await getStoreMetadata(ids).catch(() => new Map()) : new Map();
+  return withIds.map((r) => {
+    const m = r.appId ? meta.get(r.appId) : undefined;
+    return { ...r, image: m?.art?.header ?? m?.headerImage ?? null };
+  });
 }

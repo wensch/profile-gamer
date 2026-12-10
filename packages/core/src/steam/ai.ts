@@ -37,6 +37,7 @@ export const AI_SYSTEM = [
   "Você é um analista de perfis gamer, divertido e perspicaz, que escreve em português do Brasil.",
   "Recebe o resumo de um perfil público da Steam e devolve uma leitura de personalidade gamer.",
   "Baseie-se só nos dados recebidos; não invente horas, conquistas nem jogos que a pessoa tenha.",
+  "Use exatamente os números informados (não arredonde para cima nem exagere).",
   "Tom: leve, específico e elogioso, com humor sem ofensa. Nada de linguagem genérica.",
   "Responda APENAS com um objeto JSON válido, sem markdown e sem texto fora do JSON.",
 ].join(" ");
@@ -49,7 +50,7 @@ const SCHEMA_HINT = `Formato exato da resposta:
  "recommendations": [{"name": "nome oficial do jogo na Steam", "reason": "1 frase ligando ao perfil"}],
  "wishlistPicks": [{"name": "jogo da wishlist", "reason": "por que jogar primeiro"}],
  "roast": "1 ou 2 frases de provocação carinhosa"}
-Regras: 5 recomendações de jogos que NÃO aparecem nas listas abaixo (biblioteca e wishlist); 3 escolhas em wishlistPicks, tiradas da wishlist listada.`;
+Regras: 8 recomendações de jogos que NÃO aparecem nas listas abaixo (biblioteca e wishlist); 3 escolhas em wishlistPicks, tiradas da wishlist listada.`;
 
 function pct(n: number) {
   return `${Math.round(n * 100)}%`;
@@ -76,7 +77,7 @@ export function buildAiPrompt(d: Dossier): string {
 
   if (d.library.length) {
     lines.push(
-      `Biblioteca: ${m.totalGames} jogos, ${m.playedGames} jogados (${pct(m.activationRate)}), ${formatHours(m.totalMinutes)} no total.`,
+      `Biblioteca: ${m.totalGames} jogos, ${m.playedGames} jogados (${pct(m.activationRate)}), ${m.backlogGames} nunca jogados (backlog), ${formatHours(m.totalMinutes)} no total.`,
       `Top 7 concentra ${pct(m.top7Share)} das horas: ${m.top7.map((g) => `${g.name} ${formatHours(g.minutes)}`).join("; ")}`,
       `100% de conquistas: ${m.perfectGames.length} jogos (${m.perfectWeighty} com 10+ conquistas)${m.perfectGames.length ? `: ${joinUntil(m.perfectGames.map((g) => g.name), 300)}` : ""}`,
       `Horas por pilar: ${d.playedPillars
