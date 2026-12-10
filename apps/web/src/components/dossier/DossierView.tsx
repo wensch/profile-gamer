@@ -4,6 +4,7 @@
 // viaja uma vez só do servidor para o navegador.
 import type { Dossier } from "@app/core/steam";
 import { Section } from "@/components/ui/Section";
+import { AiReading, type AiInitial } from "./AiReading";
 import { DossierProvider } from "@/lib/art";
 import { HoursByPillarChart, PillarRadar, PriceBandChart } from "./Charts";
 import { ExportBar } from "./ExportBar";
@@ -16,6 +17,7 @@ import { ProfileHero } from "./ProfileHero";
 import { StatusBanner } from "./StatusBanner";
 
 const NAV = [
+  ["ia", "Leitura da IA"],
   ["hall", "Hall da Fama"],
   ["raio-x", "Raio-X"],
   ["pilares", "Pilares"],
@@ -24,7 +26,19 @@ const NAV = [
   ["explorador", "Explorador"],
 ] as const;
 
-export function DossierView({ dossier, shareUrl }: { dossier: Dossier; shareUrl: string }) {
+export function DossierView({
+  dossier,
+  shareUrl,
+  query,
+  aiEnabled,
+  initialAi,
+}: {
+  dossier: Dossier;
+  shareUrl: string;
+  query: string;
+  aiEnabled: boolean;
+  initialAi: AiInitial;
+}) {
   const m = dossier.metrics;
   const hasLibrary = dossier.library.length > 0;
   const hasWishlist = dossier.wishlist.length > 0;
@@ -36,7 +50,7 @@ export function DossierView({ dossier, shareUrl }: { dossier: Dossier; shareUrl:
       <div className="no-print z-20 border-b border-line/40 bg-void/85 backdrop-blur-md md:sticky md:top-14">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
           <nav aria-label="Seções" className="no-scrollbar flex gap-1 overflow-x-auto">
-            {NAV.map(([id, label]) => (
+            {NAV.filter(([id]) => id !== "ia" || aiEnabled).map(([id, label]) => (
               <a
                 key={id}
                 href={`#${id}`}
@@ -52,6 +66,12 @@ export function DossierView({ dossier, shareUrl }: { dossier: Dossier; shareUrl:
 
       <main className="mx-auto max-w-6xl space-y-20 px-4 py-10">
         <StatusBanner dossier={dossier} />
+
+        {aiEnabled && (
+          <Section id="ia" code="AI" title="Leitura da IA" subtitle="Tipo de gamer, manias e recomendações sob medida.">
+            <AiReading query={query} initial={initialAi} />
+          </Section>
+        )}
 
         {hasLibrary && (
           <Section id="hall" code="01" title="Hall da Fama" subtitle="Os 7 jogos que mais receberam horas da vida.">

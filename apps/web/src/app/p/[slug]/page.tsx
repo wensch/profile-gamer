@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { cache } from "react";
 import { DossierView } from "@/components/dossier/DossierView";
 import { ErrorState } from "@/components/dossier/ErrorState";
+import { aiConfigured, getCachedReading } from "@/lib/ai";
 import { getDossier, SteamError } from "@/lib/steam";
 
 export const maxDuration = 60;
@@ -45,5 +46,21 @@ export default async function DossierPage({ params }: Props) {
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   const shareUrl = `${proto}://${host}/p/${encodeURIComponent(slug)}`;
 
-  return <DossierView dossier={r.dossier} shareUrl={shareUrl} />;
+  // Leitura de IA já gerada (cache). Nunca derruba a página se falhar.
+  const ai = aiConfigured()
+    ? await Promise.race([
+        getCachedReading(r.dossier.profile.steamId).catch(() => null),
+        new Promise<null>((res) => setTimeout(() => res(null), 4000)),
+      ])
+    : null;
+
+  return (
+    <DossierView
+      dossier={r.dossier}
+      shareUrl={shareUrl}
+      query={decodeURIComponent(slug)}
+      aiEnabled={aiConfigured()}
+      initialAi={ai}
+    />
+  );
 }

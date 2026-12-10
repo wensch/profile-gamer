@@ -66,12 +66,28 @@ Steam → Editar perfil → Configurações de privacidade: **Meu perfil** e **D
 |---|---|---|
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | `.env.defaults` / `.env` | Sim (públicas por design) |
 | `STEAM_API_KEY` | `apps/web/.env.development.local` e Vercel | **Nunca** (só `lib/steam.ts`, que importa `server-only`) |
+| `PROFILE_GAMER_BOT_EMAIL`, `PROFILE_GAMER_BOT_PASSWORD` | `apps/web/.env.development.local` e Vercel (Sensitive) | **Nunca** (só `lib/ai.ts`, que importa `server-only`) |
 | `GEMINI_API_KEY` | secret da Edge Function `ai-gateway` | **Nunca** |
 | `service_role` do Supabase | não use | **Nunca** |
 
 - Nunca commite `.env*` reais (o `.gitignore` já bloqueia).
 - O Supabase é compartilhado com outros apps: qualquer tabela futura deve usar o prefixo `profile_gamer_` e ter RLS por `auth.uid()`.
 - O gateway de IA (`ai.ask()`) exige usuário logado e é compartilhado: não republicar sem combinar.
+
+## Leitura por IA (sem login do visitante)
+
+O visitante não faz login. Quem chama o `ai-gateway` é o **servidor**, entrando no Supabase com uma
+conta técnica do profile-gamer (`PROFILE_GAMER_BOT_EMAIL` / `PROFILE_GAMER_BOT_PASSWORD`).
+
+- `packages/core/src/steam/ai.ts`: monta o resumo do dossiê (< 8000 caracteres), pede JSON e valida a resposta
+  (recomendações que já estão na biblioteca são descartadas).
+- `apps/web/src/lib/ai.ts`: login da conta técnica, cache na tabela `profile_gamer_ai_readings`
+  (RLS por `auth.uid()`; 7 dias ou até o perfil mudar), limite de 5 leituras novas por IP/hora e 300 por dia no total.
+- `POST /api/steam/ai { q }`: gera ou devolve do cache. A página do dossiê já mostra a leitura salva, então o link
+  compartilhado leva a leitura junto.
+- Sem as duas variáveis, a seção "Leitura da IA" não aparece.
+
+Migration: `supabase/migrations/20261210000000_profile_gamer_ai_readings.sql`.
 
 ## Validação (igual ao CI)
 
@@ -86,11 +102,11 @@ NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=ci
 cd apps/web && npx vercel link && cd ../..
 pnpm vercel:env        # envia só as variáveis públicas
 ```
-Root Directory = `apps/web`. Depois adicione `STEAM_API_KEY` (e, se quiser, `NEXT_PUBLIC_SITE_URL`) no painel.
+Root Directory = `apps/web`. Depois adicione no painel `STEAM_API_KEY`, `PROFILE_GAMER_BOT_EMAIL` e
+`PROFILE_GAMER_BOT_PASSWORD` (as três como Sensitive) e, se quiser, `NEXT_PUBLIC_SITE_URL`.
 
 ## Próximos passos
 
-- **IA**: leitura narrativa do perfil e recomendações de jogos via `ai.ask()` (o gateway exige login; para visitantes anônimos será preciso combinar uma estratégia, ex. login anônimo do Supabase).
 - **Vídeo**: o `Dossier` em JSON (`/api/steam/analyze`) já é o roteiro estruturado para gerar um vídeo do perfil.
 
 ## Mobile

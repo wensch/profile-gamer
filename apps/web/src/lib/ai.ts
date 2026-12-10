@@ -1,0 +1,185 @@
+import "server-only";
+import { createAiClient, createSupabaseClient, type AppSupabase as SupabaseClient } from "@app/core";
+import {
+  aiInputHash,
+  AI_SYSTEM,
+  buildAiPrompt,
+  parseAiReading,
+  type AiReading,
+  type Dossier,
+} from "@app/core/steam";
+
+// Leitura por IA sem login do visitante: o servidor entra no Supabase com uma
+// conta técnica (só variáveis de servidor, nunca NEXT_PUBLIC_) e chama o ai-gateway.
+
+const TABLE = "profile_gamer_ai_readings";
+const CACHE_DAYS = 7;
+const DAILY_CAP = 300; // leituras novas por dia, somando todos os visitantes
+const IP_LIMIT = 5; // leituras novas por IP por hora
+
+export type AiErrorCode = "AI_NOT_CONFIGURED" | "AI_RATE_LIMITED" | "AI_DAILY_CAP" | "AI_FAILED";
+
+export class AiError extends Error {
+  constructor(
+    public code: AiErrorCode,
+    message: string,
+    public status = 502,
+  ) {
+    super(message);
+    this.name = "AiError";
+  }
+}
+
+export function aiConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
+      process.env.PROFILE_GAMER_BOT_EMAIL &&
+      process.env.PROFILE_GAMER_BOT_PASSWORD,
+  );
+}
+
+// --- Sessão da conta técnica (reaproveitada enquanto o token vale) -----------
+
+let session: { client: SupabaseClient; expiresAt: number } | null = null;
+let signingIn: Promise<SupabaseClient> | null = null;
+
+async function botClient(): Promise<SupabaseClient> {
+  if (!aiConfigured()) throw new AiError("AI_NOT_CONFIGURED", "Leitura por IA não configurada neste servidor.", 503);
+  if (session && session.expiresAt - Date.now() > 60_000) return session.client;
+  if (signingIn) return signingIn;
+
+  signingIn = (async () => {
+    const client = createSupabaseClient({
+      url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      server: true,
+    });
+    const { data, error } = await client.auth.signInWithPassword({
+      email: process.env.PROFILE_GAMER_BOT_EMAIL!,
+      password: process.env.PROFILE_GAMER_BOT_PASSWORD!,
+    });
+    if (error || !data.session) {
+      console.error("profile-gamer: login da conta técnica falhou", error?.message);
+      throw new AiError("AI_NOT_CONFIGURED", "A conta técnica da IA não conseguiu entrar.", 503);
+    }
+    session = { client, expiresAt: (data.session.expires_at ?? 0) * 1000 };
+    return client;
+  })();
+
+  try {
+    return await signingIn;
+  } finally {
+    signingIn = null;
+  }
+}
+
+// --- Limite por IP (memória da instância) ------------------------------------
+
+const hits = new Map<string, number[]>();
+
+function checkIp(ip: string) {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+  if (recent.length >= IP_LIMIT) {
+    throw new AiError("AI_RATE_LIMITED", "Muitas leituras novas em pouco tempo. Tente de novo em uma hora.", 429);
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear();
+}
+
+// --- Cache no Supabase --------------------------------------------------------
+
+type Row = { input_hash: string; reading: AiReading; updated_at: string };
+
+export type AiResult = { reading: AiReading; cached: boolean; updatedAt: string };
+
+/** Só lê do cache (não gasta IA). null se não houver leitura. */
+export async function getCachedReading(steamId: string): Promise<AiResult | null> {
+  if (!aiConfigured()) return null;
+  const client = await botClient();
+  const { data, error } = await client
+    .from(TABLE)
+    .select("input_hash, reading, updated_at")
+    .eq("steam_id", steamId)
+    .maybeSingle<Row>();
+  if (error) {
+    console.error("profile-gamer: leitura do cache falhou", error.message);
+    return null;
+  }
+  return data ? { reading: data.reading, cached: true, updatedAt: data.updated_at } : null;
+}
+
+/** Devolve a leitura do cache se ainda vale; senão gera uma nova. */
+export async function getOrCreateReading(dossier: Dossier, ip: string): Promise<AiResult> {
+  const client = await botClient();
+  const steamId = dossier.profile.steamId;
+  const prompt = buildAiPrompt(dossier);
+  const hash = aiInputHash(prompt);
+
+  const { data: cached } = await client
+    .from(TABLE)
+    .select("input_hash, reading, updated_at")
+    .eq("steam_id", steamId)
+    .maybeSingle<Row>();
+  if (cached) {
+    const ageDays = (Date.now() - Date.parse(cached.updated_at)) / 86_400_000;
+    if (cached.input_hash === hash || ageDays < CACHE_DAYS) {
+      return { reading: cached.reading, cached: true, updatedAt: cached.updated_at };
+    }
+  }
+
+  checkIp(ip);
+  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const { count } = await client.from(TABLE).select("steam_id", { count: "exact", head: true }).gte("updated_at", since);
+  if ((count ?? 0) >= DAILY_CAP) {
+    throw new AiError("AI_DAILY_CAP", "A cota diária de leituras por IA acabou. Volte amanhã!", 429);
+  }
+
+  let reading: AiReading;
+  try {
+    const text = await createAiClient(client).ask(prompt, { system: AI_SYSTEM });
+    reading = parseAiReading(text, dossier);
+  } catch (e) {
+    console.error("profile-gamer: falha na IA", e instanceof Error ? e.message : e);
+    throw new AiError("AI_FAILED", "A IA não conseguiu ler este perfil agora. Tente de novo.", 502);
+  }
+
+  reading = { ...reading, recommendations: await withStoreArt(reading.recommendations) };
+
+  const updatedAt = new Date().toISOString();
+  const { error } = await client
+    .from(TABLE)
+    .upsert({ steam_id: steamId, input_hash: hash, reading, updated_at: updatedAt }, { onConflict: "owner_id,steam_id" });
+  if (error) console.error("profile-gamer: gravação do cache falhou", error.message);
+
+  return { reading, cached: false, updatedAt };
+}
+
+// --- Capas das recomendações (busca pública da loja, sem chave) ---------------
+
+type SearchItem = { id: number; name: string; tiny_image?: string };
+
+async function withStoreArt(recs: AiReading["recommendations"]): Promise<AiReading["recommendations"]> {
+  return Promise.all(
+    recs.map(async (r) => {
+      try {
+        const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(r.name)}&cc=BR&l=brazilian`;
+        const res = await fetch(url, { signal: AbortSignal.timeout(6000), next: { revalidate: 86_400 } });
+        if (!res.ok) return r;
+        const items = ((await res.json()) as { items?: SearchItem[] }).items ?? [];
+        const want = r.name.toLowerCase();
+        const hit = items.find((i) => i.name.toLowerCase() === want) ?? items[0];
+        if (!hit) return r;
+        return {
+          ...r,
+          appId: hit.id,
+          image: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${hit.id}/header.jpg`,
+        };
+      } catch {
+        return r;
+      }
+    }),
+  );
+}
