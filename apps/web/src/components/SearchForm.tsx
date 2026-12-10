@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { parseSteamInput } from "@app/core/steam";
@@ -13,7 +14,7 @@ export function SearchForm({ autoFocus = true }: { autoFocus?: boolean }) {
   function go(raw: string) {
     const parsed = parseSteamInput(raw);
     if (!parsed) {
-      setError("Não reconheci esse perfil. Cole o link do perfil, o apelido ou o SteamID64 (17 dígitos).");
+      setError("Não reconheci esse perfil. Cole o link do perfil, o código de amigo ou o SteamID64.");
       return;
     }
     setError("");
@@ -44,8 +45,11 @@ export function SearchForm({ autoFocus = true }: { autoFocus?: boolean }) {
               setValue(e.target.value);
               if (error) setError("");
             }}
-            placeholder="steamcommunity.com/id/seu-apelido  ou  7656119…"
+            placeholder="Link, código de amigo ou ID"
             autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            enterKeyHint="go"
             spellCheck={false}
             className="h-14 w-full rounded-lg border border-line bg-void-2/90 pr-4 pl-11 font-mono text-sm text-white placeholder:text-mute/60 transition focus:border-accent focus:shadow-[0_0_0_4px_rgb(102_192_244/0.15)] focus:outline-none"
           />
@@ -71,7 +75,9 @@ export function SearchForm({ autoFocus = true }: { autoFocus?: boolean }) {
         >
           ★ Ver Dossiê Exemplo: Aceitavel
         </button>
-        <span className="text-xs">Funciona com qualquer perfil público.</span>
+        <Link href="/como-encontrar" className="text-xs text-accent underline-offset-2 hover:underline">
+          Onde acho meu perfil?
+        </Link>
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import {
   Legend,
   PolarAngleAxis,
@@ -113,11 +115,25 @@ function Empty({ text }: { text: string }) {
 }
 
 /** "DNA gamer": % das horas vs % da wishlist por pilar. */
+function useNarrow(max = 480) {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${max}px)`);
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [max]);
+  return narrow;
+}
+
 export function PillarRadar({ dossier }: { dossier: Dossier }) {
+  const narrow = useNarrow();
   const wishedTotal = dossier.wishedPillars.filter((p) => p.id !== "other").reduce((s, p) => s + p.count, 0);
   const playedTotal = dossier.playedPillars.filter((p) => p.id !== "other").reduce((s, p) => s + p.minutes, 0);
   const data = PILLAR_ORDER.filter((id) => id !== "other" && id !== "tools").map((id) => ({
-    pillar: PILLARS[id].short,
+    // No celular, só a primeira palavra (ex.: "Co-op/Tático" → "Co-op") para não cortar.
+    pillar: narrow ? PILLARS[id].short.split(/[\s/]/)[0] : PILLARS[id].short,
     jogado: playedTotal
       ? Math.round(((dossier.playedPillars.find((p) => p.id === id)?.minutes ?? 0) / playedTotal) * 100)
       : 0,
@@ -126,11 +142,11 @@ export function PillarRadar({ dossier }: { dossier: Dossier }) {
       : 0,
   }));
   return (
-    <div className="h-[340px] w-full">
+    <div className="h-[320px] w-full sm:h-[340px]">
       <ResponsiveContainer>
-        <RadarChart data={data} outerRadius="72%">
+        <RadarChart data={data} outerRadius={narrow ? "62%" : "72%"}>
           <PolarGrid stroke="#2a475e" />
-          <PolarAngleAxis dataKey="pillar" tick={{ fill: "#8f98a0", fontSize: 11 }} />
+          <PolarAngleAxis dataKey="pillar" tick={{ fill: "#8f98a0", fontSize: narrow ? 10 : 11 }} />
           <Radar
             name="Horas jogadas"
             dataKey="jogado"

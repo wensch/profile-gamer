@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { InstallButton } from "@/components/app/InstallButton";
 import { Logo } from "@/components/ui/Logo";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
@@ -16,15 +17,24 @@ export const metadata: Metadata = {
     "Cole seu perfil Steam e receba um dossiê completo: arquétipo gamer, pilares de gênero, padrões de comportamento e raio-x da wishlist.",
   openGraph: { type: "website", siteName: APP_NAME, locale: "pt_BR" },
   twitter: { card: "summary_large_image" },
+  applicationName: APP_NAME,
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#12171f" };
+export const viewport: Viewport = {
+  themeColor: "#12171f",
+  colorScheme: "dark",
+  viewportFit: "cover",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
       <body className="min-h-dvh">
-        <header className="no-print sticky top-0 z-30 border-b border-line/50 bg-void/80 backdrop-blur-md">
+        <header className="no-print pt-safe sticky top-0 z-30 border-b border-line/50 bg-void/80 backdrop-blur-md">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
             <Link href="/" className="flex items-center gap-2 text-ink hover:text-white">
               <Logo className="h-6 w-6 text-accent" />
@@ -32,13 +42,25 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 PROFILE<span className="text-accent">//</span>GAMER
               </span>
             </Link>
-            <Link href="/p/aceitavel" className="font-mono text-xs tracking-widest text-mute hover:text-accent">
-              VER EXEMPLO →
-            </Link>
+            <nav className="flex items-center gap-4">
+              <Link
+                href="/como-encontrar"
+                className="hidden font-mono text-xs tracking-widest text-mute hover:text-accent sm:inline"
+              >
+                ACHAR MEU PERFIL
+              </Link>
+              <Link
+                href="/p/aceitavel"
+                className="hidden font-mono text-xs tracking-widest text-mute hover:text-accent sm:inline"
+              >
+                VER EXEMPLO →
+              </Link>
+              <InstallButton />
+            </nav>
           </div>
         </header>
         {children}
-        <footer className="no-print mx-auto max-w-6xl px-4 py-10 text-center text-xs text-mute">
+        <footer className="no-print mx-auto max-w-6xl px-4 py-10 pb-28 text-center text-xs text-mute md:pb-10">
           Projeto independente, sem afiliação com a Valve. Dados públicos obtidos pela Steam Web API.
         </footer>
       </body>

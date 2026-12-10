@@ -1,4 +1,6 @@
 import { PosterWall } from "@/components/PosterWall";
+import Link from "next/link";
+import { RecentProfiles } from "@/components/RecentProfiles";
 import { SearchForm } from "@/components/SearchForm";
 import { getDossier } from "@/lib/steam";
 
@@ -29,7 +31,7 @@ export default async function Home() {
     <main className="relative isolate">
       <PosterWall images={images} />
       <div className="mx-auto max-w-6xl px-4">
-      <section className="relative flex min-h-[calc(100dvh-9rem)] flex-col items-center justify-center py-16 text-center">
+      <section className="relative flex min-h-[calc(100dvh-9rem)] flex-col items-center justify-center py-10 text-center sm:py-16">
         <span className="stamp animate-rise border-accent/40 text-accent">Arquivo aberto · acesso público</span>
         <h1 className="font-display mt-6 max-w-3xl animate-rise text-4xl leading-tight font-bold tracking-tight text-white [animation-delay:60ms] sm:text-6xl">
           O dossiê de inteligência do seu{" "}
@@ -41,10 +43,14 @@ export default async function Home() {
         </p>
         <div className="mt-10 w-full max-w-2xl animate-rise text-left [animation-delay:180ms]">
           <SearchForm />
+          <RecentProfiles />
         </div>
         <p className="mt-6 max-w-xl text-xs text-mute/80">
           Requisito: em Steam → Editar perfil → Privacidade, deixe <b className="text-ink">Perfil</b> e{" "}
-          <b className="text-ink">Detalhes dos jogos</b> como <b className="text-ink">Público</b>.
+          <b className="text-ink">Detalhes dos jogos</b> como <b className="text-ink">Público</b>.{" "}
+          <Link href="/como-encontrar" className="text-accent underline-offset-2 hover:underline">
+            Passo a passo
+          </Link>
         </p>
       </section>
 

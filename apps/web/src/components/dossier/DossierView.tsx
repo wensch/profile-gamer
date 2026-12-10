@@ -5,6 +5,9 @@
 import type { Dossier } from "@app/core/steam";
 import { Section } from "@/components/ui/Section";
 import { AiReading, type AiInitial } from "./AiReading";
+import { dockIcon, MobileDock, type DockItem } from "./MobileDock";
+import { useEffect, useMemo } from "react";
+import { pushRecent } from "@/lib/recent";
 import { DossierProvider } from "@/lib/art";
 import { HoursByPillarChart, PillarRadar, PriceBandChart } from "./Charts";
 import { ExportBar } from "./ExportBar";
@@ -43,11 +46,33 @@ export function DossierView({
   const hasLibrary = dossier.library.length > 0;
   const hasWishlist = dossier.wishlist.length > 0;
 
+  // Guarda no aparelho para a lista "Vistos recentemente" da home.
+  useEffect(() => {
+    pushRecent({
+      slug: query,
+      name: dossier.profile.personaName,
+      avatar: dossier.profile.avatarUrl,
+      archetype: dossier.archetype.title,
+    });
+  }, [query, dossier.profile.personaName, dossier.profile.avatarUrl, dossier.archetype.title]);
+
+  const dock = useMemo<DockItem[]>(
+    () =>
+      [
+        aiEnabled && { id: "ia", label: "IA", icon: dockIcon("ai") },
+        hasLibrary && { id: "hall", label: "Hall", icon: dockIcon("hall") },
+        { id: "pilares", label: "Pilares", icon: dockIcon("pilares") },
+        hasWishlist && { id: "wishlist", label: "Desejos", icon: dockIcon("wish") },
+        { id: "explorador", label: "Explorar", icon: dockIcon("explorar") },
+      ].filter(Boolean) as DockItem[],
+    [aiEnabled, hasLibrary, hasWishlist],
+  );
+
   return (
     <DossierProvider dossier={dossier}>
       <ProfileHero />
 
-      <div className="no-print z-20 border-b border-line/40 bg-void/85 backdrop-blur-md md:sticky md:top-14">
+      <div className="no-print z-20 hidden border-b border-line/40 bg-void/85 backdrop-blur-md md:sticky md:top-14 md:block">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
           <nav aria-label="Seções" className="no-scrollbar flex gap-1 overflow-x-auto">
             {NAV.filter(([id]) => id !== "ia" || aiEnabled).map(([id, label]) => (
@@ -64,7 +89,9 @@ export function DossierView({
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl space-y-20 px-4 py-10">
+      <MobileDock items={dock} actions={<ExportBar dossier={dossier} shareUrl={shareUrl} variant="sheet" />} />
+
+      <main className="pb-dock mx-auto max-w-6xl space-y-16 px-4 py-8 md:space-y-20 md:py-10">
         <StatusBanner dossier={dossier} />
 
         {aiEnabled && (
