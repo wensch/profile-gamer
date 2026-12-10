@@ -2,6 +2,14 @@
 
 import { useEffect, type ReactNode } from "react";
 
+export const CLOSE_SHEETS = "pg:close-sheets";
+
+/** Fecha os painéis abertos e rola até uma seção da página. */
+export function goToSection(id: string) {
+  window.dispatchEvent(new Event(CLOSE_SHEETS));
+  requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+}
+
 /**
  * Painel que sobe de baixo (padrão de app no celular). No computador vira um cartão no canto
  * ou, com `wide`, uma janela centralizada e larga (ex.: o editor de vídeo).
@@ -23,10 +31,13 @@ export function Sheet({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
+    // Um atalho de dentro do painel (ex.: "ir para a leitura da IA") fecha todos os painéis.
+    window.addEventListener(CLOSE_SHEETS, onClose);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener(CLOSE_SHEETS, onClose);
       document.body.style.overflow = prev;
     };
   }, [open, onClose]);

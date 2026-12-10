@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AiReading } from "@app/core/steam";
 import { useDossier } from "@/lib/art";
+import { goToSection } from "@/components/app/Sheet";
 import { fileSlug, SocialShare } from "@/components/share/SocialShare";
 import { pickTrack, renderTrack, TRACKS, type TrackId } from "@/lib/soundtrack";
 import {
@@ -33,6 +34,7 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
   // reinicia a preparação nem descarta um vídeo já gravado.
   const [aiAtOpen] = useState(ai);
   const previewSeq = useRef(0);
+  const [hasAiSection] = useState(() => typeof document !== "undefined" && !!document.getElementById("ia"));
   const suggested = pickTrack(dossier, ai);
   const [track, setTrack] = useState<TrackId>(suggested.id);
   // A leitura da IA pode chegar com o painel aberto: segue a escolha dela até a pessoa trocar.
@@ -265,8 +267,17 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
             <p className="text-sm leading-relaxed text-mute">
               Um vídeo vertical de ~20 segundos com seus números, jogos e tipo de gamer, pronto para Reels, TikTok ou
               Status.
-              {!ai && " Gere a leitura da IA antes: ela escolhe a música e inclui o seu tipo de gamer."}
             </p>
+            {!ai && hasAiSection && (
+              <button
+                type="button"
+                onClick={() => goToSection("ia")}
+                className="w-full rounded-lg border border-accent/50 bg-accent/10 px-3 py-2.5 text-left text-xs leading-snug text-ink transition hover:bg-accent/20"
+              >
+                <span className="font-semibold text-accent">✦ Quer que a IA escolha a música?</span> Gere a leitura da IA
+                no dossiê e volte aqui: ela também põe o seu tipo de gamer no vídeo. →
+              </button>
+            )}
 
             <TrackPicker
               track={track}
@@ -346,6 +357,7 @@ function ShareVideo({
   // Celular com folha de compartilhar arquivos: o vídeo vai direto para Instagram, TikTok, WhatsApp…
   const [canShareFile] = useState(() => typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [file] }));
   const ext = file.name.split(".").pop();
+  const [saved, setSaved] = useState(false);
   return (
     <div className="space-y-4">
       <div>
@@ -368,16 +380,25 @@ function ShareVideo({
         )}
         <button
           type="button"
-          onClick={onDownload}
+          onClick={() => {
+            onDownload();
+            setSaved(true);
+          }}
           className={`rounded-lg px-4 py-3 text-sm font-semibold transition ${
             canShareFile
               ? "border border-line text-ink hover:border-accent hover:text-accent"
               : "col-span-2 bg-accent text-void hover:bg-white"
           }`}
         >
-          Baixar vídeo (.{ext})
+          {saved ? "Baixado ✓" : `Baixar vídeo (.${ext})`}
         </button>
       </div>
+      {saved && (
+        <p role="status" className="text-xs leading-relaxed text-mute">
+          ✓ Vídeo salvo como <span className="text-ink">{file.name}</span>. Procure em <b>Downloads</b> (no iPhone: app
+          Arquivos › Downloads; no Android: Arquivos ou Galeria).
+        </p>
+      )}
 
       <div className="rounded-xl border border-line bg-void-2/60 p-3">
         <p className="text-xs font-semibold text-white">Instagram e TikTok</p>

@@ -92,7 +92,13 @@ export function ExportBar({
         className={variant === "sheet" ? "col-span-3 justify-center py-1!" : ""}
       />
       {variant === "sheet" ? (
-        files
+        // No celular os arquivos ficam recolhidos: o destaque é compartilhar e o vídeo.
+        <details className="group col-span-3 py-0!">
+          <summary className="cursor-pointer list-none py-2 text-center text-xs text-mute [&::-webkit-details-marker]:hidden">
+            Baixar arquivos (PDF, .md, .txt, .json) <span className="inline-block transition group-open:rotate-180">▾</span>
+          </summary>
+          <div className="grid grid-cols-4 gap-2 [&>*]:justify-center">{files}</div>
+        </details>
       ) : (
         // Arquivos agrupados: a barra fica com compartilhar/vídeo/redes em destaque.
         <details className="group relative">
