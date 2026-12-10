@@ -52,6 +52,27 @@ export function ExportBar({
     setTimeout(() => setShared(false), 1800);
   }
 
+  const files = (
+    <>
+      <button type="button" className={btn} onClick={() => window.print()}>
+        PDF
+      </button>
+      <button type="button" className={btn} onClick={() => download(`${base}.md`, dossierToMarkdown(dossier), "text/markdown")}>
+        .md
+      </button>
+      <button type="button" className={btn} onClick={() => download(`${base}.txt`, dossierToText(dossier), "text/plain")}>
+        .txt
+      </button>
+      <button
+        type="button"
+        className={btn}
+        onClick={() => download(`${base}.json`, JSON.stringify(dossier, null, 2), "application/json")}
+      >
+        .json
+      </button>
+    </>
+  );
+
   return (
     <div
       className={
@@ -70,23 +91,19 @@ export function ExportBar({
         compact={variant === "bar"}
         className={variant === "sheet" ? "col-span-3 justify-center py-1!" : ""}
       />
-      {variant === "bar" && <span className="mx-1 hidden h-5 w-px bg-line sm:block" />}
-      <button type="button" className={btn} onClick={() => download(`${base}.md`, dossierToMarkdown(dossier), "text/markdown")}>
-        .md
-      </button>
-      <button type="button" className={btn} onClick={() => download(`${base}.txt`, dossierToText(dossier), "text/plain")}>
-        .txt
-      </button>
-      <button
-        type="button"
-        className={btn}
-        onClick={() => download(`${base}.json`, JSON.stringify(dossier, null, 2), "application/json")}
-      >
-        .json
-      </button>
-      <button type="button" className={btn} onClick={() => window.print()}>
-        PDF
-      </button>
+      {variant === "sheet" ? (
+        files
+      ) : (
+        // Arquivos agrupados: a barra fica com compartilhar/vídeo/redes em destaque.
+        <details className="group relative">
+          <summary className={`${btn} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+            Baixar <span className="transition group-open:rotate-180">▾</span>
+          </summary>
+          <div className="absolute right-0 z-20 mt-2 flex gap-1.5 rounded-lg border border-line bg-panel p-2 shadow-xl">
+            {files}
+          </div>
+        </details>
+      )}
     </div>
   );
 }

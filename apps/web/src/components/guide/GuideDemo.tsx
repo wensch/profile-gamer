@@ -213,7 +213,7 @@ export function Chip({ children, target = false, className = "" }: { children: R
   return (
     <span
       data-target={target || undefined}
-      className={`inline-flex items-center justify-center rounded-md px-2 py-1 text-[10px] font-semibold ${
+      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md px-2 py-1 text-[10px] font-semibold ${
         target ? "bg-accent text-void ring-2 ring-accent/40 ring-offset-2 ring-offset-void" : "bg-panel-2 text-ink"
       } ${className}`}
     >
