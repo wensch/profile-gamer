@@ -95,6 +95,15 @@ conta técnica do profile-gamer (`PROFILE_GAMER_BOT_EMAIL` / `PROFILE_GAMER_BOT_
 
 Migration: `supabase/migrations/20261210192331_profile_gamer_ai_readings.sql`.
 
+## Vídeo do dossiê
+
+Botão **Vídeo ▶** (barra de compartilhar). Gera um vídeo vertical 1080×1920 de ~20 s (Reels/TikTok/Status)
+**no navegador do visitante**: as cenas são desenhadas num `<canvas>` (`src/lib/video.ts`) e gravadas com
+`MediaRecorder` (MP4 quando o navegador suporta, senão WebM). Sem servidor de render e sem custo.
+Se a leitura da IA já existe, o tipo de gamer entra no vídeo.
+
+As capas da Steam passam por `/api/img?u=` (só hosts `*.steamstatic.com`), para o canvas poder ser gravado.
+
 ## Validação (igual ao CI)
 
 ```
@@ -113,7 +122,7 @@ Root Directory = `apps/web`. Depois adicione no painel `STEAM_API_KEY`, `PROFILE
 
 ## Próximos passos
 
-- **Vídeo**: o `Dossier` em JSON (`/api/steam/analyze`) já é o roteiro estruturado para gerar um vídeo do perfil.
+- **Vídeo**: trilha sonora e versão quadrada (feed).
 
 ## Mobile
 

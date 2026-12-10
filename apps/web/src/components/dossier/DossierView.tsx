@@ -2,11 +2,11 @@
 
 // Um único componente cliente recebe o dossiê: o payload (biblioteca + wishlist)
 // viaja uma vez só do servidor para o navegador.
-import type { Dossier } from "@app/core/steam";
+import type { AiReading as Reading, Dossier } from "@app/core/steam";
 import { Section } from "@/components/ui/Section";
 import { AiReading, type AiInitial } from "./AiReading";
 import { dockIcon, MobileDock, type DockItem } from "./MobileDock";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { pushRecent } from "@/lib/recent";
 import { DossierProvider } from "@/lib/art";
 import { HoursByPillarChart, PillarRadar, PriceBandChart } from "./Charts";
@@ -42,6 +42,7 @@ export function DossierView({
   aiEnabled: boolean;
   initialAi: AiInitial;
 }) {
+  const [aiReading, setAiReading] = useState<Reading | null>(initialAi?.reading ?? null);
   const m = dossier.metrics;
   const hasLibrary = dossier.library.length > 0;
   const hasWishlist = dossier.wishlist.length > 0;
@@ -85,18 +86,18 @@ export function DossierView({
               </a>
             ))}
           </nav>
-          <ExportBar dossier={dossier} shareUrl={shareUrl} />
+          <ExportBar dossier={dossier} shareUrl={shareUrl} ai={aiReading} />
         </div>
       </div>
 
-      <MobileDock items={dock} actions={<ExportBar dossier={dossier} shareUrl={shareUrl} variant="sheet" />} />
+      <MobileDock items={dock} actions={<ExportBar dossier={dossier} shareUrl={shareUrl} variant="sheet" ai={aiReading} />} />
 
       <main className="pb-dock mx-auto max-w-6xl space-y-16 px-4 py-8 md:space-y-20 md:py-10">
         <StatusBanner dossier={dossier} />
 
         {aiEnabled && (
           <Section id="ia" code="AI" title="Leitura da IA" subtitle="Tipo de gamer, manias e recomendações sob medida.">
-            <AiReading query={query} initial={initialAi} />
+            <AiReading query={query} initial={initialAi} onReading={setAiReading} />
           </Section>
         )}
 
