@@ -2,6 +2,7 @@ import "server-only";
 import { createAiClient, createSupabaseClient, type AppSupabase as SupabaseClient } from "@app/core";
 import {
   aiInputHash,
+  AI_READING_VERSION,
   AI_SYSTEM,
   buildAiPrompt,
   parseAiReading,
@@ -140,7 +141,9 @@ async function generateReading(dossier: Dossier, ip: string): Promise<AiResult> 
     .maybeSingle<Row>();
   if (cached) {
     const ageDays = (Date.now() - Date.parse(cached.updated_at)) / 86_400_000;
-    if (cached.input_hash === hash || ageDays < CACHE_DAYS) {
+    // Leitura de versão antiga (ex.: sem a trilha escolhida pela IA) é refeita.
+    const current = cached.reading?.version === AI_READING_VERSION;
+    if (current && (cached.input_hash === hash || ageDays < CACHE_DAYS)) {
       return { reading: cached.reading, cached: true, updatedAt: cached.updated_at };
     }
   }

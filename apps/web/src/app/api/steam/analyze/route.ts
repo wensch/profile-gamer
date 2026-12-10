@@ -10,7 +10,10 @@ export async function GET(req: Request) {
   try {
     const dossier = await getDossier(q);
     return NextResponse.json(dossier, {
-      headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" },
+      // Dossiê parcial (ex.: a Steam demorou nas conquistas) não fica guardado na CDN.
+      headers: {
+        "Cache-Control": dossier.partial ? "no-store" : "public, s-maxage=900, stale-while-revalidate=3600",
+      },
     });
   } catch (e) {
     const { status, body } = toErrorResponse(e);

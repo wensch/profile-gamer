@@ -97,8 +97,8 @@ const WAYS: Way[] = [
         pointer: "tap",
         screen: (
           <div className="space-y-3 p-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-white">Amigos</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-[11px] font-bold text-white">Amigos</span>
               <Chip target>+ Adicionar amigo</Chip>
             </div>
             {[70, 55, 80, 60].map((w, i) => (

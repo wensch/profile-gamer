@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { dossierToMarkdown, dossierToText, type AiReading, type Dossier } from "@app/core/steam";
+import { fileSlug, SocialShare } from "@/components/share/SocialShare";
 import { VideoButton } from "./VideoMaker";
 
 function download(filename: string, content: string, type: string) {
@@ -31,9 +32,10 @@ export function ExportBar({
   ai?: AiReading | null;
 }) {
   const [shared, setShared] = useState(false);
-  const slug = dossier.profile.personaName.replace(/[^\p{L}\p{N}_-]+/gu, "_") || dossier.profile.steamId;
+  const slug = fileSlug(dossier.profile.personaName) || dossier.profile.steamId;
   const base = `dossie-gamer-${slug}`;
-  const shareText = `Meu arquétipo gamer: "${dossier.archetype.title}". Descubra o seu:`;
+  // Neutro: quem compartilha nem sempre é o dono do perfil (ex.: mãe mandando o do filho).
+  const shareText = `Dossiê gamer de ${dossier.profile.personaName}: "${dossier.archetype.title}". Descubra o seu:`;
 
   async function share() {
     const url = shareUrl;
@@ -50,37 +52,11 @@ export function ExportBar({
     setTimeout(() => setShared(false), 1800);
   }
 
-  const encoded = (url: string) => encodeURIComponent(url);
-
-  return (
-    <div
-      className={
-        variant === "sheet"
-          ? "no-print grid grid-cols-3 gap-2 [&>*]:justify-center [&>*]:py-3.5 [&>*]:text-sm [&>*:first-child]:col-span-3 [&>*:first-child]:border-transparent [&>*:first-child]:bg-accent [&>*:first-child]:font-semibold [&>*:first-child]:text-void [&>*:nth-child(2)]:col-span-3 [&>*:nth-child(2)]:border-accent/60 [&>*:nth-child(2)]:text-accent"
-          : "no-print flex flex-wrap items-center gap-2"
-      }
-    >
-      <button type="button" className={`${btn} border-accent/60 bg-accent/10 text-accent`} onClick={share}>
-        {shared ? "Link copiado ✓" : "Compartilhar ↗"}
+  const files = (
+    <>
+      <button type="button" className={btn} onClick={() => window.print()}>
+        PDF
       </button>
-      <VideoButton shareUrl={shareUrl} ai={ai} className={`${btn} border-accent/60 text-accent`} />
-      <a
-        className={btn}
-        target="_blank"
-        rel="noreferrer"
-        href={`https://twitter.com/intent/tweet?text=${encoded(shareText)}&url=${encoded(shareUrl)}`}
-      >
-        Postar no X
-      </a>
-      <a
-        className={btn}
-        target="_blank"
-        rel="noreferrer"
-        href={`https://wa.me/?text=${encoded(`${shareText} ${shareUrl}`)}`}
-      >
-        WhatsApp
-      </a>
-      {variant === "bar" && <span className="mx-1 hidden h-5 w-px bg-line sm:block" />}
       <button type="button" className={btn} onClick={() => download(`${base}.md`, dossierToMarkdown(dossier), "text/markdown")}>
         .md
       </button>
@@ -94,9 +70,46 @@ export function ExportBar({
       >
         .json
       </button>
-      <button type="button" className={btn} onClick={() => window.print()}>
-        PDF
+    </>
+  );
+
+  return (
+    <div
+      className={
+        variant === "sheet"
+          ? "no-print grid grid-cols-3 gap-2 [&>*]:justify-center [&>*]:py-3.5 [&>*]:text-sm [&>*:first-child]:col-span-3 [&>*:first-child]:border-transparent [&>*:first-child]:bg-accent [&>*:first-child]:font-semibold [&>*:first-child]:text-void [&>*:nth-child(2)]:col-span-3 [&>*:nth-child(2)]:border-accent/60 [&>*:nth-child(2)]:text-accent"
+          : "no-print flex flex-wrap items-center gap-2"
+      }
+    >
+      <button type="button" className={`${btn} border-accent/60 bg-accent/10 text-accent`} onClick={share}>
+        {shared ? "Link copiado ✓" : "Compartilhar ↗"}
       </button>
+      <VideoButton shareUrl={shareUrl} ai={ai} className={`${btn} border-accent/60 text-accent`} />
+      <SocialShare
+        url={shareUrl}
+        text={shareText}
+        compact={variant === "bar"}
+        className={variant === "sheet" ? "col-span-3 justify-center py-1!" : ""}
+      />
+      {variant === "sheet" ? (
+        // No celular os arquivos ficam recolhidos: o destaque é compartilhar e o vídeo.
+        <details className="group col-span-3 py-0!">
+          <summary className="cursor-pointer list-none py-2 text-center text-xs text-mute [&::-webkit-details-marker]:hidden">
+            Baixar arquivos (PDF, .md, .txt, .json) <span className="inline-block transition group-open:rotate-180">▾</span>
+          </summary>
+          <div className="grid grid-cols-4 gap-2 [&>*]:justify-center">{files}</div>
+        </details>
+      ) : (
+        // Arquivos agrupados: a barra fica com compartilhar/vídeo/redes em destaque.
+        <details className="group relative">
+          <summary className={`${btn} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+            Baixar <span className="transition group-open:rotate-180">▾</span>
+          </summary>
+          <div className="absolute right-0 z-20 mt-2 flex gap-1.5 rounded-lg border border-line bg-panel p-2 shadow-xl">
+            {files}
+          </div>
+        </details>
+      )}
     </div>
   );
 }

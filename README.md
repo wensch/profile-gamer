@@ -102,12 +102,24 @@ Botão **Vídeo ▶** (barra de compartilhar). Gera um vídeo vertical 1080×192
 `MediaRecorder` (MP4 quando o navegador suporta, senão WebM). Sem servidor de render e sem custo.
 Se a leitura da IA já existe, o tipo de gamer entra no vídeo.
 
-**Trilha sonora**: 7 trilhas próprias, compostas em código e sintetizadas no navegador com Web Audio
-(`src/lib/soundtrack.ts`): Acampamento, Chefão, Neon, Jornada, Pixel, Pesadelo e Lo-fi. A sugerida sai do
-gênero do jogo mais jogado (ou da platina com mais horas); dá para ouvir antes, trocar ou tirar o som.
-Sem arquivos de áudio nem música de terceiros (nada de direitos autorais).
+**Trilha sonora**: 11 trilhas próprias, compostas em código e sintetizadas no navegador com Web Audio
+(`src/lib/soundtrack.ts`): Acampamento, Chefão, Neon, Jornada, Pixel, Pesadelo, Terror, Faroeste, Espacial,
+Animada e Lo-fi. **A IA escolhe** a trilha quando a leitura existe (campo `soundtrack` da leitura, versão 2);
+sem leitura, a sugestão sai das tags do jogo mais jogado (faroeste, espaço, fofo, terror) ou do gênero.
+Dá para ouvir antes, trocar, ajustar o volume ou tirar o som. Sem arquivos de áudio nem música de terceiros.
 
-As capas da Steam passam por `/api/img?u=` (só hosts `*.steamstatic.com`), para o canvas poder ser gravado.
+**Compartilhar**: no celular, "Compartilhar vídeo" manda o arquivo direto para Instagram, TikTok, WhatsApp
+etc.; no computador, baixa o MP4 e mostra o passo a passo para Reels/TikTok. Links prontos para WhatsApp,
+Telegram, X, Threads, Bluesky, Facebook, Reddit e LinkedIn (`src/components/share/SocialShare.tsx`).
+
+As capas da Steam passam por `/api/img?u=` (só hosts `*.steamstatic.com` e só bitmaps), para o canvas poder ser gravado.
+
+## Conquistas e platinas
+
+`getLibrary` lê as conquistas de cada jogo com estatísticas na comunidade (`has_community_visible_stats`,
+inclusive com 0 min), até 500 jogos e com prazo total de 30 s. Falha passageira da Steam (429/timeout) é
+tentada de novo e não fica em cache; se algum jogo ficar sem leitura, o dossiê avisa que a contagem de 100%
+pode estar incompleta e não é guardado na CDN.
 
 ## Validação (igual ao CI)
 

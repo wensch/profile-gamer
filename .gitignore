@@ -17,3 +17,4 @@ apps/web/.env.local
 apps/mobile/.env
 supabase/.temp
 supabase/.branches
+.loop/

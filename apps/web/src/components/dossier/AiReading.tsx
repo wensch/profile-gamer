@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { AiReading as Reading, AiRecommendation } from "@app/core/steam";
+import { AI_READING_VERSION, type AiReading as Reading, type AiRecommendation } from "@app/core/steam";
+import { TRACKS } from "@/lib/tracks";
 import { Cover } from "@/components/ui/Cover";
 import { useDossier } from "@/lib/art";
 
@@ -96,6 +97,22 @@ export function AiReading({
           </p>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white">“{r.headline}”</p>
           <p className="mt-3 max-w-3xl leading-relaxed text-ink">{r.profileType.description}</p>
+          {r.soundtrack && (
+            <p className="mt-4 text-sm text-mute">
+              <span className="text-accent">♪ Trilha do seu vídeo:</span>{" "}
+              <span className="font-semibold text-white">{TRACKS.find((t) => t.id === r.soundtrack!.id)?.name}</span>
+              {r.soundtrack.reason && <> — {r.soundtrack.reason}</>}
+            </p>
+          )}
+          {r.version !== AI_READING_VERSION && (
+            <button
+              type="button"
+              onClick={generate}
+              className="no-print mt-4 rounded-md border border-accent/60 px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-accent/10"
+            >
+              ↻ Atualizar leitura (agora a IA também escolhe a música do vídeo)
+            </button>
+          )}
         </div>
       </div>
 
