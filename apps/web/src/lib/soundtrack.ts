@@ -250,7 +250,7 @@ class Synth {
     this.noiseHit(t, { type: "lowpass", freq: 700, gain: 0.12 * v, decay: 0.08 });
   }
   taiko(t: number, v = 1) {
-    this.sweep(t, 120, 48, 0.18, 0.95 * v, 0.9, "sine", 0.35);
+    this.sweep(t, 120, 48, 0.18, 0.75 * v, 0.9, "sine", 0.35);
     this.noiseHit(t, { type: "lowpass", freq: 500, gain: 0.25 * v, decay: 0.25, verb: 0.4 });
   }
   /** Caixa de 8 bits: ruído curto. */
@@ -471,8 +471,8 @@ export async function renderTrack(id: TrackId, seconds: number): Promise<AudioBu
   // Entra suave e some no final.
   const fade = 1.6;
   s.out.gain.setValueAtTime(0, 0);
-  s.out.gain.linearRampToValueAtTime(0.85, 0.25);
-  s.out.gain.setValueAtTime(0.85, Math.max(0.3, seconds - fade));
+  s.out.gain.linearRampToValueAtTime(0.78, 0.25);
+  s.out.gain.setValueAtTime(0.78, Math.max(0.3, seconds - fade));
   s.out.gain.linearRampToValueAtTime(0, seconds);
   return ctx.startRendering();
 }
