@@ -499,7 +499,7 @@ function TrackPicker({
             <button
               type="button"
               onClick={() => onPreview(info.id)}
-              className="shrink-0 rounded-md border border-line px-2.5 py-1.5 text-xs text-ink hover:border-accent hover:text-accent"
+              className="min-h-10 shrink-0 rounded-md border border-line px-3 py-1.5 text-xs text-ink hover:border-accent hover:text-accent md:min-h-0"
             >
               {previewing === info.id ? "■ Parar" : "▶ Ouvir"}
             </button>

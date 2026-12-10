@@ -48,7 +48,7 @@ export default async function Home() {
         <p className="mt-6 max-w-xl text-xs text-mute/80">
           Requisito: em Steam → Editar perfil → Privacidade, deixe <b className="text-ink">Perfil</b> e{" "}
           <b className="text-ink">Detalhes dos jogos</b> como <b className="text-ink">Público</b>.{" "}
-          <Link href="/como-encontrar" className="text-accent underline-offset-2 hover:underline">
+          <Link href="/como-encontrar" className="-my-3 inline-block py-3 text-accent underline-offset-2 hover:underline">
             Passo a passo
           </Link>
         </p>

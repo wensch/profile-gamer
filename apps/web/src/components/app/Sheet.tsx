@@ -64,7 +64,7 @@ export function Sheet({
         <div className="px-5 pt-3 pb-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-white">{title}</h2>
-            <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-sm text-mute hover:text-white">
+            <button type="button" onClick={onClose} className="-mr-2 min-h-11 rounded-md px-3 text-sm text-mute hover:text-white">
               Fechar
             </button>
           </div>

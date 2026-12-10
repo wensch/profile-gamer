@@ -92,7 +92,10 @@ export function SearchForm({ autoFocus = true }: { autoFocus?: boolean }) {
         >
           ★ Ver dossiê de exemplo
         </button>
-        <Link href="/como-encontrar" className="text-xs text-accent underline-offset-2 hover:underline">
+        <Link
+          href="/como-encontrar"
+          className="inline-flex min-h-10 items-center text-xs text-accent underline-offset-2 hover:underline"
+        >
           Onde acho meu perfil?
         </Link>
       </div>
