@@ -102,6 +102,11 @@ Botão **Vídeo ▶** (barra de compartilhar). Gera um vídeo vertical 1080×192
 `MediaRecorder` (MP4 quando o navegador suporta, senão WebM). Sem servidor de render e sem custo.
 Se a leitura da IA já existe, o tipo de gamer entra no vídeo.
 
+**Trilha sonora**: 7 trilhas próprias, compostas em código e sintetizadas no navegador com Web Audio
+(`src/lib/soundtrack.ts`): Acampamento, Chefão, Neon, Jornada, Pixel, Pesadelo e Lo-fi. A sugerida sai do
+gênero do jogo mais jogado (ou da platina com mais horas); dá para ouvir antes, trocar ou tirar o som.
+Sem arquivos de áudio nem música de terceiros (nada de direitos autorais).
+
 As capas da Steam passam por `/api/img?u=` (só hosts `*.steamstatic.com`), para o canvas poder ser gravado.
 
 ## Validação (igual ao CI)
@@ -122,7 +127,7 @@ Root Directory = `apps/web`. Depois adicione no painel `STEAM_API_KEY`, `PROFILE
 
 ## Próximos passos
 
-- **Vídeo**: trilha sonora e versão quadrada (feed).
+- **Vídeo**: versão quadrada (feed).
 
 ## Mobile
 

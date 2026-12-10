@@ -576,16 +576,18 @@ export function createRenderer(d: VideoData, images: Map<string, HTMLImageElemen
 // ---------------------------------------------------------------------------
 // Gravação
 
-export function pickMimeType(): string | null {
+export function pickMimeType(withAudio = false): string | null {
   if (typeof MediaRecorder === "undefined") return null;
-  const options = [
-    "video/mp4;codecs=avc1.42E01E",
-    "video/mp4;codecs=avc1",
-    "video/mp4",
-    "video/webm;codecs=vp9",
-    "video/webm;codecs=vp8",
-    "video/webm",
-  ];
+  const options = withAudio
+    ? [
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+        "video/mp4;codecs=avc1,mp4a.40.2",
+        "video/mp4",
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm",
+      ]
+    : ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
   return options.find((m) => MediaRecorder.isTypeSupported(m)) ?? null;
 }
 
@@ -600,19 +602,33 @@ export function canRecord(): boolean {
 
 /**
  * Toca a animação no canvas em tempo real e grava. `onProgress` recebe 0..1.
+ * Com `audio`, a trilha toca junto (e sai no alto-falante) e entra no arquivo.
  * Devolve o vídeo pronto. Pode ser cancelado com o AbortSignal.
  */
 export async function recordVideo(
   canvas: HTMLCanvasElement,
   renderer: ReturnType<typeof createRenderer>,
-  { onProgress, signal }: { onProgress?: (p: number) => void; signal?: AbortSignal } = {},
+  {
+    onProgress,
+    signal,
+    audio,
+  }: { onProgress?: (p: number) => void; signal?: AbortSignal; audio?: { ctx: AudioContext; buffer: AudioBuffer } } = {},
 ): Promise<Blob> {
   const ctx = canvas.getContext("2d");
-  const mimeType = pickMimeType();
+  const mimeType = pickMimeType(!!audio);
   if (!ctx || !mimeType) throw new Error("Este navegador não grava vídeo.");
 
   renderer.render(ctx, 0);
   const stream = canvas.captureStream(VIDEO_FPS);
+  let source: AudioBufferSourceNode | null = null;
+  if (audio) {
+    const dest = audio.ctx.createMediaStreamDestination();
+    source = audio.ctx.createBufferSource();
+    source.buffer = audio.buffer;
+    source.connect(dest);
+    source.connect(audio.ctx.destination);
+    dest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
+  }
   const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 });
   const chunks: Blob[] = [];
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
@@ -622,6 +638,7 @@ export async function recordVideo(
   });
 
   rec.start(250);
+  source?.start();
   const start = performance.now();
   await new Promise<void>((resolve, reject) => {
     const tick = () => {
@@ -637,11 +654,19 @@ export async function recordVideo(
     };
     requestAnimationFrame(tick);
   }).catch((e) => {
-    rec.stop();
-    stream.getTracks().forEach((tr) => tr.stop());
+    stop();
     throw e;
   });
-  rec.stop();
-  stream.getTracks().forEach((tr) => tr.stop());
+  stop();
   return done;
+
+  function stop() {
+    rec.stop();
+    try {
+      source?.stop();
+    } catch {
+      /* já parou */
+    }
+    stream.getTracks().forEach((tr) => tr.stop());
+  }
 }
