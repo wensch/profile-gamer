@@ -9,7 +9,8 @@ const config: NextConfig = {
   async headers() {
     return [
       {
-        source: "/:path*",
+        // /api/img manda a própria CSP (mais restrita); aqui ela não pode ser sobrescrita.
+        source: "/((?!api/img).*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

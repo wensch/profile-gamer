@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 // Um único componente cliente recebe o dossiê: o payload (biblioteca + wishlist)
 // viaja uma vez só do servidor para o navegador.
 import type { AiReading as Reading, Dossier } from "@app/core/steam";
@@ -9,7 +11,23 @@ import { dockIcon, MobileDock, type DockItem } from "./MobileDock";
 import { useEffect, useMemo, useState } from "react";
 import { pushRecent } from "@/lib/recent";
 import { DossierProvider } from "@/lib/art";
-import { HoursByPillarChart, PillarRadar, PriceBandChart } from "./Charts";
+// Gráficos (recharts, ~500 KB) baixam depois do resto: eles só desenham no navegador de qualquer jeito.
+const chartBox = (h: string) =>
+  function ChartLoading() {
+    return <div className={`${h} w-full animate-pulse rounded-lg bg-void-2/50`} aria-hidden />;
+  };
+const PillarRadar = dynamic(() => import("./Charts").then((m) => m.PillarRadar), {
+  ssr: false,
+  loading: chartBox("h-[320px] sm:h-[340px]"),
+});
+const HoursByPillarChart = dynamic(() => import("./Charts").then((m) => m.HoursByPillarChart), {
+  ssr: false,
+  loading: chartBox("h-[300px]"),
+});
+const PriceBandChart = dynamic(() => import("./Charts").then((m) => m.PriceBandChart), {
+  ssr: false,
+  loading: chartBox("h-[180px]"),
+});
 import { ExportBar } from "./ExportBar";
 import { Explorer } from "./Explorer";
 import { HallOfFame, TrophyRoom } from "./HallOfFame";

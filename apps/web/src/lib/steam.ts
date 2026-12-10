@@ -24,7 +24,7 @@ const ASSETS = "https://shared.akamai.steamstatic.com/store_item_assets/";
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 12_000;
 const STORE_BATCH = 100;
-// Conquistas: uma chamada por jogo jogado. 400 cobre quase toda biblioteca real sem estourar o tempo.
+// Conquistas: uma chamada por jogo com estatísticas. 500 cobre quase toda biblioteca real sem estourar o tempo.
 const MAX_ACHIEVEMENT_GAMES = 500;
 /** Prazo do bloco de conquistas inteiro: o que não couber fica "não lido" (a função tem 60 s). */
 const ACHIEVEMENTS_BUDGET_MS = 30_000;
@@ -95,7 +95,9 @@ function cached<T>(key: string, fn: () => Promise<T>, ttl = CACHE_TTL_MS): Promi
   const value = fn();
   cache.set(key, { at: Date.now(), value });
   value.catch(() => cache.delete(key)); // não guarda falhas
-  if (cache.size > 500) cache.delete(cache.keys().next().value!);
+  // Limite alto: um perfil sozinho gera até ~500 entradas de conquistas, e o dossiê (raw:) não
+  // pode ser expulso pela própria coleta. Cada entrada é pequena.
+  if (cache.size > 5000) cache.delete(cache.keys().next().value!);
   return value;
 }
 

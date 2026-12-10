@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AI_READING_VERSION, type AiReading as Reading, type AiRecommendation } from "@app/core/steam";
-import { TRACKS } from "@/lib/soundtrack";
+import { TRACKS } from "@/lib/tracks";
 import { Cover } from "@/components/ui/Cover";
 import { useDossier } from "@/lib/art";
 
