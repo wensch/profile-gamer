@@ -93,7 +93,7 @@ conta técnica do profile-gamer (`PROFILE_GAMER_BOT_EMAIL` / `PROFILE_GAMER_BOT_
   compartilhado leva a leitura junto.
 - Sem as duas variáveis, a seção "Leitura da IA" não aparece.
 
-Migration: `supabase/migrations/20261210192331_profile_gamer_ai_readings.sql`.
+Migrations: `supabase/migrations/20261210192331_profile_gamer_ai_readings.sql` (cache das leituras) e `20261211000000_profile_gamer_ai_hits.sql` (limite de leituras novas por visitante, hash diário do IP; sem a tabela, o limite cai para a memória da instância).
 
 ## Vídeo do dossiê
 
