@@ -1,0 +1,19 @@
+node_modules
+.next
+.turbo
+.expo
+dist
+*.tsbuildinfo
+next-env.d.ts
+expo-env.d.ts
+
+# Segredos: nunca commitar
+.env
+.env.*
+!.env.example
+!.env.defaults
+!master.env.example
+apps/web/.env.local
+apps/mobile/.env
+supabase/.temp
+supabase/.branches

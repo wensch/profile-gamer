@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "app-base",
+    "slug": "app-base",
+    "scheme": "appbase",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": true }
+  }
+}

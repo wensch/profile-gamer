@@ -1,0 +1,23 @@
+{
+  "name": "app-base",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "env": "node scripts/sync-env.mjs",
+    "dev": "turbo dev",
+    "dev:web": "pnpm --filter web dev",
+    "dev:mobile": "pnpm --filter mobile start",
+    "build": "turbo build",
+    "typecheck": "turbo typecheck",
+    "supabase:deploy": "node scripts/deploy-supabase.mjs",
+    "vercel:env": "node scripts/vercel-env.mjs"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14",
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

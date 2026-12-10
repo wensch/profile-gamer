@@ -1,0 +1,4 @@
+project_id = "app-base"
+
+[functions.ai-gateway]
+verify_jwt = true
