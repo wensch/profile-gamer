@@ -73,15 +73,21 @@ export function ProfileHero() {
                 {p.personaName}
               </h1>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <CopyButton value={p.steamId} className="bg-void/50" />
-                <a
-                  href={p.profileUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="no-print text-xs text-mute underline-offset-4 hover:text-accent hover:underline"
-                >
-                  Perfil na Steam ↗
-                </a>
+                {dossier.source === "demo" ? (
+                  <span className="stamp border-gold/50 bg-void/50 text-gold">Perfil fictício de exemplo</span>
+                ) : (
+                  <>
+                    <CopyButton value={p.steamId} className="bg-void/50" />
+                    <a
+                      href={p.profileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="no-print text-xs text-mute underline-offset-4 hover:text-accent hover:underline"
+                    >
+                      Perfil na Steam ↗
+                    </a>
+                  </>
+                )}
               </div>
             </div>
           </div>

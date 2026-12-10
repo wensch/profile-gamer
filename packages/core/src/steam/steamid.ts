@@ -3,9 +3,11 @@
 export type SteamInput =
   | { kind: "id64"; value: string }
   | { kind: "vanity"; value: string }
-  | { kind: "demo"; value: "aceitavel" };
+  | { kind: "demo"; value: "exemplo" };
 
-export const DEMO_SLUG = "aceitavel";
+export const DEMO_SLUG = "exemplo";
+/** Endereços antigos do exemplo, que continuam funcionando. */
+const DEMO_ALIASES = ["demo", "aceitavel"];
 
 const ID64 = /^7656119\d{10}$/;
 const ID64_BASE = BigInt("76561197960265728");
@@ -36,7 +38,7 @@ export function safeDecode(s: string): string {
 export function parseSteamInput(raw: string): SteamInput | null {
   let s = safeDecode(raw ?? "").trim();
   if (!s) return null;
-  if (s.toLowerCase() === DEMO_SLUG || s.toLowerCase() === "demo") return { kind: "demo", value: DEMO_SLUG };
+  if (s.toLowerCase() === DEMO_SLUG || DEMO_ALIASES.includes(s.toLowerCase())) return { kind: "demo", value: DEMO_SLUG };
 
   // Links: steamcommunity.com/id/xxx, /profiles/765..., s.team/p/... não é suportado.
   const url = s.match(/steamcommunity\.com\/(id|profiles)\/([^/?#\s]+)/i);

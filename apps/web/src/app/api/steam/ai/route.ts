@@ -4,7 +4,7 @@ import { getDossier, toErrorResponse } from "@/lib/steam";
 
 export const maxDuration = 60;
 
-// POST /api/steam/ai  { q: <SteamID64 | apelido | link | aceitavel> }
+// POST /api/steam/ai  { q: <SteamID64 | apelido | link | exemplo> }
 // Devolve a leitura por IA do perfil (do cache quando possível).
 export async function POST(req: Request) {
   let q = "";

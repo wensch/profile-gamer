@@ -21,7 +21,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Ver exemplo", url: "/p/aceitavel" },
+      { name: "Ver exemplo", url: "/p/exemplo" },
       { name: "Como achar meu perfil", url: "/como-encontrar" },
     ],
   };

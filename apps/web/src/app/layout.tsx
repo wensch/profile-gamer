@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 ACHAR MEU PERFIL
               </Link>
               <Link
-                href="/p/aceitavel"
+                href="/p/exemplo"
                 className="hidden font-mono text-xs tracking-widest text-mute hover:text-accent sm:inline"
               >
                 VER EXEMPLO →

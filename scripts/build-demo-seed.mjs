@@ -1,4 +1,4 @@
-// Gera packages/core/src/steam/demo/aceitavel.seed.ts a partir do texto do PDF de referência
+// Gera packages/core/src/steam/demo/exemplo.seed.ts a partir do texto do PDF de referência
 // ("Dossiê Gamer Completo — Aceitavel (Steam)").
 //
 // Uso:
@@ -73,20 +73,20 @@ for (const l of lines.slice(wishStart + 1)) {
 }
 
 const out = `// GERADO por scripts/build-demo-seed.mjs a partir do dossiê de referência do perfil
-// público "Aceitavel". Não edite à mão.
+// de exemplo (persona fictícia: PixelNômade). Não edite à mão.
 //
 // played:   [nome, minutos, conquistasObtidas | null, conquistasTotais | null]
 // backlog:  nomes com 0 minutos
 // wishlist: [prioridade, nome, preçoEmCentavos | null (sem preço / não lançado), gratuito (0|1)]
 
-export const ACEITAVEL_PLAYED: [string, number, number | null, number | null][] = ${JSON.stringify(played)};
+export const DEMO_PLAYED: [string, number, number | null, number | null][] = ${JSON.stringify(played)};
 
-export const ACEITAVEL_BACKLOG: string[] = ${JSON.stringify(backlog)};
+export const DEMO_BACKLOG: string[] = ${JSON.stringify(backlog)};
 
-export const ACEITAVEL_WISHLIST: [number, string, number | null, 0 | 1][] = ${JSON.stringify(wishlist)};
+export const DEMO_WISHLIST: [number, string, number | null, 0 | 1][] = ${JSON.stringify(wishlist)};
 `;
 
-const target = resolve(root, "packages/core/src/steam/demo/aceitavel.seed.ts");
+const target = resolve(root, "packages/core/src/steam/demo/exemplo.seed.ts");
 writeFileSync(target, out);
 console.log(
   `Seed gerado: ${played.length} jogados, ${backlog.length} backlog, ${wishlist.length} wishlist -> ${target}`,

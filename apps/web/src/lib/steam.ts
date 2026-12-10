@@ -14,7 +14,7 @@ import {
   type RawProfileData,
   type WishlistItem,
 } from "@app/core/steam";
-import { buildAceitavelDemo } from "@app/core/steam/demo";
+import { buildDemoProfile } from "@app/core/steam/demo";
 
 const API = "https://api.steampowered.com";
 const COMMUNITY = "https://steamcommunity.com";
@@ -420,21 +420,17 @@ export async function getLibrary(steamId: string): Promise<{ status: BlockStatus
 // 6. Orquestração: dossiê completo
 
 /**
- * Demo: os números vêm do dossiê de referência (fixos), mas capas, tags, notas e
- * avatar são buscados ao vivo na Steam (sem chave). Sem rede, cai no demo puro.
+ * Demo: persona fictícia com números fixos; capas, tags e notas dos jogos são buscadas
+ * ao vivo na Steam (sem chave). Sem rede, cai no demo puro.
  */
 async function getEnrichedDemo(): Promise<RawProfileData> {
   return cached(
-    "demo:aceitavel",
+    "demo:exemplo",
     async () => {
-      const demo = buildAceitavelDemo();
+      const demo = buildDemoProfile();
       try {
         const ids = [...demo.library, ...demo.wishlist].map((g) => g.appId).filter((id): id is number => id != null);
-        const [meta, tagNames, profile] = await Promise.all([
-          getStoreMetadata(ids),
-          getTagNames(),
-          getPlayerProfile(demo.profile.steamId).catch(() => null),
-        ]);
+        const [meta, tagNames] = await Promise.all([getStoreMetadata(ids), getTagNames()]);
         const enrich = <T extends LibraryGame | WishlistItem>(g: T): T => {
           const m = g.appId != null ? meta.get(g.appId) : undefined;
           if (!m) return g;
@@ -449,9 +445,6 @@ async function getEnrichedDemo(): Promise<RawProfileData> {
         };
         return {
           ...demo,
-          profile: profile
-            ? { ...demo.profile, avatarUrl: profile.avatarUrl, memberSince: profile.memberSince ?? demo.profile.memberSince }
-            : demo.profile,
           library: demo.library.map(enrich),
           wishlist: demo.wishlist.map(enrich),
         };

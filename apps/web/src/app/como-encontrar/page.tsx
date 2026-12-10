@@ -65,7 +65,7 @@ const WAYS: Way[] = [
         Toque em <b>Adicionar amigo</b>.
       </>,
       <>
-        Copie o número em <b>Seu código de amigo</b> (ex.: <code>242548229</code>).
+        Copie o número em <b>Seu código de amigo</b> (ex.: <code>123456789</code>).
       </>,
       <>Cole aqui na busca. Pronto!</>,
     ],
@@ -118,7 +118,7 @@ const WAYS: Way[] = [
             <div className="rounded-md border border-line bg-panel p-2.5">
               <span className="text-[9px] text-mute">Seu código de amigo</span>
               <div className="mt-1 flex items-center justify-between gap-2">
-                <span className="font-mono text-[13px] font-bold text-white">242548229</span>
+                <span className="font-mono text-[13px] font-bold text-white">123456789</span>
                 <Chip target>Copiar</Chip>
               </div>
             </div>
@@ -127,7 +127,7 @@ const WAYS: Way[] = [
           </div>
         ),
       },
-      { pointer: "tap", screen: <PasteHere value="242548229" /> },
+      { pointer: "tap", screen: <PasteHere value="123456789" /> },
     ],
   },
   {
@@ -370,12 +370,12 @@ const NAV_LABEL: Record<string, string> = {
 };
 
 const FORMATS = [
-  ["Link do perfil", "steamcommunity.com/id/aceitave1"],
-  ["Link com número", "steamcommunity.com/profiles/76561198202813957"],
-  ["Apelido da URL", "aceitave1"],
-  ["Código de amigo", "242548229"],
-  ["SteamID64", "76561198202813957"],
-  ["SteamID3", "[U:1:242548229]"],
+  ["Link do perfil", "steamcommunity.com/id/pixelnomade"],
+  ["Link com número", "steamcommunity.com/profiles/76561198083722517"],
+  ["Apelido da URL", "pixelnomade"],
+  ["Código de amigo", "123456789"],
+  ["SteamID64", "76561198083722517"],
+  ["SteamID3", "[U:1:123456789]"],
 ];
 
 const PROBLEMS: [string, ReactNode][] = [

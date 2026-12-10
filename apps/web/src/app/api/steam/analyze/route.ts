@@ -3,7 +3,7 @@ import { getDossier, toErrorResponse } from "@/lib/steam";
 
 export const maxDuration = 60;
 
-// GET /api/steam/analyze?q=<SteamID64 | apelido | link | aceitavel>
+// GET /api/steam/analyze?q=<SteamID64 | apelido | link | exemplo>
 // Devolve o Dossier completo em JSON (o mesmo usado pela página e pela exportação).
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams.get("q") ?? "";
