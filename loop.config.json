@@ -1,0 +1,61 @@
+{
+  "produto": "Profile Gamer",
+  "descricao": "Site que transforma um perfil público da Steam num dossiê visual (números, pilares de gênero, wishlist, leitura por IA e vídeo vertical para redes). O visitante não faz login: cola link, código de amigo ou ID e recebe o dossiê para compartilhar.",
+  "comoRodar": {
+    "pasta": ".",
+    "base": [
+      "pnpm typecheck",
+      "NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-placeholder pnpm --filter web build"
+    ],
+    "servir": "cd apps/web && NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-placeholder npx next start -p {PORTA}",
+    "portaSite": 4350,
+    "portaPainel": 4400,
+    "observacao": "Localmente não há STEAM_API_KEY nem conta da IA: só o perfil de exemplo /p/exemplo funciona de ponta a ponta. Perfis reais (ex.: /p/wensch) dão erro de chave aqui; isso é esperado e não é tarefa."
+  },
+  "rotas": ["/", "/p/exemplo", "/como-encontrar", "/p/qualquer-coisa-invalida", "/api/steam/analyze?q=exemplo", "/api/img?u=..."],
+  "fluxosCriticos": [
+    "Início: colar algo na busca e abrir o dossiê (no exemplo: botão 'Ver dossiê de exemplo')",
+    "Dossiê: navegar pelas seções (Hall, Pilares, Desejos, Explorar, IA) no celular e no computador",
+    "Compartilhar: botão Compartilhar/Enviar, links de X e WhatsApp, exportar .md/.txt/.json/PDF",
+    "Vídeo: abrir 'Vídeo ▶', escolher trilha, ouvir, ajustar volume, Com som/Sem som, gerar, baixar/compartilhar (no computador o painel abre à direita)",
+    "Guia /como-encontrar: entender como achar um perfil (o seu ou de outra pessoa) com as animações",
+    "Instalar como app (PWA) e perfis recentes na página inicial"
+  ],
+  "superficiesDeSeguranca": [
+    "Texto colado na busca e o slug de /p/[slug] (aparece na página, no título e na imagem de compartilhamento)",
+    "Proxy de imagens /api/img?u= (só pode servir imagens de *.steamstatic.com)",
+    "Rota POST /api/steam/ai (gasta cota de IA; limites por IP e por dia)",
+    "localStorage 'profile-gamer:recent'",
+    "Cabeçalhos de segurança (next.config.ts) e dados enviados para terceiros",
+    "Segredos: nada de chave no cliente; só NEXT_PUBLIC_SUPABASE_URL/ANON_KEY são públicos"
+  ],
+  "marca": "Escuro azulado (#12171f), azul Steam (#66c0f4/#1a9fff) e dourado (#f59e0b); Space Grotesk, Inter e JetBrains Mono; cantoneiras de 'scan' e clima de dossiê/arquivo secreto; pixel art no logo e no avatar de exemplo. Tom: brasileiro, leve e gamer, sem ser infantil.",
+  "regrasDoProjeto": [
+    "Leia README.md antes",
+    "Textos em português do Brasil",
+    "Só o orquestrador edita o repositório; branch claude/*; o orquestrador faz PR e merge"
+  ],
+  "usuarios": {
+    "marta": {
+      "dispositivo": "iPhone SE",
+      "missoes": [
+        "Seu filho joga muito no PC e você quer ver 'que tipo de jogador ele é'. Descubra como achar o perfil dele e veja o exemplo para entender o que vai aparecer.",
+        "Você quer mandar o vídeo do exemplo no WhatsApp da família. Gere o vídeo e tente compartilhar.",
+        "Erre de propósito: cole um texto qualquer, um link errado, deixe vazio. Veja se o site te ajuda."
+      ]
+    },
+    "lucas": {
+      "dispositivo": "Pixel 7",
+      "missoes": [
+        "Com pressa: abra o exemplo, gere o vídeo com uma trilha que combine e baixe em menos de 2 minutos.",
+        "Teste a trilha: ouça várias, troque, mexa no volume, desligue o som, gere de novo. Clique rápido, recarregue, volte.",
+        "Abra o link de um dossiê como alguém que recebeu no grupo e diga se entende o que é e se dá vontade de fazer o seu."
+      ]
+    }
+  },
+  "orcamento": {
+    "ciclosMax": 2,
+    "minutosPorAgente": 25,
+    "paralelosMax": 4
+  }
+}
