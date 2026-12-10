@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 
 // Um único componente cliente recebe o dossiê: o payload (biblioteca + wishlist)
 // viaja uma vez só do servidor para o navegador.
-import type { AiReading as Reading, Dossier } from "@app/core/steam";
+import { unpackDossier, type AiReading as Reading, type PackedDossier } from "@app/core/steam";
 import { Section } from "@/components/ui/Section";
 import { AiReading, type AiInitial } from "./AiReading";
 import { dockIcon, MobileDock, type DockItem } from "./MobileDock";
@@ -48,18 +48,20 @@ const NAV = [
 ] as const;
 
 export function DossierView({
-  dossier,
+  dossier: packed,
   shareUrl,
   query,
   aiEnabled,
   initialAi,
 }: {
-  dossier: Dossier;
+  dossier: PackedDossier;
   shareUrl: string;
   query: string;
   aiEnabled: boolean;
   initialAi: AiInitial;
 }) {
+  // O servidor manda o dossiê compactado (URLs de capa encurtadas); aqui volta ao normal.
+  const dossier = useMemo(() => unpackDossier(packed), [packed]);
   const [aiReading, setAiReading] = useState<Reading | null>(initialAi?.reading ?? null);
   const m = dossier.metrics;
   const hasLibrary = dossier.library.length > 0;
@@ -104,11 +106,11 @@ export function DossierView({
               </a>
             ))}
           </nav>
-          <ExportBar dossier={dossier} shareUrl={shareUrl} ai={aiReading} />
+          <ExportBar dossier={dossier} query={query} shareUrl={shareUrl} ai={aiReading} />
         </div>
       </div>
 
-      <MobileDock items={dock} actions={<ExportBar dossier={dossier} shareUrl={shareUrl} variant="sheet" ai={aiReading} />} />
+      <MobileDock items={dock} actions={<ExportBar dossier={dossier} query={query} shareUrl={shareUrl} variant="sheet" ai={aiReading} />} />
 
       <main className="pb-dock mx-auto max-w-6xl space-y-16 px-4 py-8 md:space-y-20 md:py-10">
         <StatusBanner dossier={dossier} />

@@ -25,8 +25,11 @@ export function ExportBar({
   shareUrl /* absoluta */,
   variant = "bar",
   ai = null,
+  query,
 }: {
   dossier: Dossier;
+  /** Para baixar o .json completo do servidor (a página recebe uma versão enxuta). */
+  query?: string;
   shareUrl: string;
   variant?: "bar" | "sheet";
   ai?: AiReading | null;
@@ -66,7 +69,14 @@ export function ExportBar({
       <button
         type="button"
         className={btn}
-        onClick={() => download(`${base}.json`, JSON.stringify(dossier, null, 2), "application/json")}
+        onClick={async () => {
+          let full: unknown = dossier;
+          if (query) {
+            const res = await fetch(`/api/steam/analyze?q=${encodeURIComponent(query)}`).catch(() => null);
+            if (res?.ok) full = await res.json().catch(() => dossier);
+          }
+          download(`${base}.json`, JSON.stringify(full, null, 2), "application/json");
+        }}
       >
         .json
       </button>

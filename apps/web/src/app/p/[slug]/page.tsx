@@ -4,7 +4,7 @@ import { cache } from "react";
 import { DossierView } from "@/components/dossier/DossierView";
 import { ErrorState } from "@/components/dossier/ErrorState";
 import { aiConfigured, getCachedReading } from "@/lib/ai";
-import { safeDecode } from "@app/core/steam";
+import { packDossier, safeDecode } from "@app/core/steam";
 import { getDossier, SteamError } from "@/lib/steam";
 
 export const maxDuration = 60;
@@ -59,7 +59,7 @@ export default async function DossierPage({ params }: Props) {
 
   return (
     <DossierView
-      dossier={r.dossier}
+      dossier={packDossier(r.dossier)}
       shareUrl={shareUrl}
       query={safeDecode(slug)}
       aiEnabled={aiConfigured()}
