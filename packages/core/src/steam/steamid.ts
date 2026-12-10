@@ -24,13 +24,17 @@ export function isSteamId64(value: string): boolean {
 }
 
 /** Retorna null quando a entrada não parece um perfil Steam. */
-export function parseSteamInput(raw: string): SteamInput | null {
-  let s = (raw ?? "").trim();
+/** decodeURIComponent que não quebra com "%" solto (ex.: "100%"): devolve o texto como veio. */
+export function safeDecode(s: string): string {
   try {
-    s = decodeURIComponent(s).trim();
+    return decodeURIComponent(s);
   } catch {
-    // "%" solto (ex.: "100%") não é URL codificada: segue com o texto como veio.
+    return s;
   }
+}
+
+export function parseSteamInput(raw: string): SteamInput | null {
+  let s = safeDecode(raw ?? "").trim();
   if (!s) return null;
   if (s.toLowerCase() === DEMO_SLUG || s.toLowerCase() === "demo") return { kind: "demo", value: DEMO_SLUG };
 
