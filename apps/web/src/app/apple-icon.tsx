@@ -7,5 +7,5 @@ export const contentType = "image/png";
 export default function AppleIcon() {
   // iOS arredonda sozinho: fundo cheio, sem cantos.
   // eslint-disable-next-line @next/next/no-img-element
-  return new ImageResponse(<img src={brandDataUri({ pad: 0.18, rounded: false })} width={180} height={180} alt="" />, size);
+  return new ImageResponse(<img src={brandDataUri({ pad: 0.08, rounded: false })} width={180} height={180} alt="" />, size);
 }

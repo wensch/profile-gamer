@@ -18,7 +18,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ size: s
   const { size } = await params;
   const cfg = SIZES[size];
   if (!cfg) return new Response("Not found", { status: 404 });
-  const src = brandDataUri(cfg.maskable ? { pad: 0.24, rounded: false } : { pad: 0.16, rounded: false });
+  const src = brandDataUri(cfg.maskable ? { pad: 0.2, rounded: false } : { pad: 0.04, rounded: false });
   // eslint-disable-next-line @next/next/no-img-element
   return new ImageResponse(<img src={src} width={cfg.px} height={cfg.px} alt="" />, {
     width: cfg.px,
