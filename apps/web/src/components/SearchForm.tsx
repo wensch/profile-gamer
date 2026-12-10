@@ -46,7 +46,7 @@ export function SearchForm({ autoFocus = true }: { autoFocus?: boolean }) {
           Perfil Steam
         </label>
         <div className="relative flex-1">
-          <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 font-mono text-xs text-accent/70">
+          <span className="pointer-events-none absolute top-7 left-4 -translate-y-1/2 font-mono text-xs text-accent/70">
             &gt;_
           </span>
           <input
