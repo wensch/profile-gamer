@@ -7,6 +7,8 @@ export type SupabaseConfig = {
   storage?: SupportedStorage;
   /** Web: true (lê o token do link de login). Mobile: false. */
   detectSessionInUrl?: boolean;
+  /** Servidor: true (sem guardar sessão nem renovar token em segundo plano). */
+  server?: boolean;
 };
 
 export type AppSupabase = SupabaseClient;
@@ -20,8 +22,8 @@ export function createSupabaseClient(cfg: SupabaseConfig): AppSupabase {
   return createClient(cfg.url, cfg.anonKey, {
     auth: {
       storage: cfg.storage,
-      autoRefreshToken: true,
-      persistSession: true,
+      autoRefreshToken: !cfg.server,
+      persistSession: !cfg.server,
       detectSessionInUrl: cfg.detectSessionInUrl ?? false,
     },
   });

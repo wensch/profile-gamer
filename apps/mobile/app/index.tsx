@@ -1,95 +1,96 @@
-import { useEffect, useState } from "react";
-import { Button, ScrollView, Text, TextInput, View } from "react-native";
-import { ai, supabase } from "@/lib/clients";
+// Tela de demonstração: o mesmo motor de análise do web (@app/core/steam)
+// rodando localmente com o perfil de exemplo "Aceitavel".
+import { useMemo, type ReactNode } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { analyzeProfile, formatBRL, formatHours } from "@app/core/steam";
+import { buildAceitavelDemo } from "@app/core/steam/demo";
+
+const C = {
+  bg: "#12171f",
+  panel: "#1b2838",
+  line: "#2a475e",
+  accent: "#66c0f4",
+  gold: "#f59e0b",
+  ink: "#c7d5e0",
+  mute: "#8f98a0",
+};
+
+function Card({ children }: { children: ReactNode }) {
+  return (
+    <View style={{ backgroundColor: C.panel, borderColor: C.line, borderWidth: 1, borderRadius: 10, padding: 16, gap: 8 }}>
+      {children}
+    </View>
+  );
+}
 
 export default function Home() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [prompt, setPrompt] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUserEmail(data.session?.user.email ?? null));
-    const { data } = supabase.auth.onAuthStateChange((_event, session) =>
-      setUserEmail(session?.user.email ?? null),
-    );
-    return () => data.subscription.unsubscribe();
-  }, []);
-
-  async function run(action: () => Promise<void>) {
-    setBusy(true);
-    setError("");
-    try {
-      await action();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const signIn = () =>
-    run(async () => {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-    });
-
-  const signUp = () =>
-    run(async () => {
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) throw error;
-      setError("Conta criada. Se o projeto exigir confirmação, confira seu e-mail.");
-    });
-
-  const ask = () => run(async () => setAnswer(await ai.ask(prompt)));
-
-  const input = { borderWidth: 1, borderColor: "#999", borderRadius: 6, padding: 10 } as const;
+  const d = useMemo(() => analyzeProfile(buildAceitavelDemo()), []);
+  const m = d.metrics;
+  const stats: [string, string][] = [
+    ["Jogos", String(m.totalGames)],
+    ["Horas", `${Math.round(m.totalMinutes / 60)}h`],
+    ["Wishlist", String(m.wishlistCount)],
+    ["Ativação", `${Math.round(m.activationRate * 100)}%`],
+    ["Top 7", `${Math.round(m.top7Share * 100)}%`],
+    ["Ticket médio", formatBRL(m.avgTicketCents)],
+  ];
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 20, gap: 10 }}>
-      {!userEmail ? (
-        <View style={{ gap: 10 }}>
-          <TextInput
-            style={input}
-            placeholder="e-mail"
-            autoCapitalize="none"
-            keyboardType="email-address"
-            value={email}
-            onChangeText={setEmail}
-          />
-          <TextInput
-            style={input}
-            placeholder="senha"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
-          <Button title="Entrar" disabled={busy} onPress={signIn} />
-          <Button title="Criar conta" disabled={busy} onPress={signUp} />
-        </View>
-      ) : (
-        <View style={{ gap: 10 }}>
-          <Text>Logado como {userEmail}</Text>
-          <Button title="Sair" onPress={() => supabase.auth.signOut()} />
-          <TextInput
-            style={[input, { minHeight: 80 }]}
-            multiline
-            placeholder="Pergunte algo para a IA"
-            value={prompt}
-            onChangeText={setPrompt}
-          />
-          <Button
-            title={busy ? "Pensando..." : "Perguntar"}
-            disabled={busy || !prompt.trim()}
-            onPress={ask}
-          />
-          {answer ? <Text selectable>{answer}</Text> : null}
-        </View>
-      )}
-      {error ? <Text style={{ color: "crimson" }}>{error}</Text> : null}
+    <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, gap: 14 }}>
+      <Text style={{ color: C.accent, fontSize: 11, letterSpacing: 3 }}>DOSSIÊ DEMO · {d.profile.steamId}</Text>
+      <Text style={{ color: "#fff", fontSize: 30, fontWeight: "700" }}>{d.profile.personaName}</Text>
+
+      <View style={{ borderColor: C.gold, borderWidth: 1, borderRadius: 10, padding: 14, backgroundColor: "#f59e0b14" }}>
+        <Text style={{ color: C.gold, fontSize: 10, letterSpacing: 3 }}>ARQUÉTIPO GAMER</Text>
+        <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700", marginTop: 4 }}>“{d.archetype.title}”</Text>
+        <Text style={{ color: C.mute, marginTop: 6 }}>{d.archetype.traits.join(" · ")}</Text>
+      </View>
+
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {stats.map(([label, value]) => (
+          <View
+            key={label}
+            style={{ width: "31%", backgroundColor: C.panel, borderColor: C.line, borderWidth: 1, borderRadius: 8, padding: 10 }}
+          >
+            <Text style={{ color: C.mute, fontSize: 11 }}>{label}</Text>
+            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{value}</Text>
+          </View>
+        ))}
+      </View>
+
+      <Card>
+        <Text style={{ color: "#fff", fontWeight: "700", fontSize: 16 }}>Pilares do jogador</Text>
+        {d.playedPillars
+          .filter((p) => p.id !== "other")
+          .slice(0, 5)
+          .map((p) => (
+            <View key={p.id} style={{ gap: 4 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                <Text style={{ color: C.ink, flex: 1 }}>{p.name}</Text>
+                <Text style={{ color: C.mute }}>{formatHours(p.minutes)}</Text>
+              </View>
+              <View style={{ height: 6, backgroundColor: "#171a21", borderRadius: 3 }}>
+                <View style={{ height: 6, width: `${Math.round(p.share * 100)}%`, backgroundColor: p.color, borderRadius: 3 }} />
+              </View>
+            </View>
+          ))}
+      </Card>
+
+      <Card>
+        <Text style={{ color: "#fff", fontWeight: "700", fontSize: 16 }}>Padrão “8 ou 80”</Text>
+        {d.insights.map((i) => (
+          <View key={i.id}>
+            <Text style={{ color: C.accent, fontWeight: "600" }}>
+              {i.title} · {i.count}
+            </Text>
+            <Text style={{ color: C.ink }}>{i.summary}</Text>
+          </View>
+        ))}
+      </Card>
+
+      <Text style={{ color: C.mute, fontSize: 12, textAlign: "center" }}>
+        Para gerar o dossiê de qualquer perfil, use a versão web.
+      </Text>
     </ScrollView>
   );
 }

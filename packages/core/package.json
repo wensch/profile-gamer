@@ -6,6 +6,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./steam": "./src/steam/index.ts",
+    "./steam/demo": "./src/steam/demo/aceitavel.ts",
     "./firebase": "./src/firebase.ts"
   },
   "scripts": {

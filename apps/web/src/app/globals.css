@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #12171f;
+  --color-void-2: #171a21;
+  --color-panel: #1b2838;
+  --color-panel-2: #213246;
+  --color-line: #2a475e;
+  --color-accent: #66c0f4;
+  --color-accent-2: #1a9fff;
+  --color-gold: #f59e0b;
+  --color-ink: #c7d5e0;
+  --color-mute: #8f98a0;
+  --color-danger: #f87171;
+
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-scan: scan 6s linear infinite;
+  --animate-glow: glow 2.4s ease-in-out infinite;
+  --animate-spin-slow: spin 8s linear infinite;
+  --animate-shimmer: shimmer 5s ease-in-out infinite;
+  --animate-drift: drift 24s ease-in-out infinite alternate;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes scan {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(100%); }
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-120%) skewX(-18deg); }
+    55%, 100% { transform: translateX(220%) skewX(-18deg); }
+  }
+  @keyframes drift {
+    from { transform: scale(1.08) translate3d(0, 0, 0); }
+    to { transform: scale(1.16) translate3d(-2%, -1%, 0); }
+  }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 0 1px rgb(245 158 11 / 0.35), 0 0 12px -2px rgb(245 158 11 / 0.35); }
+    50% { box-shadow: 0 0 0 1px rgb(245 158 11 / 0.6), 0 0 20px -2px rgb(245 158 11 / 0.55); }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-void text-ink font-sans antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 80% -10%, rgb(26 159 255 / 0.12), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgb(102 192 244 / 0.07), transparent 60%),
+      linear-gradient(rgb(42 71 94 / 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(42 71 94 / 0.12) 1px, transparent 1px);
+    background-size: auto, auto, 32px 32px, 32px 32px;
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: rgb(102 192 244 / 0.35);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Card com cantoneiras de "arquivo" */
+  .dossier-card {
+    @apply relative min-w-0 rounded-lg border border-line/70 bg-panel/80 backdrop-blur-sm;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 10px 30px -15px rgb(0 0 0 / 0.6);
+  }
+  .dossier-card::before,
+  .dossier-card::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--color-accent);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .dossier-card::before {
+    top: -1px;
+    left: -1px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-top-left-radius: 6px;
+  }
+  .dossier-card::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+    border-bottom-right-radius: 6px;
+  }
+  /* Pôster com leve elevação no hover */
+  .poster {
+    @apply relative overflow-hidden rounded-xl bg-panel ring-1 ring-white/5 transition duration-300 ease-out;
+    box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.9);
+  }
+  .poster:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 26px 50px -20px rgb(26 159 255 / 0.35);
+  }
+  .poster-gold {
+    box-shadow: 0 0 0 2px rgb(245 158 11 / 0.75), 0 18px 40px -18px rgb(245 158 11 / 0.55);
+  }
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(199 213 224 / 0.35);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .section-code {
+    @apply font-mono text-[11px] tracking-[0.25em] text-accent/80 uppercase;
+  }
+  .stamp {
+    @apply inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] tracking-[0.2em] uppercase;
+  }
+}
+
+/* PDF: mantém o visual escuro do dossiê (o usuário escolhe "Salvar como PDF"). */
+@media print {
+  @page {
+    margin: 10mm;
+    background: #12171f;
+  }
+  html,
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    background: #12171f !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .dossier-card {
+    break-inside: avoid;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

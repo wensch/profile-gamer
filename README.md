@@ -1,87 +1,116 @@
-# app-base
+# profile-gamer
 
-Base para testar ideias rápido: **Next.js (web) + Expo/React Native (mobile)** com Supabase, Gemini e Firebase (opcional) já ligados.
+**Dossiê de Inteligência Gamer.** Cole o link de qualquer perfil público da Steam (ou o SteamID64, ou só o apelido) e receba um dossiê visual e interativo: arquétipo gamer, raio-x numérico, pilares de gênero, padrões de comportamento ("8 ou 80") e explorador completo da biblioteca e da wishlist. Sem login.
 
-```
-apps/web          Next.js (App Router)
-apps/mobile       Expo + expo-router
-packages/core     código compartilhado: cliente Supabase, cliente de IA, Firebase opcional
-supabase/         Edge Function `ai-gateway` (Gemini) + migrations
-scripts/          bootstrap, sync-env, deploy-supabase, vercel-env
-```
-
-## Configuração única (feita uma vez, tudo na nuvem)
-
-Nada fica no seu computador.
-
-1. **Valores públicos já estão no repo**: `.env.defaults` tem a URL, a anon key e o project ref do Supabase "base-dev". Podem ser commitados (a anon key é pública; quem protege os dados é o RLS).
-2. **Chave do Gemini fica só no Supabase**, como secret da Edge Function. Os apps nunca a recebem. Duas formas de publicar o gateway (uma vez):
-   - **Pelo painel (sem CLI)**: Supabase Dashboard -> Edge Functions -> criar `ai-gateway` e colar o conteúdo de `supabase/functions/ai-gateway/index.ts`; depois Edge Functions -> Secrets -> adicionar `GEMINI_API_KEY` (e, se quiser, `GEMINI_MODEL`).
-   - **Pela CLI**: com `SUPABASE_ACCESS_TOKEN` e `GEMINI_API_KEY` definidos como variáveis do ambiente da sessão, `pnpm supabase:deploy`.
-3. No GitHub, marque este repo como **Template repository**.
-
-Extras opcionais, se um app precisar: coloque `FIREBASE_*` como variáveis do ambiente da sua sessão na nuvem, e o `bootstrap` as inclui.
-
-## Novo app em 3 comandos
+Exemplo pronto, sem precisar de chave: `/p/aceitavel`.
 
 ```
-# "Use this template" no GitHub, clone, e dentro da pasta:
+apps/web          Next.js 16 (App Router) + Tailwind v4 + Recharts — o site
+apps/mobile       Expo + expo-router — tela de demonstração com o mesmo motor
+packages/core     @app/core: Supabase/IA do template + @app/core/steam (tipos, análise, exportação)
+supabase/         Edge Function ai-gateway (compartilhada) + migrations (nenhuma ainda)
+scripts/          bootstrap, sync-env, deploy-supabase, vercel-env, build-demo-seed
+```
+
+## Como funciona
+
+```
+navegador ──> /p/[perfil]  (Server Component)
+              /api/steam/analyze?q=   /api/steam/profile?q=
+                    │
+                    ▼
+        apps/web/src/lib/steam.ts   (só servidor; guarda a STEAM_API_KEY; cache de 15 min)
+          ├─ ResolveVanityURL  (ou ?xml=1 sem chave)        apelido -> SteamID64
+          ├─ GetPlayerSummaries (ou ?xml=1 sem chave)        nome, avatar, privacidade
+          ├─ GetOwnedGames + GetPlayerAchievements           biblioteca, horas, conquistas  [exige chave]
+          ├─ IWishlistService/GetWishlist                    wishlist completa              [sem chave]
+          └─ IStoreBrowseService/GetItems (lotes de 100)     preço R$, lançamento, tags, notas, capa
+             └─ fallback /api/appdetails                     itens fora da loja
+                    │
+                    ▼
+        @app/core/steam  analyzeProfile()  ->  Dossier  ->  UI / .md / .txt / .json / PDF
+```
+
+- **Motor de análise** (`packages/core/src/steam/`): puro, sem I/O, roda no servidor, no navegador e no mobile.
+  - `pillars.ts`: classifica cada jogo em pilares (catálogo curado + tags da Steam).
+  - `analyze.ts`: métricas, pilares, faixas de preço, insights e arquétipo dinâmico.
+  - `markdown.ts`: exportação no formato do dossiê de referência.
+- **Modo demo**: `packages/core/src/steam/demo/` traz o perfil "Aceitavel" (471 jogos, 838 na wishlist), gerado a partir do PDF de referência por `node scripts/build-demo-seed.mjs <texto-do-pdf.txt>`.
+- **Compartilhamento**: cada dossiê tem URL própria (`/p/<apelido ou SteamID64>`) e imagem Open Graph gerada na hora (`/p/<slug>/opengraph-image`).
+
+## Rodando
+
+```
 pnpm install
-pnpm bootstrap meu-app      # cria .env a partir de .env.defaults (+ variáveis da sessão) e gera os envs de web e mobile
-pnpm dev:web                # ou: pnpm dev:mobile
+pnpm bootstrap profile-gamer   # gera os envs públicos (Supabase) de web e mobile
+pnpm dev:web                   # http://localhost:3000  ->  "Ver Dossiê Exemplo"
 ```
 
-## Como as credenciais fluem
+### STEAM_API_KEY (dona do site, não do visitante)
 
-| Variável | Onde vive | Chega nos apps? |
+Quem visita o site não precisa de nada. A chave é **sua**, gratuita, e fica só no servidor:
+
+1. Gere em https://steamcommunity.com/dev/apikey (no campo "Nome do domínio" use o domínio do site, ex. `profile-gamer.vercel.app`; é só informativo).
+2. Local: crie `apps/web/.env.development.local` com `STEAM_API_KEY=...` (o `pnpm env` reescreve o `.env.local`, mas não esse arquivo).
+3. Vercel: Project Settings → Environment Variables → `STEAM_API_KEY` (sem `NEXT_PUBLIC_`).
+
+Sem a chave o app funciona com o demo e com a wishlist de qualquer perfil; biblioteca, horas e conquistas aparecem com um aviso.
+
+### Requisito do perfil analisado
+
+Steam → Editar perfil → Configurações de privacidade: **Meu perfil** e **Detalhes dos jogos** como **Público**, e desmarcar "Sempre manter meu tempo de jogo total privado". A página explica isso quando encontra um perfil privado.
+
+## Credenciais e segurança
+
+| Variável | Onde vive | Chega no navegador? |
 |---|---|---|
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | `.env` | Sim (públicas por design) |
-| `FIREBASE_*` | `.env` | Sim (config web do Firebase é pública) |
-| `GEMINI_API_KEY` | `.env` só para deploy; vira *secret* da Edge Function | **Nunca** |
-| `service_role` do Supabase | não use no app | **Nunca** |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | `.env.defaults` / `.env` | Sim (públicas por design) |
+| `STEAM_API_KEY` | `apps/web/.env.development.local` e Vercel | **Nunca** (só `lib/steam.ts`, que importa `server-only`) |
+| `PROFILE_GAMER_BOT_EMAIL`, `PROFILE_GAMER_BOT_PASSWORD` | `apps/web/.env.development.local` e Vercel (Sensitive) | **Nunca** (só `lib/ai.ts`, que importa `server-only`) |
+| `GEMINI_API_KEY` | secret da Edge Function `ai-gateway` | **Nunca** |
+| `service_role` do Supabase | não use | **Nunca** |
 
-`pnpm env` converte o `.env` da raiz em `apps/web/.env.local` (`NEXT_PUBLIC_*`) e `apps/mobile/.env` (`EXPO_PUBLIC_*`).
+- Nunca commite `.env*` reais (o `.gitignore` já bloqueia).
+- O Supabase é compartilhado com outros apps: qualquer tabela futura deve usar o prefixo `profile_gamer_` e ter RLS por `auth.uid()`.
+- O gateway de IA (`ai.ask()`) exige usuário logado e é compartilhado: não republicar sem combinar.
 
-## Gateway de IA (Gemini)
+## Leitura por IA (sem login do visitante)
 
-Os apps não têm chave de IA. Eles chamam `ai.ask("...")`, que vai para a Edge Function `ai-gateway`, a única que conhece a chave, e só responde a usuário logado.
+O visitante não faz login. Quem chama o `ai-gateway` é o **servidor**, entrando no Supabase com uma
+conta técnica do profile-gamer (`PROFILE_GAMER_BOT_EMAIL` / `PROFILE_GAMER_BOT_PASSWORD`).
 
-Publicar (uma vez, ou ao mudar a chave/modelo):
+- `packages/core/src/steam/ai.ts`: monta o resumo do dossiê (< 8000 caracteres), pede JSON e valida a resposta
+  (recomendações que já estão na biblioteca são descartadas).
+- `apps/web/src/lib/ai.ts`: login da conta técnica, cache na tabela `profile_gamer_ai_readings`
+  (RLS por `auth.uid()`; 7 dias ou até o perfil mudar), limite de 5 leituras novas por IP/hora e 300 por dia no total.
+- `POST /api/steam/ai { q }`: gera ou devolve do cache. A página do dossiê já mostra a leitura salva, então o link
+  compartilhado leva a leitura junto.
+- Sem as duas variáveis, a seção "Leitura da IA" não aparece.
+
+Migration: `supabase/migrations/20261210192331_profile_gamer_ai_readings.sql`.
+
+## Validação (igual ao CI)
+
 ```
-pnpm supabase:deploy   # link, secrets set, functions deploy (não aplica migrations)
+pnpm typecheck
+NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-placeholder pnpm --filter web build
 ```
-Como o gateway é compartilhado, os outros apps que usarem o **mesmo projeto Supabase** já ganham a IA sem configurar nada.
 
-## Supabase compartilhado
-
-- Use um projeto "sandbox" para os protótipos. O plano grátis limita a quantidade de projetos.
-- Prefixe as tabelas com o nome do app (`meuapp_notes`) para não colidirem.
-- Toda tabela com RLS ligado (veja `supabase/migrations/` como exemplo).
-
-## Deploy do web na Vercel
+## Deploy na Vercel
 
 ```
 cd apps/web && npx vercel link && cd ../..
 pnpm vercel:env        # envia só as variáveis públicas
 ```
-No projeto Vercel, defina o Root Directory como `apps/web`.
+Root Directory = `apps/web`. Depois adicione no painel `STEAM_API_KEY`, `PROFILE_GAMER_BOT_EMAIL` e
+`PROFILE_GAMER_BOT_PASSWORD` (as três como Sensitive) e, se quiser, `NEXT_PUBLIC_SITE_URL`.
 
-## Firebase (opcional)
+## Próximos passos
 
-```ts
-import { createFirebaseApp } from "@app/core/firebase";
-const app = createFirebaseApp({ apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY, /* ... */ });
-```
-Só quem importa `@app/core/firebase` carrega o Firebase no bundle.
+- **Vídeo**: o `Dossier` em JSON (`/api/steam/analyze`) já é o roteiro estruturado para gerar um vídeo do perfil.
 
-## Mobile: observações
+## Mobile
 
-- Na primeira vez, rode `cd apps/mobile && npx expo install --fix` para alinhar as versões do Expo SDK.
-- `pnpm dev:mobile` abre o Expo; escaneie o QR no Expo Go.
-- O `.npmrc` usa `node-linker=hoisted` (necessário para o Metro funcionar com pnpm).
-
-## Regras de ouro
-
-- Nunca commite `.env`. O `.gitignore` já bloqueia.
-- Variáveis `NEXT_PUBLIC_*` e `EXPO_PUBLIC_*` vão para o navegador/app. Só coloque ali o que é público.
-- Se uma chave vazar, gere outra no painel do serviço.
+- Primeira vez: `cd apps/mobile && npx expo install --fix`.
+- `pnpm dev:mobile` abre o Expo; a tela inicial mostra o dossiê demo calculado pelo mesmo `@app/core/steam`.
+- O `.npmrc` usa `node-linker=hoisted` (necessário para o Metro com pnpm).

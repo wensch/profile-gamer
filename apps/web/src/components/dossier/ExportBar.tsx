@@ -1,0 +1,84 @@
+"use client";
+
+import { useState } from "react";
+import { dossierToMarkdown, dossierToText, type Dossier } from "@app/core/steam";
+
+function download(filename: string, content: string, type: string) {
+  const blob = new Blob([content], { type: `${type};charset=utf-8` });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const btn =
+  "inline-flex items-center gap-1.5 rounded-md border border-line bg-void-2/70 px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent";
+
+export function ExportBar({ dossier, shareUrl }: { dossier: Dossier; shareUrl: string /* absoluta */ }) {
+  const [shared, setShared] = useState(false);
+  const slug = dossier.profile.personaName.replace(/[^\p{L}\p{N}_-]+/gu, "_") || dossier.profile.steamId;
+  const base = `dossie-gamer-${slug}`;
+  const shareText = `Meu arquétipo gamer: "${dossier.archetype.title}". Descubra o seu:`;
+
+  async function share() {
+    const url = shareUrl;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Dossiê Gamer", text: shareText, url });
+        return;
+      } catch {
+        /* cancelado: cai no copiar */
+      }
+    }
+    await navigator.clipboard.writeText(`${shareText} ${url}`).catch(() => {});
+    setShared(true);
+    setTimeout(() => setShared(false), 1800);
+  }
+
+  const encoded = (url: string) => encodeURIComponent(url);
+
+  return (
+    <div className="no-print flex flex-wrap items-center gap-2">
+      <button type="button" className={`${btn} border-accent/60 bg-accent/10 text-accent`} onClick={share}>
+        {shared ? "Link copiado ✓" : "Compartilhar ↗"}
+      </button>
+      <a
+        className={btn}
+        target="_blank"
+        rel="noreferrer"
+        href={`https://twitter.com/intent/tweet?text=${encoded(shareText)}&url=${encoded(shareUrl)}`}
+      >
+        Postar no X
+      </a>
+      <a
+        className={btn}
+        target="_blank"
+        rel="noreferrer"
+        href={`https://wa.me/?text=${encoded(`${shareText} ${shareUrl}`)}`}
+      >
+        WhatsApp
+      </a>
+      <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
+      <button type="button" className={btn} onClick={() => download(`${base}.md`, dossierToMarkdown(dossier), "text/markdown")}>
+        .md
+      </button>
+      <button type="button" className={btn} onClick={() => download(`${base}.txt`, dossierToText(dossier), "text/plain")}>
+        .txt
+      </button>
+      <button
+        type="button"
+        className={btn}
+        onClick={() => download(`${base}.json`, JSON.stringify(dossier, null, 2), "application/json")}
+      >
+        .json
+      </button>
+      <button type="button" className={btn} onClick={() => window.print()}>
+        PDF
+      </button>
+    </div>
+  );
+}
