@@ -1,12 +1,16 @@
 {
   "expo": {
-    "name": "app-base",
-    "slug": "app-base",
-    "scheme": "appbase",
+    "name": "profile-gamer",
+    "slug": "profile-gamer",
+    "scheme": "profilegamer",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
-    "plugins": ["expo-router"],
-    "experiments": { "typedRoutes": true }
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

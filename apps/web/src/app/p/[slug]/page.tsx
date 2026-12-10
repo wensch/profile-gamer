@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { cache } from "react";
+import { DossierView } from "@/components/dossier/DossierView";
+import { ErrorState } from "@/components/dossier/ErrorState";
+import { getDossier, SteamError } from "@/lib/steam";
+
+export const maxDuration = 60;
+
+type Props = { params: Promise<{ slug: string }> };
+
+// Deduplica a chamada entre generateMetadata e a página.
+const load = cache(async (slug: string) => {
+  try {
+    return { dossier: await getDossier(decodeURIComponent(slug)) };
+  } catch (e) {
+    if (e instanceof SteamError) return { error: { code: e.code, message: e.message } };
+    throw e;
+  }
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const r = await load(slug);
+  if (!r.dossier) return { title: "Dossiê indisponível" };
+  const { profile, archetype, metrics } = r.dossier;
+  const description = `“${archetype.title}” · ${metrics.totalGames} jogos · ${Math.round(
+    metrics.totalMinutes / 60,
+  ).toLocaleString("pt-BR")}h · ${metrics.wishlistCount} na wishlist`;
+  return {
+    title: `Dossiê de ${profile.personaName}`,
+    description,
+    openGraph: { title: `Dossiê Gamer de ${profile.personaName}`, description },
+    twitter: { card: "summary_large_image", title: `Dossiê Gamer de ${profile.personaName}`, description },
+  };
+}
+
+export default async function DossierPage({ params }: Props) {
+  const { slug } = await params;
+  const r = await load(slug);
+  if (!r.dossier) return <ErrorState code={r.error.code} message={r.error.message} />;
+
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const shareUrl = `${proto}://${host}/p/${encodeURIComponent(slug)}`;
+
+  return <DossierView dossier={r.dossier} shareUrl={shareUrl} />;
+}
