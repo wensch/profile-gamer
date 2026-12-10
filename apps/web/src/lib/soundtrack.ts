@@ -1,9 +1,9 @@
 // Trilhas sonoras do vídeo, compostas por código e sintetizadas no navegador (Web Audio).
 // Nada de arquivo de áudio nem música de terceiros: zero custo e sem problema de direitos autorais.
-import type { Dossier, PillarId } from "@app/core/steam";
+import type { AiReading, AiSoundtrackId, Dossier, PillarId } from "@app/core/steam";
 import { normalizeTitle } from "@app/core/steam";
 
-export type TrackId = "acampamento" | "chefao" | "neon" | "jornada" | "pixel" | "pesadelo" | "lofi";
+export type TrackId = AiSoundtrackId;
 
 export interface TrackInfo {
   id: TrackId;
@@ -17,8 +17,23 @@ export const TRACKS: TrackInfo[] = [
   { id: "neon", name: "Neon", mood: "synthwave acelerado, ação e co-op" },
   { id: "jornada", name: "Jornada", mood: "aventura orquestral, histórias e RPG" },
   { id: "pixel", name: "Pixel", mood: "chiptune 8-bit, indies e roguelites" },
-  { id: "pesadelo", name: "Pesadelo", mood: "tensão e batimentos, terror" },
+  { id: "pesadelo", name: "Pesadelo", mood: "tensão e batimentos, suspense" },
+  { id: "terror", name: "Terror", mood: "caixinha de música amaldiçoada e violinos, horror" },
+  { id: "faroeste", name: "Faroeste", mood: "assobio, violão e galope, velho oeste" },
+  { id: "espacial", name: "Espacial", mood: "sintetizadores flutuando, ficção científica" },
+  { id: "animada", name: "Animada", mood: "xilofone saltitante, jogos fofos e engraçados" },
   { id: "lofi", name: "Lo-fi", mood: "batida tranquila, simulação e puzzles" },
+];
+
+export const TRACK_IDS = TRACKS.map((t) => t.id);
+export const isTrackId = (v: unknown): v is TrackId => typeof v === "string" && (TRACK_IDS as string[]).includes(v);
+
+/** Temas que nenhum pilar cobre, pelas tags da Steam (em inglês). */
+const BY_TAG: [RegExp, TrackId][] = [
+  [/\bwestern\b|cowboy|wild west/i, "faroeste"],
+  [/\bspace\b|sci-fi|science fiction|space sim|aliens/i, "espacial"],
+  [/\bcute\b|funny|cartoon|family friendly|comedy|colorful|cozy|wholesome/i, "animada"],
+  [/horror|psychological horror|survival horror/i, "terror"],
 ];
 
 const BY_PILLAR: Record<PillarId, TrackId> = {
@@ -26,7 +41,7 @@ const BY_PILLAR: Record<PillarId, TrackId> = {
   souls: "chefao",
   coop: "neon",
   narrative: "jornada",
-  horror: "pesadelo",
+  horror: "terror",
   puzzle: "lofi",
   indie: "pixel",
   roguelite: "pixel",
@@ -35,9 +50,16 @@ const BY_PILLAR: Record<PillarId, TrackId> = {
   other: "neon",
 };
 
-/** Escolhe a trilha pelo gênero do jogo mais jogado (ou do platinado com mais horas). */
+/** A IA escolhe quando já leu o perfil; senão vale a regra local abaixo. */
+export function pickTrack(dossier: Dossier, ai: AiReading | null): { id: TrackId; reason: string; byAi: boolean } {
+  const s = ai?.soundtrack;
+  if (s && isTrackId(s.id)) return { id: s.id, reason: s.reason || "pelo clima do seu perfil", byAi: true };
+  return { ...suggestTrack(dossier), byAi: false };
+}
+
+/** Escolhe a trilha pelo jogo mais jogado (ou o platinado com mais horas): tema pelas tags, senão o gênero. */
 export function suggestTrack(dossier: Dossier): { id: TrackId; reason: string } {
-  const pillarOf = new Map(dossier.library.map((g) => [normalizeTitle(g.name), g.pillar]));
+  const byName = new Map(dossier.library.map((g) => [normalizeTitle(g.name), g]));
   const candidates: { name: string; label: string }[] = [
     ...(dossier.metrics.top7[0] ? [{ name: dossier.metrics.top7[0].name, label: "jogo mais jogado" }] : []),
     ...[...dossier.metrics.perfectGames]
@@ -46,8 +68,13 @@ export function suggestTrack(dossier: Dossier): { id: TrackId; reason: string } 
       .map((g) => ({ name: g.name, label: "platina com mais horas" })),
   ];
   for (const c of candidates) {
-    const pillar = pillarOf.get(normalizeTitle(c.name));
-    if (pillar && pillar !== "other") return { id: BY_PILLAR[pillar], reason: `pelo seu ${c.label}: ${c.name}` };
+    const g = byName.get(normalizeTitle(c.name));
+    if (!g) continue;
+    // Só as 6 tags mais votadas: "Space" lá no fim da lista não faz o jogo ser espacial.
+    const tags = g.tags.slice(0, 6).join(" | ");
+    const theme = BY_TAG.find(([re]) => re.test(tags));
+    if (theme) return { id: theme[1], reason: `pelo seu ${c.label}: ${c.name}` };
+    if (g.pillar !== "other") return { id: BY_PILLAR[g.pillar], reason: `pelo seu ${c.label}: ${c.name}` };
   }
   return { id: BY_PILLAR[dossier.archetype.primary] ?? "neon", reason: "pelo seu arquétipo" };
 }
@@ -266,6 +293,19 @@ class Synth {
       this.noiseHit(x, { type: "highpass", freq: 3000, gain: 0.02 + Math.random() * 0.03, decay: 0.01 });
     }
   }
+  /** Bloco de madeira (galope, tique-taque). */
+  woodblock(t: number, v = 1) {
+    this.sweep(t, 1100, 800, 0.02, 0.28 * v, 0.07, "sine");
+  }
+  /** Estalo de chicote. */
+  whip(t: number) {
+    this.sweep(t, 2400, 600, 0.06, 0.12, 0.1, "sawtooth", 0.3);
+    this.noiseHit(t + 0.05, { type: "highpass", freq: 3500, gain: 0.4, decay: 0.12, verb: 0.4 });
+  }
+  /** Apito de desenho animado (sobe ou desce). */
+  slide(t: number, from: number, to: number, time: number, gain = 0.07) {
+    this.sweep(t, from, to, time, gain, time + 0.08, "sine", 0.2);
+  }
   /** Ruído que cresce (transição). */
   riser(t: number, dur: number, gain = 0.12) {
     const ctx = this.ctx;
@@ -302,6 +342,8 @@ const Dm = [50, 53, 57];
 const Bb = [46, 50, 53];
 const Gm = [55, 58, 62];
 const A = [57, 61, 64];
+const E = [52, 56, 59];
+const D = [50, 54, 57];
 const up = (ch: number[], n: number) => ch.map((m) => m + n);
 
 const COMPS: Record<TrackId, Comp> = {
@@ -431,6 +473,117 @@ const COMPS: Record<TrackId, Comp> = {
       // Golpes metálicos esparsos
       if (i % 2 === 1) s.chord(t + 1.5 * b, [85, 86, 91], b * 2, { type: "sine", gain: 0.04, attack: 0.005, release: 2.5, verb: 0.9 });
       if (i % 4 === 3) s.riser(t + b, 3 * b, 0.1);
+    },
+  },
+  terror: {
+    bpm: 70,
+    bar(s, i, t, b) {
+      // Drone grave com trítono
+      s.tone(t, 33, b * 4, { type: "sawtooth", gain: 0.11, attack: 1, release: 2, cutoff: 200, detune: [-10, 10], verb: 0.4 });
+      s.tone(t, 39, b * 4, { type: "triangle", gain: 0.04, attack: 2, release: 2, cutoff: 600, verb: 0.6 });
+      // Caixinha de música desafinada
+      const box = [
+        [[0, 81], [0.5, 84], [1, 88], [1.5, 87], [2, 84], [3, 81]],
+        [[0, 80], [0.5, 83], [1, 86], [2, 83], [2.5, 80], [3, 77]],
+        [[0, 81], [0.5, 84], [1, 88], [1.5, 89], [2, 88], [3, 84]],
+        [[0, 83], [1, 80], [2, 77], [2.5, 76], [3, 75]],
+      ][i % 4];
+      for (const [p, m] of box) s.tone(t + p * b, m, b * 0.4, { type: "sine", gain: 0.07, attack: 0.003, release: 0.9, detune: [0, 28], verb: 0.8, echo: 0.45 });
+      // Violinos em staccato e batimento acelerando
+      if (i % 2 === 1) for (const p of [3, 3.25, 3.5, 3.75]) s.chord(t + p * b, [57, 58, 63], b * 0.15, { type: "sawtooth", gain: 0.05, attack: 0.005, release: 0.08, cutoff: 2400, detune: [-8, 8], verb: 0.5 });
+      const beats = i % 4 >= 2 ? [0, 1, 2, 3] : [0, 2];
+      for (const p of beats) {
+        s.kick(t + p * b, 0.8);
+        s.kick(t + (p + 0.28) * b, 0.5);
+      }
+      // Guincho no fim da frase
+      if (i % 4 === 3) {
+        s.tone(t + 2 * b, 94, b * 2, { type: "sawtooth", gain: 0.018, attack: 0.6, release: 0.5, cutoff: 5000, vibrato: 90, verb: 0.9 });
+        s.riser(t + b, 3 * b, 0.12);
+      }
+    },
+  },
+  faroeste: {
+    bpm: 104,
+    bar(s, i, t, b) {
+      const prog = [Am, Dm, E, Am];
+      const ch = prog[i % 4];
+      // Baixo alternado (tônica e quinta) e violão nos contratempos
+      for (let k = 0; k < 4; k++) s.tone(t + k * b, ch[0] - 24 + (k % 2 ? 7 : 0), b * 0.5, { type: "triangle", gain: 0.2, release: 0.1 });
+      for (const p of [0.5, 1.5, 2.5, 3.5]) s.chord(t + p * b, ch, b * 0.3, { type: "triangle", gain: 0.05, attack: 0.004, cutoff: 1200, cutoffEnv: 3000, release: 0.15, verb: 0.25 });
+      // Galope de cavalo
+      for (let k = 0; k < 4; k++) {
+        s.woodblock(t + k * b, 1);
+        s.woodblock(t + (k + 0.25) * b, 0.5);
+        s.woodblock(t + (k + 0.5) * b, 0.7);
+      }
+      // Assobio
+      if (i >= 1) {
+        const mel = [
+          [[0, 76, 1.5], [1.5, 81, 0.5], [2, 79, 1], [3, 76, 1]],
+          [[0, 74, 1], [1, 77, 1], [2, 76, 2]],
+          [[0, 80, 1.5], [1.5, 79, 0.5], [2, 76, 1], [3, 71, 1]],
+          [[0, 81, 3], [3, 76, 1]],
+        ][i % 4];
+        for (const [p, m, d] of mel) s.tone(t + p * b, m, d * b * 0.95, { type: "sine", gain: 0.1, attack: 0.05, release: 0.3, vibrato: 22, verb: 0.55, echo: 0.4 });
+      }
+      if (i % 4 === 0) s.tone(t, 93, b * 2, { type: "sine", gain: 0.03, attack: 0.002, release: 1.5, verb: 0.8 });
+      if (i % 4 === 3) s.whip(t + 3 * b);
+    },
+  },
+  espacial: {
+    bpm: 84,
+    bar(s, i, t, b) {
+      const prog = [Em, C, G, D];
+      const ch = prog[i % 4];
+      // Pad largo e baixo profundo
+      s.chord(t, [...ch, ch[0] + 14], b * 4, { type: "sawtooth", gain: 0.035, attack: 1.4, release: 2, cutoff: 1100, detune: [-14, 14], verb: 0.85 });
+      s.tone(t, ch[0] - 24, b * 4, { type: "sine", gain: 0.2, attack: 0.3, release: 1 });
+      // Arpejo cristalino com eco
+      const arp = [ch[0] + 24, ch[1] + 24, ch[2] + 24, ch[0] + 36];
+      for (let k = 0; k < 16; k++) s.tone(t + k * b * 0.25, arp[k % 4], b * 0.2, { type: "sine", gain: 0.03, attack: 0.004, release: 0.25, echo: 0.6, pan: k % 2 ? 0.5 : -0.5 });
+      // Estrelas cintilando
+      for (let k = 0; k < 3; k++) {
+        const m = [88, 91, 93, 95, 98][(i * 3 + k) % 5];
+        s.tone(t + (k * 1.3 + 0.4) * b, m, b * 0.3, { type: "sine", gain: 0.02, attack: 0.002, release: 1.2, verb: 0.9 });
+      }
+      s.kick(t, 0.6);
+      s.kick(t + 2.5 * b, 0.45);
+      for (let k = 0; k < 8; k++) s.shaker(t + k * b * 0.5, 0.6);
+      if (i >= 2) {
+        const lead = [[0, 83, 3]], lead2 = [[0, 81, 2], [2, 79, 2]];
+        for (const [p, m, d] of i % 2 ? lead2 : lead) s.tone(t + p * b, m, d * b, { type: "square", gain: 0.03, attack: 0.3, cutoff: 1600, vibrato: 14, release: 0.8, echo: 0.4, verb: 0.6 });
+      }
+      if (i % 4 === 3) s.riser(t + 2 * b, 2 * b, 0.08);
+    },
+  },
+  animada: {
+    bpm: 132,
+    bar(s, i, t, b) {
+      const prog = [C, F, G, C];
+      const ch = prog[i % 4];
+      // "Um-pá": baixo nos tempos 1 e 3, acorde curtinho no 2 e 4
+      for (const p of [0, 2]) s.tone(t + p * b, ch[0] - 24 + (p ? 7 : 0), b * 0.5, { type: "triangle", gain: 0.22, release: 0.05 });
+      for (const p of [1, 3]) s.chord(t + p * b, up(ch, 12), b * 0.25, { type: "square", gain: 0.025, cutoff: 3000, release: 0.05 });
+      // Xilofone saltitante
+      const mel = [
+        [[0, 72], [0.5, 76], [1, 79], [1.5, 84], [2, 79], [3, 76]],
+        [[0, 77], [0.5, 81], [1, 84], [2, 81], [2.5, 77], [3, 72]],
+        [[0, 79], [0.5, 83], [1, 86], [1.5, 83], [2, 79], [2.5, 74], [3, 71]],
+        [[0, 72], [0.5, 76], [1, 79], [2, 84]],
+      ][i % 4];
+      for (const [p, m] of mel) {
+        s.tone(t + p * b, m, b * 0.2, { type: "sine", gain: 0.09, attack: 0.002, release: 0.25, verb: 0.2 });
+        s.tone(t + p * b, m + 24, b * 0.08, { type: "sine", gain: 0.015, attack: 0.001, release: 0.08 });
+      }
+      s.kick(t, 0.8);
+      s.kick(t + 2 * b, 0.8);
+      s.clap(t + b, 0.6);
+      s.clap(t + 3 * b, 0.6);
+      for (let k = 0; k < 8; k++) s.hat(t + k * b * 0.5, k % 2 ? 0.8 : 0.4);
+      for (const p of [0.5, 1.5, 2.5, 3.5]) s.woodblock(t + p * b, 0.5);
+      if (i % 4 === 3) s.slide(t + 2.5 * b, 500, 1600, b * 1.2);
+      if (i % 4 === 1) s.slide(t + 3.5 * b, 1400, 400, b * 0.4, 0.05);
     },
   },
   lofi: {

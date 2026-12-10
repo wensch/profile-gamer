@@ -402,6 +402,7 @@ export function analyzeProfile(raw: RawProfileData): Dossier {
     libraryStatus: raw.libraryStatus,
     wishlistStatus: raw.wishlistStatus,
     warnings: raw.warnings,
+    ...(raw.partial ? { partial: true } : {}),
     metrics,
     archetype,
     playedPillars,

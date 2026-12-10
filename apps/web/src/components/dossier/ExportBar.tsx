@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { dossierToMarkdown, dossierToText, type AiReading, type Dossier } from "@app/core/steam";
+import { fileSlug, SocialShare } from "@/components/share/SocialShare";
 import { VideoButton } from "./VideoMaker";
 
 function download(filename: string, content: string, type: string) {
@@ -31,9 +32,10 @@ export function ExportBar({
   ai?: AiReading | null;
 }) {
   const [shared, setShared] = useState(false);
-  const slug = dossier.profile.personaName.replace(/[^\p{L}\p{N}_-]+/gu, "_") || dossier.profile.steamId;
+  const slug = fileSlug(dossier.profile.personaName) || dossier.profile.steamId;
   const base = `dossie-gamer-${slug}`;
-  const shareText = `Meu arquétipo gamer: "${dossier.archetype.title}". Descubra o seu:`;
+  // Neutro: quem compartilha nem sempre é o dono do perfil (ex.: mãe mandando o do filho).
+  const shareText = `Dossiê gamer de ${dossier.profile.personaName}: "${dossier.archetype.title}". Descubra o seu:`;
 
   async function share() {
     const url = shareUrl;
@@ -50,8 +52,6 @@ export function ExportBar({
     setTimeout(() => setShared(false), 1800);
   }
 
-  const encoded = (url: string) => encodeURIComponent(url);
-
   return (
     <div
       className={
@@ -64,22 +64,12 @@ export function ExportBar({
         {shared ? "Link copiado ✓" : "Compartilhar ↗"}
       </button>
       <VideoButton shareUrl={shareUrl} ai={ai} className={`${btn} border-accent/60 text-accent`} />
-      <a
-        className={btn}
-        target="_blank"
-        rel="noreferrer"
-        href={`https://twitter.com/intent/tweet?text=${encoded(shareText)}&url=${encoded(shareUrl)}`}
-      >
-        Postar no X
-      </a>
-      <a
-        className={btn}
-        target="_blank"
-        rel="noreferrer"
-        href={`https://wa.me/?text=${encoded(`${shareText} ${shareUrl}`)}`}
-      >
-        WhatsApp
-      </a>
+      <SocialShare
+        url={shareUrl}
+        text={shareText}
+        compact={variant === "bar"}
+        className={variant === "sheet" ? "col-span-3 justify-center py-1!" : ""}
+      />
       {variant === "bar" && <span className="mx-1 hidden h-5 w-px bg-line sm:block" />}
       <button type="button" className={btn} onClick={() => download(`${base}.md`, dossierToMarkdown(dossier), "text/markdown")}>
         .md

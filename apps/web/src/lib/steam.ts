@@ -24,7 +24,10 @@ const ASSETS = "https://shared.akamai.steamstatic.com/store_item_assets/";
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 12_000;
 const STORE_BATCH = 100;
-const MAX_ACHIEVEMENT_GAMES = 150;
+// Conquistas: uma chamada por jogo jogado. 400 cobre quase toda biblioteca real sem estourar o tempo.
+const MAX_ACHIEVEMENT_GAMES = 500;
+/** Prazo do bloco de conquistas inteiro: o que não couber fica "não lido" (a função tem 60 s). */
+const ACHIEVEMENTS_BUDGET_MS = 30_000;
 const MAX_APPDETAILS_FALLBACK = 25;
 
 // ----------------------------------------------------------------------------
@@ -43,6 +46,8 @@ export class SteamError extends Error {
     public code: SteamErrorCode,
     message: string,
     public status = 502,
+    /** Código HTTP que a própria Steam devolveu (quando houve resposta). */
+    public upstreamStatus?: number,
   ) {
     super(message);
     this.name = "SteamError";
@@ -77,7 +82,7 @@ async function steamFetch(url: string, as: "json" | "text" = "json"): Promise<an
     // 401/403 em endpoints de jogador = perfil privado (ou chave inválida).
     throw new SteamError("PRIVATE_PROFILE", "Acesso negado pela Steam.", 403);
   }
-  if (!res.ok) throw new SteamError("UPSTREAM", `A Steam respondeu ${res.status}.`);
+  if (!res.ok) throw new SteamError("UPSTREAM", `A Steam respondeu ${res.status}.`, 502, res.status);
   return as === "json" ? res.json() : res.text();
 }
 
@@ -363,18 +368,47 @@ export async function getWishlist(steamId: string): Promise<{ status: BlockStatu
 // ----------------------------------------------------------------------------
 // 5. Biblioteca + conquistas (IPlayerService — exige chave)
 
-async function getAchievements(steamId: string, appId: number, key: string): Promise<Achievements | null> {
-  return cached(`ach:${steamId}:${appId}`, async () => {
-    const data = await steamFetch(
-      `${API}/ISteamUserStats/GetPlayerAchievements/v1/?key=${key}&steamid=${steamId}&appid=${appId}`,
-    ).catch(() => null); // jogos sem conquistas respondem 400
-    const list: { achieved: number }[] | undefined = data?.playerstats?.achievements;
-    if (!list?.length) return null;
-    return { unlocked: list.filter((a) => a.achieved === 1).length, total: list.length };
-  });
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Conquistas de um jogo. `null` = o jogo não tem conquistas (a Steam responde 400);
+ * `undefined` = não deu para ler agora (prazo, limite da Steam): conta como dossiê parcial.
+ * Falha passageira (limite 429, timeout, 5xx) é tentada de novo e NÃO fica no cache:
+ * antes ela virava "sem conquistas" e sumia platina do perfil.
+ */
+async function getAchievements(
+  steamId: string,
+  appId: number,
+  key: string,
+  deadline: number,
+): Promise<Achievements | null | undefined> {
+  if (Date.now() > deadline) return undefined;
+  try {
+    return await cached(`ach:${steamId}:${appId}`, async () => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const data = await steamFetch(
+            `${API}/ISteamUserStats/GetPlayerAchievements/v1/?key=${key}&steamid=${steamId}&appid=${appId}`,
+          );
+          const list: { achieved: number }[] | undefined = data?.playerstats?.achievements;
+          if (!list?.length) return null;
+          return { unlocked: list.filter((a) => a.achieved === 1).length, total: list.length };
+        } catch (e) {
+          const definitive = e instanceof SteamError && (e.upstreamStatus === 400 || e.code === "PRIVATE_PROFILE");
+          if (definitive) return null;
+          if (attempt >= 2 || Date.now() > deadline) throw e;
+          await sleep(700 * (attempt + 1) + Math.random() * 300);
+        }
+      }
+    });
+  } catch {
+    return undefined; // desiste deste jogo nesta visita (falha não fica no cache)
+  }
 }
 
-export async function getLibrary(steamId: string): Promise<{ status: BlockStatus; games: LibraryGame[] }> {
+export async function getLibrary(
+  steamId: string,
+): Promise<{ status: BlockStatus; games: LibraryGame[]; achievementsUnread?: number }> {
   const key = apiKey();
   if (!key) return { status: "no_api_key", games: [] };
 
@@ -389,13 +423,20 @@ export async function getLibrary(steamId: string): Promise<{ status: BlockStatus
   if (!owned) return { status: "private", games: [] };
   if (!owned.length) return { status: "empty", games: [] };
 
-  const played = owned.filter((g) => g.playtime_forever > 0).sort((a, b) => b.playtime_forever - a.playtime_forever);
+  // Candidatos: jogos com estatísticas na comunidade (têm conquistas), mesmo com 0 min
+  // registrados (tempo antigo/não gravado). Sem a flag, vale quem foi jogado. Mais horas primeiro.
+  const candidates = owned
+    .filter((g) => (g.has_community_visible_stats ?? g.playtime_forever > 0) === true)
+    .sort((a, b) => b.playtime_forever - a.playtime_forever)
+    .slice(0, MAX_ACHIEVEMENT_GAMES);
+  const deadline = Date.now() + ACHIEVEMENTS_BUDGET_MS;
   const [meta, tagNames, achList] = await Promise.all([
     getStoreMetadata(owned.map((g) => g.appid)),
     getTagNames(),
-    mapLimit(played.slice(0, MAX_ACHIEVEMENT_GAMES), 8, (g) => getAchievements(steamId, g.appid, key)),
+    mapLimit(candidates, 10, (g) => getAchievements(steamId, g.appid, key, deadline)),
   ]);
-  const ach = new Map(played.slice(0, MAX_ACHIEVEMENT_GAMES).map((g, i) => [g.appid as number, achList[i]]));
+  const ach = new Map(candidates.map((g, i) => [g.appid as number, achList[i]]));
+  const achievementsUnread = achList.filter((a) => a === undefined).length;
 
   const games = owned.map((g): LibraryGame => {
     const m = meta.get(g.appid);
@@ -413,7 +454,7 @@ export async function getLibrary(steamId: string): Promise<{ status: BlockStatus
       art: m?.art ?? null,
     };
   });
-  return { status: "ok", games };
+  return { status: "ok", games, achievementsUnread };
 }
 
 // ----------------------------------------------------------------------------
@@ -468,7 +509,7 @@ export async function getRawProfile(input: string): Promise<RawProfileData> {
     const [lib, wish] = await Promise.all([
       getLibrary(steamId).catch((e) => {
         warnings.push(`Biblioteca indisponível: ${(e as Error).message}`);
-        return { status: "error" as BlockStatus, games: [] as LibraryGame[] };
+        return { status: "error" as BlockStatus, games: [] as LibraryGame[], achievementsUnread: 0 };
       }),
       getWishlist(steamId).catch((e) => {
         warnings.push(`Wishlist indisponível: ${(e as Error).message}`);
@@ -478,6 +519,13 @@ export async function getRawProfile(input: string): Promise<RawProfileData> {
 
     if (!profile.isPublic && lib.status !== "ok" && wish.status !== "ok") {
       throw new SteamError("PRIVATE_PROFILE", "Este perfil (ou os detalhes de jogos) está privado.", 403);
+    }
+    if (lib.achievementsUnread) {
+      warnings.push(
+        `A Steam demorou e ${lib.achievementsUnread} jogo(s) ficaram sem conquistas lidas: a contagem de 100% pode estar incompleta. Recarregue em 1 minuto.`,
+      );
+      // Não segura um dossiê parcial por 15 min: a próxima visita tenta de novo.
+      setTimeout(() => cache.delete(`raw:${steamId}`), 60_000).unref?.();
     }
     if (lib.status === "no_api_key") {
       warnings.push("Biblioteca, horas e conquistas exigem a STEAM_API_KEY configurada no servidor.");
@@ -493,6 +541,7 @@ export async function getRawProfile(input: string): Promise<RawProfileData> {
       libraryStatus: lib.status,
       wishlistStatus: wish.status,
       warnings,
+      partial: !!lib.achievementsUnread,
     } satisfies RawProfileData;
   });
 }

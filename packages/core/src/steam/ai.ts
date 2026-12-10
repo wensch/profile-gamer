@@ -4,7 +4,23 @@ import { normalizeTitle } from "./pillars";
 import { formatBRL, formatHours } from "./analyze";
 import type { Dossier } from "./types";
 
-export const AI_READING_VERSION = 1;
+export const AI_READING_VERSION = 2;
+
+/** Trilhas que a IA pode escolher para o vídeo (os ids batem com as do app web). */
+export const AI_SOUNDTRACKS = {
+  acampamento: "tambores e flauta: sobrevivência, crafting, mundo aberto",
+  chefao: "épico sombrio: soulslike, chefes difíceis",
+  neon: "synthwave: ação, tiro, co-op, competitivo",
+  jornada: "aventura orquestral: RPG, histórias",
+  pixel: "chiptune 8-bit: indies, roguelites, retrô",
+  pesadelo: "suspense e batimentos: tensão, mistério",
+  terror: "caixinha de música macabra: horror",
+  faroeste: "assobio e galope: velho oeste, cowboys",
+  espacial: "sintetizadores flutuantes: espaço, ficção científica",
+  animada: "xilofone saltitante: fofos, engraçados, casuais, festa",
+  lofi: "batida tranquila: simulação, puzzles, aconchegantes",
+} as const;
+export type AiSoundtrackId = keyof typeof AI_SOUNDTRACKS;
 export const AI_PROMPT_MAX_CHARS = 7800;
 
 export interface AiRecommendation {
@@ -31,6 +47,8 @@ export interface AiReading {
   wishlistPicks: AiRecommendation[];
   /** Provocação bem-humorada (sem ofensa). */
   roast: string;
+  /** Trilha do vídeo escolhida pela IA (leituras antigas não têm). */
+  soundtrack?: { id: AiSoundtrackId; reason: string } | null;
 }
 
 export const AI_SYSTEM = [
@@ -49,7 +67,10 @@ const SCHEMA_HINT = `Formato exato da resposta:
  "quirks": ["3 manias ou padrões curiosos que os dados revelam"],
  "recommendations": [{"name": "nome oficial do jogo na Steam", "reason": "1 frase ligando ao perfil"}],
  "wishlistPicks": [{"name": "jogo da wishlist", "reason": "por que jogar primeiro"}],
- "roast": "1 ou 2 frases de provocação carinhosa"}
+ "roast": "1 ou 2 frases de provocação carinhosa",
+ "soundtrack": {"id": "id de uma trilha abaixo", "reason": "1 frase curta: por que combina"}}
+Trilhas (id: estilo): ${Object.entries(AI_SOUNDTRACKS).map(([id, d]) => `${id}: ${d}`).join("; ")}.
+Escolha a trilha pelo clima dos jogos que a pessoa mais ama (temas como faroeste, espaço ou terror valem mais que o gênero).
 Regras: 8 recomendações de jogos que NÃO aparecem nas listas abaixo (biblioteca e wishlist); 3 escolhas em wishlistPicks, tiradas da wishlist listada.`;
 
 function pct(n: number) {
@@ -142,6 +163,11 @@ function recList(v: unknown, max: number): AiRecommendation[] {
     .slice(0, max);
 }
 
+function parseSoundtrack(v: any): AiReading["soundtrack"] {
+  const id = str(v?.id, 20).toLowerCase();
+  return id in AI_SOUNDTRACKS ? { id: id as AiSoundtrackId, reason: str(v?.reason, 160) } : null;
+}
+
 /** Lê o JSON da IA (tolerante a cercas de markdown) e aplica as regras do app. */
 export function parseAiReading(text: string, d: Dossier): AiReading {
   const start = text.indexOf("{");
@@ -172,6 +198,7 @@ export function parseAiReading(text: string, d: Dossier): AiReading {
     recommendations,
     wishlistPicks,
     roast: str(raw.roast, 300),
+    soundtrack: parseSoundtrack(raw.soundtrack),
   };
   if (!reading.headline || !reading.profileType.name) throw new Error("Resposta da IA incompleta");
   return reading;

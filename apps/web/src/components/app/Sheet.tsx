@@ -2,8 +2,23 @@
 
 import { useEffect, type ReactNode } from "react";
 
-/** Painel que sobe de baixo (padrão de app no celular). */
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+/**
+ * Painel que sobe de baixo (padrão de app no celular). No computador vira um cartão no canto
+ * ou, com `wide`, uma janela centralizada e larga (ex.: o editor de vídeo).
+ */
+export function Sheet({
+  open,
+  onClose,
+  title,
+  wide = false,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -18,9 +33,20 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
 
   if (!open) return null;
   return (
-    <div className="no-print fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
+    <div
+      className={`no-print fixed inset-0 z-50 ${wide ? "md:flex md:items-center md:justify-center md:p-6" : ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
       <button type="button" aria-label="Fechar" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-      <div className="animate-sheet pb-safe absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t border-line bg-panel shadow-2xl md:inset-x-auto md:right-6 md:bottom-6 md:w-[420px] md:rounded-2xl md:border">
+      <div
+        className={`animate-sheet pb-safe absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-x-hidden overflow-y-auto rounded-t-2xl border-t border-line bg-panel shadow-2xl md:rounded-2xl md:border ${
+          wide
+            ? "md:relative md:inset-auto md:max-h-[92dvh] md:w-full md:max-w-[880px]"
+            : "md:inset-x-auto md:right-6 md:bottom-6 md:w-[420px]"
+        }`}
+      >
         <div className="flex justify-center pt-3 md:hidden" aria-hidden>
           <span className="h-1 w-10 rounded-full bg-line" />
         </div>

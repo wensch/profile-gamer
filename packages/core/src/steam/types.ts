@@ -71,6 +71,8 @@ export interface RawProfileData {
   libraryStatus: BlockStatus;
   wishlistStatus: BlockStatus;
   warnings: string[];
+  /** Algum dado ficou sem ler (ex.: conquistas que a Steam não respondeu a tempo). */
+  partial?: boolean;
 }
 
 export type PillarId =
@@ -172,6 +174,7 @@ export interface Dossier {
   libraryStatus: BlockStatus;
   wishlistStatus: BlockStatus;
   warnings: string[];
+  partial?: boolean;
   metrics: Metrics;
   archetype: Archetype;
   playedPillars: PlayedPillar[];
