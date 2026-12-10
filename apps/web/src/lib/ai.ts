@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { createAiClient, createSupabaseClient, type AppSupabase as SupabaseClient } from "@app/core";
 import {
   aiInputHash,
@@ -77,19 +78,49 @@ async function botClient(): Promise<SupabaseClient> {
   }
 }
 
-// --- Limite por IP (memória da instância) ------------------------------------
+// --- Limite por visitante ------------------------------------------------------
+// Vale para todas as instâncias: conta no Supabase (tabela profile_gamer_ai_hits) com um hash
+// curto do IP que muda todo dia. Se a tabela ainda não existir ou falhar, cai no limite em
+// memória da instância (o comportamento antigo), sem derrubar a leitura.
 
+const HITS_TABLE = "profile_gamer_ai_hits";
 const hits = new Map<string, number[]>();
 
-function checkIp(ip: string) {
+function checkIpMemory(ip: string) {
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
-  if (recent.length >= IP_LIMIT) {
-    throw new AiError("AI_RATE_LIMITED", "Muitas leituras novas em pouco tempo. Tente de novo em uma hora.", 429);
-  }
+  if (recent.length >= IP_LIMIT) throw rateLimited();
   recent.push(now);
   hits.set(ip, recent);
   if (hits.size > 5000) hits.clear();
+}
+
+function rateLimited() {
+  return new AiError("AI_RATE_LIMITED", "Muitas leituras novas em pouco tempo. Tente de novo em uma hora.", 429);
+}
+
+function ipHash(ip: string): string {
+  const day = new Date().toISOString().slice(0, 10);
+  return createHash("sha256").update(`profile-gamer:${day}:${ip}`).digest("hex").slice(0, 32);
+}
+
+async function checkIp(client: SupabaseClient, ip: string) {
+  const hash = ipHash(ip);
+  const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+  const { count, error } = await client
+    .from(HITS_TABLE)
+    .select("id", { count: "exact", head: true })
+    .eq("ip_hash", hash)
+    .gte("created_at", hourAgo);
+  if (error) return checkIpMemory(ip);
+  if ((count ?? 0) >= IP_LIMIT) throw rateLimited();
+  const { error: insertError } = await client.from(HITS_TABLE).insert({ ip_hash: hash });
+  if (insertError) return checkIpMemory(ip);
+  // Faxina: nada com mais de 1 dia fica guardado.
+  if (Math.random() < 0.1) {
+    const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
+    await client.from(HITS_TABLE).delete().lt("created_at", dayAgo);
+  }
 }
 
 // --- Cache no Supabase --------------------------------------------------------
@@ -148,7 +179,7 @@ async function generateReading(dossier: Dossier, ip: string): Promise<AiResult> 
     }
   }
 
-  checkIp(ip);
+  await checkIp(client, ip);
   const since = new Date(Date.now() - 86_400_000).toISOString();
   const { count } = await client.from(TABLE).select("steam_id", { count: "exact", head: true }).gte("updated_at", since);
   if ((count ?? 0) >= DAILY_CAP) {
