@@ -471,8 +471,8 @@ export async function renderTrack(id: TrackId, seconds: number): Promise<AudioBu
   // Entra suave e some no final.
   const fade = 1.6;
   s.out.gain.setValueAtTime(0, 0);
-  s.out.gain.linearRampToValueAtTime(0.78, 0.25);
-  s.out.gain.setValueAtTime(0.78, Math.max(0.3, seconds - fade));
+  s.out.gain.linearRampToValueAtTime(0.5, 0.25);
+  s.out.gain.setValueAtTime(0.5, Math.max(0.3, seconds - fade));
   s.out.gain.linearRampToValueAtTime(0, seconds);
   return ctx.startRendering();
 }

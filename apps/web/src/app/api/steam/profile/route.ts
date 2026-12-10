@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPlayerProfile, resolveSteamId, toErrorResponse } from "@/lib/steam";
-import { ACEITAVEL_STEAM_ID } from "@app/core/steam/demo";
+import { DEMO_STEAM_ID } from "@app/core/steam/demo";
 import { parseSteamInput } from "@app/core/steam";
 
 // GET /api/steam/profile?q=<SteamID64 | apelido | link>
@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   const q = new URL(req.url).searchParams.get("q") ?? "";
   try {
     if (parseSteamInput(q)?.kind === "demo") {
-      return NextResponse.json({ steamId: ACEITAVEL_STEAM_ID, personaName: "Aceitavel", demo: true });
+      return NextResponse.json({ steamId: DEMO_STEAM_ID, personaName: "PixelNômade", demo: true });
     }
     const steamId = await resolveSteamId(q);
     const { isPublic, ...profile } = await getPlayerProfile(steamId);

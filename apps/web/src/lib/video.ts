@@ -50,7 +50,8 @@ function hostOf(url: string): string {
 }
 
 /** Imagens vão pelo nosso /api/img para o canvas poder ser gravado (CORS). */
-export const proxied = (url: string | null) => (url ? `/api/img?u=${encodeURIComponent(url)}` : null);
+export const proxied = (url: string | null) =>
+  url && /^https?:\/\//.test(url) ? `/api/img?u=${encodeURIComponent(url)}` : url;
 
 export function buildVideoData(
   dossier: Dossier,
@@ -605,7 +606,8 @@ export function canRecord(): boolean {
 
 /**
  * Toca a animação no canvas em tempo real e grava. `onProgress` recebe 0..1.
- * Com `audio`, a trilha toca junto (e sai no alto-falante) e entra no arquivo.
+ * Com `audio`, a trilha entra no arquivo no volume `volume` (0..1) e também toca pelo nó
+ * `monitor` (o alto-falante), que quem chama pode silenciar sem afetar o arquivo.
  * Devolve o vídeo pronto. Pode ser cancelado com o AbortSignal.
  */
 export async function recordVideo(
@@ -615,7 +617,8 @@ export async function recordVideo(
     onProgress,
     signal,
     audio,
-  }: { onProgress?: (p: number) => void; signal?: AbortSignal; audio?: { ctx: AudioContext; buffer: AudioBuffer } } = {},
+  }: { onProgress?: (p: number) => void; signal?: AbortSignal; audio?: { ctx: AudioContext; buffer: AudioBuffer; volume: number; monitor: AudioNode };
+  } = {},
 ): Promise<Blob> {
   const ctx = canvas.getContext("2d");
   const mimeType = pickMimeType(!!audio);
@@ -628,8 +631,11 @@ export async function recordVideo(
     const dest = audio.ctx.createMediaStreamDestination();
     source = audio.ctx.createBufferSource();
     source.buffer = audio.buffer;
-    source.connect(dest);
-    source.connect(audio.ctx.destination);
+    const vol = audio.ctx.createGain();
+    vol.gain.value = audio.volume;
+    source.connect(vol);
+    vol.connect(dest);
+    vol.connect(audio.monitor);
     dest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
   }
   const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 });

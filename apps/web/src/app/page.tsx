@@ -9,7 +9,7 @@ export const revalidate = 3600;
 
 async function wallImages(): Promise<string[]> {
   try {
-    const d = await getDossier("aceitavel");
+    const d = await getDossier("exemplo");
     const names = [...d.metrics.top7.map((t) => t.name), ...d.wishlist.slice(0, 60).map((w) => w.name)];
     const byName = new Map([...d.library, ...d.wishlist].map((g) => [g.name, g.art?.capsule ?? null]));
     return [...new Set(names.map((n) => byName.get(n)).filter((x): x is string => !!x))].slice(0, 40);

@@ -70,10 +70,10 @@ export function SearchForm({ autoFocus = true }: { autoFocus?: boolean }) {
       <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-mute">
         <button
           type="button"
-          onClick={() => go("aceitavel")}
+          onClick={() => go("exemplo")}
           className="rounded-md border border-gold/50 bg-gold/10 px-3 py-1.5 font-medium text-gold transition hover:bg-gold/20"
         >
-          ★ Ver Dossiê Exemplo: Aceitavel
+          ★ Ver dossiê de exemplo
         </button>
         <Link href="/como-encontrar" className="text-xs text-accent underline-offset-2 hover:underline">
           Onde acho meu perfil?

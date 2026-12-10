@@ -2,7 +2,7 @@
 
 **Dossiê de Inteligência Gamer.** Cole o link de qualquer perfil público da Steam (ou o SteamID64, ou só o apelido) e receba um dossiê visual e interativo: arquétipo gamer, raio-x numérico, pilares de gênero, padrões de comportamento ("8 ou 80") e explorador completo da biblioteca e da wishlist. Sem login.
 
-Exemplo pronto, sem precisar de chave: `/p/aceitavel`.
+Exemplo pronto, sem precisar de chave: `/p/exemplo` (persona fictícia "PixelNômade").
 
 ```
 apps/web          Next.js 16 (App Router) + Tailwind v4 + Recharts — o site
@@ -35,7 +35,7 @@ navegador ──> /p/[perfil]  (Server Component)
   - `pillars.ts`: classifica cada jogo em pilares (catálogo curado + tags da Steam).
   - `analyze.ts`: métricas, pilares, faixas de preço, insights e arquétipo dinâmico.
   - `markdown.ts`: exportação no formato do dossiê de referência.
-- **Modo demo**: `packages/core/src/steam/demo/` traz o perfil "Aceitavel" (471 jogos, 838 na wishlist), gerado a partir do PDF de referência por `node scripts/build-demo-seed.mjs <texto-do-pdf.txt>`.
+- **Modo demo**: `packages/core/src/steam/demo/` traz o perfil fictício "PixelNômade" (471 jogos, 838 na wishlist), gerado a partir do PDF de referência por `node scripts/build-demo-seed.mjs <texto-do-pdf.txt>`.
 - **Compartilhamento**: cada dossiê tem URL própria (`/p/<apelido ou SteamID64>`) e imagem Open Graph gerada na hora (`/p/<slug>/opengraph-image`).
 
 ## Rodando

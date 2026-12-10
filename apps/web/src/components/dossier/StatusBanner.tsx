@@ -6,7 +6,7 @@ export function StatusBanner({ dossier }: { dossier: Dossier }) {
   if (dossier.source === "demo") {
     notes.push({
       tone: "info",
-      text: "Modo demonstração: dados consolidados do perfil público Aceitavel. Cole seu perfil na página inicial para gerar o seu.",
+      text: "Modo demonstração: PixelNômade é uma persona fictícia, criada para mostrar o dossiê. Cole seu perfil na página inicial para gerar o seu.",
     });
   }
   if (dossier.libraryStatus === "no_api_key") {

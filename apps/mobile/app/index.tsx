@@ -1,9 +1,9 @@
 // Tela de demonstração: o mesmo motor de análise do web (@app/core/steam)
-// rodando localmente com o perfil de exemplo "Aceitavel".
+// rodando localmente com o perfil de exemplo "PixelNômade".
 import { useMemo, type ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { analyzeProfile, formatBRL, formatHours } from "@app/core/steam";
-import { buildAceitavelDemo } from "@app/core/steam/demo";
+import { buildDemoProfile } from "@app/core/steam/demo";
 
 const C = {
   bg: "#12171f",
@@ -24,7 +24,7 @@ function Card({ children }: { children: ReactNode }) {
 }
 
 export default function Home() {
-  const d = useMemo(() => analyzeProfile(buildAceitavelDemo()), []);
+  const d = useMemo(() => analyzeProfile(buildDemoProfile()), []);
   const m = d.metrics;
   const stats: [string, string][] = [
     ["Jogos", String(m.totalGames)],
