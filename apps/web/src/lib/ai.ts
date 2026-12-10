@@ -114,7 +114,20 @@ export async function getCachedReading(steamId: string): Promise<AiResult | null
 }
 
 /** Devolve a leitura do cache se ainda vale; senão gera uma nova. */
-export async function getOrCreateReading(dossier: Dossier, ip: string): Promise<AiResult> {
+// Pedidos simultâneos para o mesmo perfil (clique duplo, vários visitantes) dividem uma
+// única chamada à IA em vez de gastar a cota do Gemini várias vezes.
+const inFlight = new Map<string, Promise<AiResult>>();
+
+export function getOrCreateReading(dossier: Dossier, ip: string): Promise<AiResult> {
+  const key = dossier.profile.steamId;
+  const running = inFlight.get(key);
+  if (running) return running;
+  const p = generateReading(dossier, ip).finally(() => inFlight.delete(key));
+  inFlight.set(key, p);
+  return p;
+}
+
+async function generateReading(dossier: Dossier, ip: string): Promise<AiResult> {
   const client = await botClient();
   const steamId = dossier.profile.steamId;
   const prompt = buildAiPrompt(dossier);

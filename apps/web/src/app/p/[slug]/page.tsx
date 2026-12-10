@@ -4,6 +4,7 @@ import { cache } from "react";
 import { DossierView } from "@/components/dossier/DossierView";
 import { ErrorState } from "@/components/dossier/ErrorState";
 import { aiConfigured, getCachedReading } from "@/lib/ai";
+import { safeDecode } from "@app/core/steam";
 import { getDossier, SteamError } from "@/lib/steam";
 
 export const maxDuration = 60;
@@ -13,7 +14,7 @@ type Props = { params: Promise<{ slug: string }> };
 // Deduplica a chamada entre generateMetadata e a página.
 const load = cache(async (slug: string) => {
   try {
-    return { dossier: await getDossier(decodeURIComponent(slug)) };
+    return { dossier: await getDossier(safeDecode(slug)) };
   } catch (e) {
     if (e instanceof SteamError) return { error: { code: e.code, message: e.message } };
     throw e;
@@ -60,7 +61,7 @@ export default async function DossierPage({ params }: Props) {
     <DossierView
       dossier={r.dossier}
       shareUrl={shareUrl}
-      query={decodeURIComponent(slug)}
+      query={safeDecode(slug)}
       aiEnabled={aiConfigured()}
       initialAi={ai}
     />

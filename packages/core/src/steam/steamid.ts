@@ -24,8 +24,17 @@ export function isSteamId64(value: string): boolean {
 }
 
 /** Retorna null quando a entrada não parece um perfil Steam. */
+/** decodeURIComponent que não quebra com "%" solto (ex.: "100%"): devolve o texto como veio. */
+export function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
 export function parseSteamInput(raw: string): SteamInput | null {
-  let s = decodeURIComponent(raw ?? "").trim();
+  let s = safeDecode(raw ?? "").trim();
   if (!s) return null;
   if (s.toLowerCase() === DEMO_SLUG || s.toLowerCase() === "demo") return { kind: "demo", value: DEMO_SLUG };
 

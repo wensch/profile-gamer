@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { formatHours } from "@app/core/steam";
+import { formatHours, safeDecode } from "@app/core/steam";
 import { getDossier } from "@/lib/steam";
 
 // Imagem de compartilhamento (WhatsApp, X, Discord...) gerada por perfil.
@@ -9,7 +9,7 @@ export const contentType = "image/png";
 
 export default async function OgImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const d = await getDossier(decodeURIComponent(slug)).catch(() => null);
+  const d = await getDossier(safeDecode(slug)).catch(() => null);
 
   const top = d?.metrics.top7[0]?.name;
   const topGame = top ? d?.library.find((g) => g.name === top) : undefined;
