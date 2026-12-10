@@ -49,6 +49,14 @@
 @layer base {
   html {
     color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 4.5rem;
+  }
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
   }
   body {
     @apply bg-void text-ink font-sans antialiased;
@@ -127,6 +135,36 @@
   .stamp {
     @apply inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] tracking-[0.2em] uppercase;
   }
+}
+
+/* Cara de app no celular */
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* Espaço para a barra inferior do dossiê no celular */
+.pb-dock {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .pb-dock {
+    padding-bottom: 0;
+  }
+}
+/* No app instalado não existe barra do navegador: some o que só faz sentido no site */
+@media (display-mode: standalone) {
+  .hide-standalone {
+    display: none !important;
+  }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+.animate-sheet {
+  animation: sheet-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 /* PDF: mantém o visual escuro do dossiê (o usuário escolhe "Salvar como PDF"). */

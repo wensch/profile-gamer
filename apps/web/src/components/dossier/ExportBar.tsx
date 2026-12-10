@@ -18,7 +18,15 @@ function download(filename: string, content: string, type: string) {
 const btn =
   "inline-flex items-center gap-1.5 rounded-md border border-line bg-void-2/70 px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent";
 
-export function ExportBar({ dossier, shareUrl }: { dossier: Dossier; shareUrl: string /* absoluta */ }) {
+export function ExportBar({
+  dossier,
+  shareUrl /* absoluta */,
+  variant = "bar",
+}: {
+  dossier: Dossier;
+  shareUrl: string;
+  variant?: "bar" | "sheet";
+}) {
   const [shared, setShared] = useState(false);
   const slug = dossier.profile.personaName.replace(/[^\p{L}\p{N}_-]+/gu, "_") || dossier.profile.steamId;
   const base = `dossie-gamer-${slug}`;
@@ -42,7 +50,13 @@ export function ExportBar({ dossier, shareUrl }: { dossier: Dossier; shareUrl: s
   const encoded = (url: string) => encodeURIComponent(url);
 
   return (
-    <div className="no-print flex flex-wrap items-center gap-2">
+    <div
+      className={
+        variant === "sheet"
+          ? "no-print grid grid-cols-3 gap-2 [&>*]:justify-center [&>*]:py-3.5 [&>*]:text-sm [&>*:first-child]:col-span-3 [&>*:first-child]:border-transparent [&>*:first-child]:bg-accent [&>*:first-child]:font-semibold [&>*:first-child]:text-void"
+          : "no-print flex flex-wrap items-center gap-2"
+      }
+    >
       <button type="button" className={`${btn} border-accent/60 bg-accent/10 text-accent`} onClick={share}>
         {shared ? "Link copiado ✓" : "Compartilhar ↗"}
       </button>
@@ -62,7 +76,7 @@ export function ExportBar({ dossier, shareUrl }: { dossier: Dossier; shareUrl: s
       >
         WhatsApp
       </a>
-      <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
+      {variant === "bar" && <span className="mx-1 hidden h-5 w-px bg-line sm:block" />}
       <button type="button" className={btn} onClick={() => download(`${base}.md`, dossierToMarkdown(dossier), "text/markdown")}>
         .md
       </button>

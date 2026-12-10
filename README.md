@@ -74,6 +74,12 @@ Steam → Editar perfil → Configurações de privacidade: **Meu perfil** e **D
 - O Supabase é compartilhado com outros apps: qualquer tabela futura deve usar o prefixo `profile_gamer_` e ter RLS por `auth.uid()`.
 - O gateway de IA (`ai.ask()`) exige usuário logado e é compartilhado: não republicar sem combinar.
 
+## No ar
+
+- Endereço oficial: https://profilegamer.vercel.app (`NEXT_PUBLIC_SITE_URL` na Vercel, usado nos links e imagens de compartilhamento)
+- Instalável como app (PWA): `app/manifest.ts`, ícones em `app/icon.svg`, `app/apple-icon.tsx` e `/icons/[size]`
+- Guia "como achar meu perfil": `/como-encontrar`. A busca aceita link, apelido, SteamID64, SteamID3 e código de amigo.
+
 ## Leitura por IA (sem login do visitante)
 
 O visitante não faz login. Quem chama o `ai-gateway` é o **servidor**, entrando no Supabase com uma

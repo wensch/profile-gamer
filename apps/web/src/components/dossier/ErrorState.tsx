@@ -9,7 +9,7 @@ const COPY: Record<string, { title: string; body: string }> = {
   NOT_FOUND: { title: "Perfil não encontrado", body: "Confira o link, o apelido ou o SteamID64 e tente de novo." },
   INVALID_INPUT: {
     title: "Não reconheci esse perfil",
-    body: "Cole o link do perfil (steamcommunity.com/id/... ou /profiles/...), o apelido ou o SteamID64.",
+    body: "Cole o link do perfil (steamcommunity.com/id/... ou /profiles/...), o código de amigo, o apelido ou o SteamID64.",
   },
   RATE_LIMITED: { title: "A Steam pediu uma pausa", body: "Muitas consultas em pouco tempo. Tente de novo em alguns minutos." },
   UPSTREAM: { title: "A Steam não respondeu", body: "Pode ser instabilidade momentânea. Tente de novo em instantes." },
@@ -40,9 +40,14 @@ export function ErrorState({ code, message }: { code: string; message?: string }
         <div className="mt-8">
           <SearchForm autoFocus={false} />
         </div>
-        <Link href="/" className="mt-6 inline-block text-sm text-accent hover:underline">
-          ← Voltar ao início
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-4 text-sm">
+          <Link href="/como-encontrar" className="text-accent hover:underline">
+            Como achar e liberar meu perfil →
+          </Link>
+          <Link href="/" className="text-mute hover:text-white">
+            ← Voltar ao início
+          </Link>
+        </div>
       </div>
     </main>
   );

@@ -44,7 +44,9 @@ export default async function DossierPage({ params }: Props) {
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const shareUrl = `${proto}://${host}/p/${encodeURIComponent(slug)}`;
+  // Endereço oficial (curto) quando configurado; senão, o host que recebeu a visita.
+  const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? `${proto}://${host}`;
+  const shareUrl = `${origin}/p/${encodeURIComponent(slug)}`;
 
   // Leitura de IA já gerada (cache). Nunca derruba a página se falhar.
   const ai = aiConfigured()
