@@ -13,7 +13,15 @@ type State =
   | { kind: "error"; message: string }
   | { kind: "done"; reading: Reading; updatedAt: string };
 
-export function AiReading({ query, initial }: { query: string; initial: AiInitial }) {
+export function AiReading({
+  query,
+  initial,
+  onReading,
+}: {
+  query: string;
+  initial: AiInitial;
+  onReading?: (reading: Reading) => void;
+}) {
   const [state, setState] = useState<State>(
     initial ? { kind: "done", reading: initial.reading, updatedAt: initial.updatedAt } : { kind: "idle" },
   );
@@ -29,6 +37,7 @@ export function AiReading({ query, initial }: { query: string; initial: AiInitia
       const data = await res.json();
       if (!res.ok) throw new Error(data?.message ?? "Falha ao gerar a leitura.");
       setState({ kind: "done", reading: data.reading, updatedAt: data.updatedAt });
+      onReading?.(data.reading);
     } catch (e) {
       setState({ kind: "error", message: e instanceof Error ? e.message : "Falha ao gerar a leitura." });
     }

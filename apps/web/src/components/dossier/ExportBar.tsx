@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { dossierToMarkdown, dossierToText, type Dossier } from "@app/core/steam";
+import { dossierToMarkdown, dossierToText, type AiReading, type Dossier } from "@app/core/steam";
+import { VideoButton } from "./VideoMaker";
 
 function download(filename: string, content: string, type: string) {
   const blob = new Blob([content], { type: `${type};charset=utf-8` });
@@ -22,10 +23,12 @@ export function ExportBar({
   dossier,
   shareUrl /* absoluta */,
   variant = "bar",
+  ai = null,
 }: {
   dossier: Dossier;
   shareUrl: string;
   variant?: "bar" | "sheet";
+  ai?: AiReading | null;
 }) {
   const [shared, setShared] = useState(false);
   const slug = dossier.profile.personaName.replace(/[^\p{L}\p{N}_-]+/gu, "_") || dossier.profile.steamId;
@@ -53,13 +56,14 @@ export function ExportBar({
     <div
       className={
         variant === "sheet"
-          ? "no-print grid grid-cols-3 gap-2 [&>*]:justify-center [&>*]:py-3.5 [&>*]:text-sm [&>*:first-child]:col-span-3 [&>*:first-child]:border-transparent [&>*:first-child]:bg-accent [&>*:first-child]:font-semibold [&>*:first-child]:text-void"
+          ? "no-print grid grid-cols-3 gap-2 [&>*]:justify-center [&>*]:py-3.5 [&>*]:text-sm [&>*:first-child]:col-span-3 [&>*:first-child]:border-transparent [&>*:first-child]:bg-accent [&>*:first-child]:font-semibold [&>*:first-child]:text-void [&>*:nth-child(2)]:col-span-3 [&>*:nth-child(2)]:border-accent/60 [&>*:nth-child(2)]:text-accent"
           : "no-print flex flex-wrap items-center gap-2"
       }
     >
       <button type="button" className={`${btn} border-accent/60 bg-accent/10 text-accent`} onClick={share}>
         {shared ? "Link copiado ✓" : "Compartilhar ↗"}
       </button>
+      <VideoButton shareUrl={shareUrl} ai={ai} className={`${btn} border-accent/60 text-accent`} />
       <a
         className={btn}
         target="_blank"
