@@ -206,7 +206,7 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
   const shareText = `Dossiê gamer de ${dossier.profile.personaName}${ai ? `: ${ai.profileType.name}` : ""}. Descubra o seu:`;
 
   async function share(file: File) {
-    const data = { files: [file], title: "Meu dossiê gamer", text: `${shareText} ${shareUrl}` };
+    const data = { files: [file], title: `Dossiê gamer de ${dossier.profile.personaName}`, text: `${shareText} ${shareUrl}` };
     if (navigator.canShare?.(data)) {
       try {
         await navigator.share(data);
