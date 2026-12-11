@@ -415,7 +415,7 @@ export async function getLibrary(
   if (!key) return { status: "no_api_key", games: [] };
 
   const data = await steamFetch(
-    `${API}/IPlayerService/GetOwnedGames/v1/?key=${key}&steamid=${steamId}&include_appinfo=1&include_played_free_games=1`,
+    `${API}/IPlayerService/GetOwnedGames/v1/?key=${key}&steamid=${steamId}&include_appinfo=1&include_played_free_games=1&include_free_sub=1&skip_unvetted_apps=0&include_extended_appinfo=1`,
   ).catch((e) => {
     if (e instanceof SteamError && e.code === "PRIVATE_PROFILE") return null;
     throw e;
