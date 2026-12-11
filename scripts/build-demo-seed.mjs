@@ -1,5 +1,5 @@
 // Gera packages/core/src/steam/demo/exemplo.seed.ts a partir do texto do PDF de referência
-// ("Dossiê Gamer Completo — Aceitavel (Steam)").
+// (um dossiê completo exportado em PDF, usado como base da persona fictícia PixelNômade).
 //
 // Uso:
 //   pdftotext -layout dossie.pdf dossie.txt
