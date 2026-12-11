@@ -12,7 +12,7 @@ const VideoMaker = dynamic(() => import("./VideoMakerPanel"), {
   loading: () => <p className="py-10 text-center text-sm text-mute">Abrindo o editor de vídeo…</p>,
 });
 
-/** Botão + painel que gera o vídeo vertical do dossiê no próprio navegador. */
+/** Botão + painel que gera o vídeo (vertical ou quadrado) do dossiê no próprio navegador. */
 export function VideoButton({ shareUrl, ai, className }: { shareUrl: string; ai: AiReading | null; className: string }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
