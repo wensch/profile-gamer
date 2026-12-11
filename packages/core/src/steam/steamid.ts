@@ -7,7 +7,7 @@ export type SteamInput =
 
 export const DEMO_SLUG = "exemplo";
 /** Endereços antigos do exemplo, que continuam funcionando. */
-const DEMO_ALIASES = ["demo", "aceitavel"];
+const DEMO_ALIASES = ["demo"];
 
 const ID64 = /^7656119\d{10}$/;
 const ID64_BASE = BigInt("76561197960265728");

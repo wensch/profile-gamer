@@ -250,6 +250,10 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
             Preparando as imagens…
           </div>
         )}
+        {state.kind === "recording" && (
+          // O canvas continua desenhando por baixo (é ele que está sendo gravado); por cima, o progresso.
+          <RecordingOverlay progress={state.progress} seconds={rendererRef.current?.duration ?? 22} />
+        )}
       </div>
 
       <div className="min-w-0 space-y-4">
@@ -299,15 +303,9 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
             />
 
             {state.kind === "recording" && (
-              <div aria-live="polite">
-                <div className="h-1.5 overflow-hidden rounded-full bg-line">
-                  <div
-                    className="h-full bg-accent transition-[width]"
-                    style={{ width: `${Math.round(state.progress * 100)}%` }}
-                  />
-                </div>
-                <div className="mt-2 flex items-center justify-center gap-3 text-xs text-mute">
-                  <span>Gravando… deixe esta tela aberta.</span>
+              <div>
+                <div className="flex items-center justify-center gap-3 text-xs text-mute">
+                  <span>Deixe esta tela aberta até terminar.</span>
                   {soundOn && (
                     <button
                       type="button"
@@ -327,13 +325,47 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
               type="button"
               onClick={generate}
               disabled={busy}
-              className="w-full rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-void shadow-[0_0_30px_rgb(102_192_244/0.3)] transition hover:bg-white disabled:cursor-wait disabled:opacity-60"
+              className="relative w-full overflow-hidden rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-void shadow-[0_0_30px_rgb(102_192_244/0.3)] transition hover:bg-white disabled:cursor-wait disabled:opacity-60 disabled:hover:bg-accent"
             >
-              {state.kind === "recording" ? "Gravando…" : "Gerar vídeo"}
+              {state.kind === "recording" && (
+                <span
+                  aria-hidden
+                  className="absolute inset-y-0 left-0 bg-white/45 transition-[width] duration-300"
+                  style={{ width: `${Math.round(state.progress * 100)}%` }}
+                />
+              )}
+              <span className="relative">
+                {state.kind === "recording" ? `Gerando vídeo… ${Math.round(state.progress * 100)}%` : "Gerar vídeo"}
+              </span>
             </button>
             </div>
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+function RecordingOverlay({ progress, seconds }: { progress: number; seconds: number }) {
+  const pct = Math.round(progress * 100);
+  const left = Math.max(1, Math.ceil((1 - progress) * seconds));
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-void/80 px-4 text-center backdrop-blur-[3px]"
+    >
+      <div
+        className="relative h-24 w-24 rounded-full"
+        style={{ background: `conic-gradient(var(--color-accent) ${pct * 3.6}deg, var(--color-line) 0deg)` }}
+      >
+        <span className="absolute inset-[7px] flex items-center justify-center rounded-full bg-panel font-display text-xl font-bold text-white">
+          {pct}%
+        </span>
+      </div>
+      <div>
+        <p className="text-sm font-semibold text-white">Gerando seu vídeo…</p>
+        <p className="mt-0.5 text-xs text-mute">faltam ~{left}s</p>
       </div>
     </div>
   );
