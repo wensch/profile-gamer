@@ -8,24 +8,18 @@ const WATCH = [1887840, 968950, 1102130, 3587610, 892970]; // Crab, Sifu, Floren
 export async function GET() {
   const key = process.env.STEAM_API_KEY?.trim();
   if (!key) return NextResponse.json({ error: "sem chave" });
-  const r = await fetch(`https://api.steampowered.com/IPlayerService/ClientGetLastPlayedTimes/v1/?key=${key}&min_last_played=0`, {
-    cache: "no-store",
-  });
-  const games: { appid: number; playtime_forever: number; last_playtime: number; first_playtime: number }[] =
-    (await r.json())?.response?.games ?? [];
-  const own = await fetch(
-    `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${key}&steamid=76561198190091995&include_played_free_games=1`,
-    { cache: "no-store" },
-  ).then((x) => x.json());
-  const owned = new Set<number>((own?.response?.games ?? []).map((g: { appid: number }) => g.appid));
-  const notOwned = games.filter((g) => !owned.has(g.appid) && g.playtime_forever > 0);
+  const base = "https://api.steampowered.com/IPlayerService/ClientGetLastPlayedTimes/v1/";
+  const sig = async (url: string) => {
+    const r = await fetch(url, { cache: "no-store" });
+    const g: { appid: number; playtime_forever: number }[] = (await r.json().catch(() => ({})))?.response?.games ?? [];
+    return { status: r.status, count: g.length, crab: g.find((x) => x.appid === 1887840)?.playtime_forever ?? null, first: g.slice(0, 3).map((x) => x.appid) };
+  };
+  const other = "76561197960287930";
   return NextResponse.json(
     {
-      total: games.length,
-      played: games.filter((g) => g.playtime_forever > 0).length,
-      watch: WATCH.map((id) => games.find((g) => g.appid === id) ?? { appid: id, missing: true }),
-      notOwnedPlayed: notOwned.length,
-      notOwnedSample: notOwned.slice(0, 40).map((g) => [g.appid, g.playtime_forever]),
+      semId: await sig(`${base}?key=${key}&min_last_played=0`),
+      outroSteamid: await sig(`${base}?key=${key}&min_last_played=0&steamid=${other}`),
+      outroInputJson: await sig(`${base}?key=${key}&input_json=${encodeURIComponent(JSON.stringify({ min_last_played: 0, steamid: other }))}`),
     },
     { headers: { "Cache-Control": "no-store" } },
   );
