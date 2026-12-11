@@ -9,7 +9,7 @@ apps/web          Next.js 16 (App Router) + Tailwind v4 + Recharts — o site
 apps/mobile       Expo + expo-router — tela de demonstração com o mesmo motor
 packages/core     @app/core: Supabase/IA do template + @app/core/steam (tipos, análise, exportação)
 supabase/         Edge Function ai-gateway (compartilhada) + migrations (nenhuma ainda)
-scripts/          bootstrap, sync-env, deploy-supabase, vercel-env, build-demo-seed
+scripts/          bootstrap, sync-env, deploy-supabase, vercel-env, build-demo
 ```
 
 ## Como funciona
@@ -35,7 +35,7 @@ navegador ──> /p/[perfil]  (Server Component)
   - `pillars.ts`: classifica cada jogo em pilares (catálogo curado + tags da Steam).
   - `analyze.ts`: métricas, pilares, faixas de preço, insights e arquétipo dinâmico.
   - `markdown.ts`: exportação no formato do dossiê de referência.
-- **Modo demo**: `packages/core/src/steam/demo/` traz o perfil fictício "PixelNômade" (471 jogos, 838 na wishlist), gerado a partir do PDF de referência por `node scripts/build-demo-seed.mjs <texto-do-pdf.txt>`.
+- **Modo demo**: `packages/core/src/steam/demo/` traz o perfil fictício "PixelNômade": biblioteca, horas, conquistas e wishlist inventadas, geradas por `node scripts/build-demo.mjs` (que só busca na loja da Steam os appids das capas e os preços).
 - **Compartilhamento**: cada dossiê tem URL própria (`/p/<apelido ou SteamID64>`) e imagem Open Graph gerada na hora (`/p/<slug>/opengraph-image`).
 
 ## Rodando
@@ -97,7 +97,7 @@ Migrations: `supabase/migrations/20261210192331_profile_gamer_ai_readings.sql` (
 
 ## Vídeo do dossiê
 
-Botão **Vídeo ▶** (barra de compartilhar). Gera um vídeo vertical 1080×1920 de ~20 s (Reels/TikTok/Status)
+Botão **Vídeo ▶** (barra de compartilhar). Gera um vídeo de ~20 s, vertical 1080×1920 (Reels/TikTok/Status) ou quadrado 1080×1080 (feed)
 **no navegador do visitante**: as cenas são desenhadas num `<canvas>` (`src/lib/video.ts`) e gravadas com
 `MediaRecorder` (MP4 quando o navegador suporta, senão WebM). Sem servidor de render e sem custo.
 Se a leitura da IA já existe, o tipo de gamer entra no vídeo.
@@ -139,7 +139,7 @@ Root Directory = `apps/web`. Depois adicione no painel `STEAM_API_KEY`, `PROFILE
 
 ## Próximos passos
 
-- **Vídeo**: versão quadrada (feed).
+- **CSP**: trocar `Content-Security-Policy-Report-Only` por `Content-Security-Policy` quando os relatórios em `/api/csp-report` estiverem limpos.
 
 ## Mobile
 

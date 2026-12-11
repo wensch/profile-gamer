@@ -12,8 +12,8 @@ import {
   createRenderer,
   loadImages,
   recordVideo,
-  VIDEO_H,
-  VIDEO_W,
+  VIDEO_FORMATS,
+  type VideoFormat,
 } from "@/lib/video";
 
 type State =
@@ -28,6 +28,9 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
   const { dossier, bannerImage, find } = useDossier();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<ReturnType<typeof createRenderer> | null>(null);
+  const preparedRef = useRef<{ data: ReturnType<typeof buildVideoData>; images: Map<string, HTMLImageElement> } | null>(null);
+  const [format, setFormat] = useState<VideoFormat>("vertical");
+  const fmt = VIDEO_FORMATS[format];
   const abortRef = useRef<AbortController | null>(null);
   const [state, setState] = useState<State>({ kind: "loading" });
   // O vídeo usa a leitura da IA de quando o painel abriu: se ela chegar depois, não
@@ -153,7 +156,7 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
         document.fonts?.ready,
       ]);
       if (!alive) return;
-      rendererRef.current = createRenderer(data, images);
+      preparedRef.current = { data, images };
       setState({ kind: "ready" });
     })();
     return () => {
@@ -162,12 +165,15 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
     };
   }, [dossier, bannerImage, find, shareUrl, aiAtOpen]);
 
-  // Quadro de prévia sempre que o canvas volta à tela.
+  // Monta o renderizador do formato escolhido e desenha um quadro de prévia
+  // sempre que o canvas volta à tela ou o formato muda.
   useEffect(() => {
-    if (state.kind !== "ready") return;
+    if (state.kind !== "ready" || !preparedRef.current) return;
+    const { data, images } = preparedRef.current;
+    rendererRef.current = createRenderer(data, images, format);
     const ctx = canvasRef.current?.getContext("2d");
-    if (ctx && rendererRef.current) rendererRef.current.render(ctx, 1.6);
-  }, [state.kind]);
+    if (ctx) rendererRef.current.render(ctx, 1.6);
+  }, [state.kind, format]);
 
   // Libera o arquivo da memória ao trocar de estado ou sair.
   useEffect(() => () => {
@@ -195,7 +201,8 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
       });
       const ext = blob.type.includes("mp4") ? "mp4" : "webm";
       const slug = fileSlug(dossier.profile.personaName) || dossier.profile.steamId;
-      const file = new File([blob], `profile-gamer-${slug}.${ext}`, { type: blob.type });
+      const suffix = format === "square" ? "-quadrado" : "";
+      const file = new File([blob], `profile-gamer-${slug}${suffix}.${ext}`, { type: blob.type });
       setState({ kind: "done", url: URL.createObjectURL(blob), file });
     } catch (e) {
       if ((e as Error).name === "AbortError") return;
@@ -239,11 +246,15 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
   const busy = state.kind === "loading" || state.kind === "recording";
   return (
     <div className="grid gap-5 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-7">
-      <div className="relative mx-auto aspect-[9/16] w-[min(100%,calc(34dvh*9/16))] overflow-hidden rounded-xl border border-line bg-void md:w-full">
+      <div
+        className={`relative mx-auto overflow-hidden rounded-xl border border-line bg-void md:w-full ${
+          format === "square" ? "aspect-square w-[min(100%,34dvh)]" : "aspect-[9/16] w-[min(100%,calc(34dvh*9/16))]"
+        }`}
+      >
         {state.kind === "done" ? (
           <video src={state.url} className="h-full w-full" controls autoPlay loop playsInline />
         ) : (
-          <canvas ref={canvasRef} width={VIDEO_W} height={VIDEO_H} className="h-full w-full" />
+          <canvas ref={canvasRef} width={fmt.w} height={fmt.h} className="h-full w-full" />
         )}
         {state.kind === "loading" && (
           <div className="absolute inset-0 flex items-center justify-center bg-void/70 text-sm text-mute">
@@ -269,9 +280,39 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
         ) : (
           <>
             <p className="text-sm leading-relaxed text-mute">
-              Um vídeo vertical de ~20 segundos com seus números, jogos e tipo de gamer, pronto para Reels, TikTok ou
-              Status.
+              Um vídeo de ~20 segundos com seus números, jogos e tipo de gamer. Vertical para Reels, TikTok ou Status;
+              quadrado para o feed.
             </p>
+            <div role="radiogroup" aria-label="Formato do vídeo" className="grid grid-cols-2 gap-2">
+              {(Object.keys(VIDEO_FORMATS) as VideoFormat[]).map((id) => {
+                const f = VIDEO_FORMATS[id];
+                const on = id === format;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    disabled={busy}
+                    onClick={() => setFormat(id)}
+                    className={`flex min-h-11 items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition disabled:opacity-60 ${
+                      on ? "border-accent bg-accent/10 text-ink" : "border-line text-mute hover:border-accent/60"
+                    }`}
+                  >
+                    <span
+                      aria-hidden
+                      className={`shrink-0 rounded-[3px] border-2 ${on ? "border-accent" : "border-mute/60"} ${
+                        id === "square" ? "h-4 w-4" : "h-5 w-3"
+                      }`}
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-xs font-semibold">{f.label}</span>
+                      <span className="block truncate text-[11px] text-mute">{f.hint}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
             {!ai && hasAiSection && (
               <button
                 type="button"

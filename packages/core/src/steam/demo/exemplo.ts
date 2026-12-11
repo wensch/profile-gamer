@@ -1,5 +1,5 @@
 // Perfil de demonstração com persona fictícia ("PixelNômade"): nome, avatar e IDs inventados.
-// Os números (jogos, horas, wishlist) vêm do dossiê de referência.
+// Biblioteca, horas, conquistas e wishlist também são inventadas (scripts/build-demo.mjs); só as capas vêm da loja.
 // Permite usar o app inteiro sem STEAM_API_KEY e sem rede.
 import type { RawProfileData } from "../types";
 import { DEMO_APPIDS } from "./exemplo.appids";

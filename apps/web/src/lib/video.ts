@@ -1,4 +1,4 @@
-// Gerador do vídeo do dossiê (formato 9:16, para Reels/TikTok/Status).
+// Gerador do vídeo do dossiê: vertical 9:16 (Reels/TikTok/Status) ou quadrado 1:1 (feed).
 // Tudo roda no navegador: as cenas são desenhadas num <canvas> e gravadas com MediaRecorder.
 // Sem servidor e sem custo.
 import { formatHours, PILLARS, type AiReading, type Dossier } from "@app/core/steam";
@@ -6,6 +6,12 @@ import { formatHours, PILLARS, type AiReading, type Dossier } from "@app/core/st
 export const VIDEO_W = 1080;
 export const VIDEO_H = 1920;
 export const VIDEO_FPS = 30;
+
+export type VideoFormat = "vertical" | "square";
+export const VIDEO_FORMATS: Record<VideoFormat, { w: number; h: number; label: string; hint: string }> = {
+  vertical: { w: 1080, h: 1920, label: "Vertical 9:16", hint: "Reels, TikTok, Status" },
+  square: { w: 1080, h: 1080, label: "Quadrado 1:1", hint: "Feed do Instagram, X, Facebook" },
+};
 
 const C = {
   bg: "#12171f",
@@ -216,14 +222,18 @@ function grad(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number,
 // ---------------------------------------------------------------------------
 // Renderizador
 
-export function createRenderer(d: VideoData, images: Map<string, HTMLImageElement>) {
+export function createRenderer(d: VideoData, images: Map<string, HTMLImageElement>, format: VideoFormat = "vertical") {
   const { scenes, duration } = timeline(d);
   const img = (u: string | null) => (u ? (images.get(u) ?? null) : null);
   const banner = img(d.banner);
   const avatar = img(d.avatar);
-  const W = VIDEO_W;
-  const H = VIDEO_H;
+  const W = VIDEO_FORMATS[format].w;
+  const H = VIDEO_FORMATS[format].h;
   const PAD = 90;
+  // No quadrado as cenas ficam mais compactas: `sq(vertical, quadrado)` escolhe a medida.
+  const isSq = format === "square";
+  const sq = (v: number, s: number) => (isSq ? s : v);
+  const KICK = sq(330, 230);
 
   function background(ctx: CanvasRenderingContext2D, t: number) {
     ctx.fillStyle = C.bg;
@@ -310,9 +320,9 @@ export function createRenderer(d: VideoData, images: Map<string, HTMLImageElemen
 
   function intro(ctx: CanvasRenderingContext2D, t: number) {
     const a = p(t, 0, 0.6);
-    const size = 420;
+    const size = sq(420, 320);
     const cx = W / 2;
-    const cy = 700;
+    const cy = sq(700, 430);
     const s = 0.85 + 0.15 * easeOut(t / 0.9);
     ctx.save();
     ctx.globalAlpha = a;
@@ -351,53 +361,60 @@ export function createRenderer(d: VideoData, images: Map<string, HTMLImageElemen
     ctx.textBaseline = "alphabetic";
     font(ctx, 34, 600, F.mono);
     ctx.fillStyle = C.accent;
-    ctx.fillText("DOSSIÊ GAMER DE", W / 2, 1060 + 30 * (1 - b));
-    const size2 = fitFont(ctx, d.name, W - PAD * 2, 128, 700, F.display, 56);
+    const ty = sq(1060, 700);
+    ctx.fillText("DOSSIÊ GAMER DE", W / 2, ty + 30 * (1 - b));
+    const size2 = fitFont(ctx, d.name, W - PAD * 2, sq(128, 110), 700, F.display, 56);
     ctx.fillStyle = C.white;
-    ctx.fillText(d.name, W / 2, 1060 + size2 + 20 + 30 * (1 - b));
+    ctx.fillText(d.name, W / 2, ty + size2 + 20 + 30 * (1 - b));
     if (d.since) {
       ctx.globalAlpha = p(t, 1.0, 0.6);
       font(ctx, 40, 500, F.sans);
       ctx.fillStyle = C.ink;
-      ctx.fillText(d.since, W / 2, 1060 + size2 + 110);
+      ctx.fillText(d.since, W / 2, ty + size2 + sq(110, 95));
     }
     ctx.globalAlpha = 1;
     ctx.textAlign = "left";
   }
 
   function stats(ctx: CanvasRenderingContext2D, t: number) {
-    kicker(ctx, "OS NÚMEROS", 330, p(t, 0, 0.4));
-    const rowH = 300;
+    kicker(ctx, "OS NÚMEROS", KICK, p(t, 0, 0.4));
+    // Vertical: uma coluna. Quadrado: grade 2×2.
+    const rowH = sq(300, 340);
+    const colW = isSq ? (W - PAD * 2) / 2 : W - PAD * 2;
     d.stats.forEach((st, i) => {
       const at = 0.25 + i * 0.35;
       const a = p(t, at, 0.5);
-      const y = 470 + i * rowH;
+      const col = isSq ? i % 2 : 0;
+      const row = isSq ? Math.floor(i / 2) : i;
+      const y = sq(470, 340) + row * rowH;
       ctx.globalAlpha = a;
-      const x = PAD - 60 * (1 - a);
+      const x = PAD + col * colW - 60 * (1 - a);
       const count = Math.round(st.value * easeOut((t - at) / 1.2));
-      font(ctx, 170, 700, F.display);
+      const txt = `${count.toLocaleString("pt-BR")}${st.suffix ?? ""}`;
+      const full = `${st.value.toLocaleString("pt-BR")}${st.suffix ?? ""}`;
+      // Mede pelo valor final, para a fonte não pular durante a contagem.
+      fitFont(ctx, full, colW - 30, sq(170, 140), 700, F.display, 80);
       ctx.fillStyle = st.gold ? C.gold : C.white;
       ctx.textBaseline = "top";
-      const txt = `${count.toLocaleString("pt-BR")}${st.suffix ?? ""}`;
       ctx.fillText(txt, x, y);
-      font(ctx, 42, 500, F.sans);
+      font(ctx, sq(42, 38), 500, F.sans);
       ctx.fillStyle = C.ink;
-      ctx.fillText(st.label, x + 6, y + 185);
+      ctx.fillText(ellipsize(ctx, st.label, colW - 36), x + 6, y + sq(185, 160));
       ctx.fillStyle = "rgba(102,192,244,0.18)";
-      ctx.fillRect(PAD, y + rowH - 40, (W - PAD * 2) * a, 2);
+      ctx.fillRect(PAD + col * colW, y + rowH - 40, (colW - (isSq ? 30 : 0)) * a, 2);
       ctx.textBaseline = "alphabetic";
     });
     ctx.globalAlpha = 1;
   }
 
   function top(ctx: CanvasRenderingContext2D, t: number) {
-    kicker(ctx, "MAIS JOGADOS", 330, p(t, 0, 0.4));
+    kicker(ctx, "MAIS JOGADOS", KICK, p(t, 0, 0.4));
     const cardW = W - PAD * 2;
-    const cardH = 400;
+    const cardH = sq(400, 230);
     d.top.forEach((g, i) => {
       const at = 0.3 + i * 0.45;
       const a = p(t, at, 0.6);
-      const y = 420 + i * (cardH + 60);
+      const y = sq(420, 290) + i * (cardH + sq(60, 30));
       const x = PAD + 120 * (1 - a);
       ctx.save();
       ctx.globalAlpha = a;
@@ -415,17 +432,17 @@ export function createRenderer(d: VideoData, images: Map<string, HTMLImageElemen
       ]);
       ctx.fillRect(x, y, cardW, cardH);
       // Posição
-      font(ctx, 46, 700, F.mono);
+      font(ctx, sq(46, 40), 700, F.mono);
       ctx.fillStyle = i === 0 ? C.gold : C.white;
-      ctx.fillText(`#${i + 1}`, x + 36, y + 76);
+      ctx.fillText(`#${i + 1}`, x + 36, y + sq(76, 62));
       // Nome e horas
-      font(ctx, 54, 700, F.display);
+      font(ctx, sq(54, 48), 700, F.display);
       ctx.fillStyle = C.white;
-      ctx.fillText(ellipsize(ctx, g.name, cardW - 72 - 230), x + 36, y + cardH - 52);
-      font(ctx, 54, 700, F.mono);
+      ctx.fillText(ellipsize(ctx, g.name, cardW - 72 - 230), x + 36, y + cardH - sq(52, 40));
+      font(ctx, sq(54, 48), 700, F.mono);
       ctx.fillStyle = C.accent;
       ctx.textAlign = "right";
-      ctx.fillText(g.hours, x + cardW - 36, y + cardH - 52);
+      ctx.fillText(g.hours, x + cardW - 36, y + cardH - sq(52, 40));
       ctx.textAlign = "left";
       // Barra proporcional às horas
       ctx.fillStyle = "rgba(255,255,255,0.15)";
@@ -440,18 +457,18 @@ export function createRenderer(d: VideoData, images: Map<string, HTMLImageElemen
   }
 
   function pillars(ctx: CanvasRenderingContext2D, t: number) {
-    kicker(ctx, "ONDE AS HORAS VÃO", 330, p(t, 0, 0.4));
+    kicker(ctx, "ONDE AS HORAS VÃO", KICK, p(t, 0, 0.4));
     const max = Math.max(...d.pillars.map((x) => x.share), 0.01);
-    const rowH = 230;
+    const rowH = sq(230, 150);
     d.pillars.forEach((pl, i) => {
       const at = 0.25 + i * 0.25;
       const a = p(t, at, 0.5);
-      const y = 480 + i * rowH;
+      const y = sq(480, 370) + i * rowH;
       ctx.globalAlpha = a;
-      font(ctx, 52, 600, F.display);
+      font(ctx, sq(52, 46), 600, F.display);
       ctx.fillStyle = C.white;
       ctx.fillText(ellipsize(ctx, pl.name, W - PAD * 2 - 220), PAD, y);
-      font(ctx, 52, 700, F.mono);
+      font(ctx, sq(52, 46), 700, F.mono);
       ctx.fillStyle = pl.color;
       ctx.textAlign = "right";
       ctx.fillText(`${Math.round(pl.share * 100 * easeOut((t - at) / 0.9))}%`, W - PAD, y);
@@ -472,29 +489,32 @@ export function createRenderer(d: VideoData, images: Map<string, HTMLImageElemen
 
   function type(ctx: CanvasRenderingContext2D, t: number) {
     const title = d.ai?.name ?? d.archetype.title;
-    kicker(ctx, d.ai ? "TIPO DE GAMER (IA)" : "ARQUÉTIPO", 560, p(t, 0, 0.4));
+    kicker(ctx, d.ai ? "TIPO DE GAMER (IA)" : "ARQUÉTIPO", sq(560, KICK), p(t, 0, 0.4));
     const a = p(t, 0.3, 0.7);
     ctx.globalAlpha = a;
-    font(ctx, 120, 700, F.display);
-    const lines = wrap(ctx, title, W - PAD * 2, d.ai ? 3 : 4);
-    const lh = 128;
+    font(ctx, sq(120, 96), 700, F.display);
+    const lines = wrap(ctx, title, W - PAD * 2, isSq ? (d.ai ? 2 : 3) : d.ai ? 3 : 4);
+    const lh = sq(128, 104);
+    const y0 = sq(720, 370);
     ctx.fillStyle = grad(ctx, PAD, 0, W - PAD, 0, [
       [0, C.white],
       [1, C.accent],
     ]);
-    lines.forEach((l, i) => ctx.fillText(l, PAD + 40 * (1 - a), 720 + i * lh));
-    let y = 720 + lines.length * lh + 40;
+    lines.forEach((l, i) => ctx.fillText(l, PAD + 40 * (1 - a), y0 + i * lh));
+    let y = y0 + lines.length * lh + sq(40, 20);
     if (d.ai?.headline) {
       ctx.globalAlpha = p(t, 1.0, 0.6);
-      font(ctx, 46, 500, F.sans);
+      font(ctx, sq(46, 40), 500, F.sans);
       ctx.fillStyle = C.ink;
-      for (const l of wrap(ctx, `“${d.ai.headline}”`, W - PAD * 2, 4)) {
+      for (const l of wrap(ctx, `“${d.ai.headline}”`, W - PAD * 2, isSq ? 3 : 4)) {
         ctx.fillText(l, PAD, y);
-        y += 62;
+        y += sq(62, 54);
       }
-      y += 30;
+      y += sq(30, 20);
     }
-    d.archetype.traits.forEach((tr, i) => {
+    // No quadrado, só os traços que cabem antes da borda de baixo.
+    const traits = isSq ? d.archetype.traits.filter((_, i) => y + i * 100 + 76 <= H - 60) : d.archetype.traits;
+    traits.forEach((tr, i) => {
       const b = p(t, 1.4 + i * 0.25, 0.5);
       ctx.globalAlpha = b;
       font(ctx, 40, 600, F.sans);
@@ -518,23 +538,24 @@ export function createRenderer(d: VideoData, images: Map<string, HTMLImageElemen
     ctx.textAlign = "center";
     font(ctx, 110, 700, F.display);
     ctx.fillStyle = C.white;
-    ctx.fillText("E você,", W / 2, 820);
+    const dy = sq(0, -320);
+    ctx.fillText("E você,", W / 2, 820 + dy);
     ctx.fillStyle = grad(ctx, W * 0.2, 0, W * 0.8, 0, [
       [0, C.accent],
       [1, C.accent2],
     ]);
-    ctx.fillText("que gamer é?", W / 2, 950);
+    ctx.fillText("que gamer é?", W / 2, 950 + dy);
     const b = p(t, 0.6, 0.6);
     ctx.globalAlpha = b;
     font(ctx, 42, 500, F.sans);
     ctx.fillStyle = C.ink;
-    ctx.fillText("Cole seu perfil da Steam e descubra em", W / 2, 1110);
+    ctx.fillText("Cole seu perfil da Steam e descubra em", W / 2, 1110 + dy);
     const pulse = 1 + 0.03 * Math.sin(t * 6);
     font(ctx, 46, 700, F.mono);
     const label = d.host;
     const w = ctx.measureText(label).width + 90;
     ctx.save();
-    ctx.translate(W / 2, 1220);
+    ctx.translate(W / 2, 1220 + dy);
     ctx.scale(pulse, pulse);
     ctx.fillStyle = C.accent;
     ctx.shadowColor = "rgba(102,192,244,0.8)";
