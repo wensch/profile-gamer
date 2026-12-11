@@ -41,6 +41,8 @@ export interface LibraryGame {
   reviewCount: number | null;
   headerImage: string | null;
   art: GameArt | null;
+  /** Jogado pela Família Steam (biblioteca de outro membro): não está na conta, mas tem horas. */
+  family?: boolean;
 }
 
 export interface WishlistItem {

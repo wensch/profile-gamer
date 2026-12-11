@@ -60,7 +60,8 @@ export function HallOfFame() {
 export function TrophyRoom() {
   const { dossier, find } = useDossier();
   const perfect = dossier.metrics.perfectGames;
-  const note = dossier.source === "steam" ? <FamilyNote /> : null;
+  // Com os jogos da família já incluídos (conta dona da chave), o aviso não se aplica.
+  const note = dossier.source === "steam" && !dossier.library.some((g) => g.family) ? <FamilyNote /> : null;
   if (!perfect.length) return note;
   return (
     <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-[radial-gradient(120%_100%_at_50%_0%,rgb(245_158_11/0.14),transparent_60%)] p-5 sm:p-6">

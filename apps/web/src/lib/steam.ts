@@ -549,7 +549,82 @@ export async function getRawProfile(input: string): Promise<RawProfileData> {
 }
 
 export async function getDossier(input: string): Promise<Dossier> {
-  return analyzeProfile(await getRawProfile(input));
+  const raw = await getRawProfile(input);
+  return analyzeProfile(raw.source === "steam" ? await withFamilyGames(raw) : raw);
+}
+
+// ----------------------------------------------------------------------------
+// 7. Jogos da Família Steam (só para a conta dona da STEAM_API_KEY)
+//
+// GetOwnedGames não lista o que a pessoa jogou pela biblioteca de outro membro da família.
+// IPlayerService/ClientGetLastPlayedTimes lista (com horas), mas responde sempre pela conta
+// dona da chave: o parâmetro steamid é ignorado. Por isso só vale para o perfil dessa conta,
+// e conferimos que é ela comparando as horas dos jogos que estão nos dois lugares.
+
+type Played = { appid: number; playtime_forever: number; last_playtime?: number };
+
+function keyOwnerPlayed(key: string): Promise<Played[]> {
+  return cached("keyowner:played", async () => {
+    const data = await steamFetch(`${API}/IPlayerService/ClientGetLastPlayedTimes/v1/?key=${key}&min_last_played=0`);
+    const games: Played[] = data?.response?.games ?? [];
+    return games.filter((g) => Number.isInteger(g?.appid) && g.playtime_forever > 0);
+  });
+}
+
+/** É a conta dona da chave? As horas dos jogos da própria biblioteca têm que bater. */
+function isKeyOwner(library: LibraryGame[], played: Map<number, number>): boolean {
+  const mine = library.filter((g) => g.appId != null && g.minutes >= 60);
+  if (mine.length < 3) return false;
+  const matches = mine.filter((g) => {
+    const m = played.get(g.appId!);
+    return m != null && Math.abs(m - g.minutes) <= Math.max(5, g.minutes * 0.01);
+  }).length;
+  return matches / mine.length >= 0.8;
+}
+
+async function withFamilyGames(raw: RawProfileData): Promise<RawProfileData> {
+  const key = apiKey();
+  if (!key || raw.libraryStatus !== "ok") return raw;
+  try {
+    const played = await keyOwnerPlayed(key);
+    const minutes = new Map(played.map((g) => [g.appid, g.playtime_forever]));
+    if (!isKeyOwner(raw.library, minutes)) return raw;
+
+    const owned = new Set(raw.library.map((g) => g.appId));
+    const extra = played.filter((g) => !owned.has(g.appid)).slice(0, 300);
+    if (!extra.length) return raw;
+    const steamId = raw.profile.steamId;
+    const deadline = Date.now() + 12_000;
+    const [meta, tagNames, ach] = await Promise.all([
+      getStoreMetadata(extra.map((g) => g.appid)),
+      getTagNames(),
+      mapLimit(extra, 10, (g) => getAchievements(steamId, g.appid, key, deadline)),
+    ]);
+    const games = extra
+      .map((g, i): LibraryGame | null => {
+        const m = meta.get(g.appid);
+        // Sem nome na loja (app removido, ferramenta, servidor dedicado): fica de fora.
+        if (!m?.name) return null;
+        return {
+          appId: g.appid,
+          name: m.name,
+          minutes: g.playtime_forever,
+          minutesRecent: 0,
+          lastPlayed: g.last_playtime || null,
+          achievements: ach[i] ?? null,
+          tags: m.tagIds.map((id) => tagNames.get(id)).filter(Boolean) as string[],
+          reviewPercent: m.reviewPercent,
+          reviewCount: m.reviewCount,
+          headerImage: m.headerImage ?? `https://cdn.akamai.steamstatic.com/steam/apps/${g.appid}/header.jpg`,
+          art: m.art,
+          family: true,
+        };
+      })
+      .filter((g): g is LibraryGame => g != null);
+    return games.length ? { ...raw, library: [...raw.library, ...games] } : raw;
+  } catch {
+    return raw;
+  }
 }
 
 /** Converte qualquer erro em { status, body } para as API routes. */
