@@ -48,7 +48,7 @@ export function aiConfigured(): boolean {
 let session: { client: SupabaseClient; expiresAt: number } | null = null;
 let signingIn: Promise<SupabaseClient> | null = null;
 
-async function botClient(): Promise<SupabaseClient> {
+export async function botClient(): Promise<SupabaseClient> {
   if (!aiConfigured()) throw new AiError("AI_NOT_CONFIGURED", "Leitura por IA não configurada neste servidor.", 503);
   if (session && session.expiresAt - Date.now() > 60_000) return session.client;
   if (signingIn) return signingIn;

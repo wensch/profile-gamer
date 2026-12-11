@@ -15,6 +15,7 @@ import {
   type WishlistItem,
 } from "@app/core/steam";
 import { buildDemoProfile } from "@app/core/steam/demo";
+import { getFamilyGames } from "@/lib/family";
 
 const API = "https://api.steampowered.com";
 const COMMUNITY = "https://steamcommunity.com";
@@ -549,7 +550,50 @@ export async function getRawProfile(input: string): Promise<RawProfileData> {
 }
 
 export async function getDossier(input: string): Promise<Dossier> {
-  return analyzeProfile(await getRawProfile(input));
+  const raw = await getRawProfile(input);
+  return analyzeProfile(raw.source === "steam" ? await withFamilyGames(raw) : raw);
+}
+
+/**
+ * Junta à biblioteca os jogos que a pessoa importou da Família Steam (ver lib/family.ts),
+ * com conquistas e capas como os outros. Fica fora do cache `raw:` para aparecer logo
+ * depois da importação. Qualquer falha devolve o perfil sem eles.
+ */
+async function withFamilyGames(raw: RawProfileData): Promise<RawProfileData> {
+  const key = apiKey();
+  if (!key) return raw;
+  const steamId = raw.profile.steamId;
+  const owned = new Set(raw.library.map((g) => g.appId));
+  const family = (await getFamilyGames(steamId)).filter((g) => !owned.has(g.appId));
+  if (!family.length) return raw;
+  try {
+    const deadline = Date.now() + 12_000;
+    const [meta, tagNames, ach] = await Promise.all([
+      getStoreMetadata(family.map((g) => g.appId)),
+      getTagNames(),
+      mapLimit(family, 10, (g) => getAchievements(steamId, g.appId, key, deadline)),
+    ]);
+    const games = family.map((g, i): LibraryGame => {
+      const m = meta.get(g.appId);
+      return {
+        appId: g.appId,
+        name: m?.name ?? g.name,
+        minutes: g.minutes,
+        minutesRecent: 0,
+        lastPlayed: g.lastPlayed,
+        achievements: ach[i] ?? null,
+        tags: (m?.tagIds ?? []).map((id) => tagNames.get(id)).filter(Boolean) as string[],
+        reviewPercent: m?.reviewPercent ?? null,
+        reviewCount: m?.reviewCount ?? null,
+        headerImage: m?.headerImage ?? `https://cdn.akamai.steamstatic.com/steam/apps/${g.appId}/header.jpg`,
+        art: m?.art ?? null,
+        family: true,
+      };
+    });
+    return { ...raw, library: [...raw.library, ...games] };
+  } catch {
+    return raw;
+  }
 }
 
 /** Converte qualquer erro em { status, body } para as API routes. */

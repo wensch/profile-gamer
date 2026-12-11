@@ -8,7 +8,7 @@ Exemplo pronto, sem precisar de chave: `/p/exemplo` (persona fictícia "PixelNô
 apps/web          Next.js 16 (App Router) + Tailwind v4 + Recharts — o site
 apps/mobile       Expo + expo-router — tela de demonstração com o mesmo motor
 packages/core     @app/core: Supabase/IA do template + @app/core/steam (tipos, análise, exportação)
-supabase/         Edge Function ai-gateway (compartilhada) + migrations (nenhuma ainda)
+supabase/         Edge Function ai-gateway (compartilhada) + migrations 
 scripts/          bootstrap, sync-env, deploy-supabase, vercel-env, build-demo
 ```
 
@@ -93,7 +93,7 @@ conta técnica do profile-gamer (`PROFILE_GAMER_BOT_EMAIL` / `PROFILE_GAMER_BOT_
   compartilhado leva a leitura junto.
 - Sem as duas variáveis, a seção "Leitura da IA" não aparece.
 
-Migrations: `supabase/migrations/20261210192331_profile_gamer_ai_readings.sql` (cache das leituras) e `20261211000000_profile_gamer_ai_hits.sql` (limite de leituras novas por visitante, hash diário do IP; sem a tabela, o limite cai para a memória da instância).
+Migrations: `supabase/migrations/20261210192331_profile_gamer_ai_readings.sql` (cache das leituras) e `20261211000000_profile_gamer_ai_hits.sql` (limite de leituras novas por visitante, hash diário do IP; sem a tabela, o limite cai para a memória da instância) e `20261211120000_profile_gamer_family_games.sql` (jogos da Família Steam importados pela própria pessoa).
 
 ## Vídeo do dossiê
 
@@ -120,6 +120,15 @@ As capas da Steam passam por `/api/img?u=` (só hosts `*.steamstatic.com` e só 
 inclusive com 0 min), até 500 jogos e com prazo total de 30 s. Falha passageira da Steam (429/timeout) é
 tentada de novo e não fica em cache; se algum jogo ficar sem leitura, o dossiê avisa que a contagem de 100%
 pode estar incompleta e não é guardado na CDN.
+
+### Jogos da Família Steam
+
+A chave de API não enxerga jogos jogados pela biblioteca de outro membro da família. Na Sala de Troféus, a
+própria pessoa cola o `webapi_token` da sessão dela na Steam (página `pointssummary/ajaxgetasyncconfig`).
+`POST /api/steam/family` confere que o token é da mesma conta do dossiê (claim `sub`), chama
+`IFamilyGroupsService/GetFamilyGroupForUser` e `GetSharedLibraryApps` (API não documentada) e descarta o token:
+ele não é salvo nem registrado. Ficam só appid, nome, minutos e última sessão em
+`profile_gamer_family_games`; o dossiê junta esses jogos à biblioteca (com conquistas lidas pela chave do site).
 
 ## Validação (igual ao CI)
 

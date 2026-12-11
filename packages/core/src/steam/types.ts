@@ -41,6 +41,8 @@ export interface LibraryGame {
   reviewCount: number | null;
   headerImage: string | null;
   art: GameArt | null;
+  /** Jogado pela Família Steam (biblioteca de outro membro), importado pela própria pessoa. */
+  family?: boolean;
 }
 
 export interface WishlistItem {
