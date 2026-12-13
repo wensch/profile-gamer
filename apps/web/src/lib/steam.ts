@@ -554,18 +554,30 @@ export async function getDossier(input: string): Promise<Dossier> {
 }
 
 // ----------------------------------------------------------------------------
-// 7. Jogos da Família Steam (só para a conta dona da STEAM_API_KEY)
+// 7. Jogos da Família Steam
 //
 // GetOwnedGames não lista o que a pessoa jogou pela biblioteca de outro membro da família.
-// IPlayerService/ClientGetLastPlayedTimes lista (com horas), mas responde sempre pela conta
-// dona da chave: o parâmetro steamid é ignorado. Por isso só vale para o perfil dessa conta,
-// e conferimos que é ela comparando as horas dos jogos que estão nos dois lugares.
+// - Para qualquer perfil: GetRecentlyPlayedGames lista os jogados nas últimas 2 semanas,
+//   inclusive os da família, com o total de horas.
+// - Para a conta dona da STEAM_API_KEY: IPlayerService/ClientGetLastPlayedTimes lista todos
+//   (com horas), mas o parâmetro steamid é ignorado. Conferimos que é ela comparando as horas
+//   dos jogos que estão nos dois lugares.
 
-type Played = { appid: number; playtime_forever: number; last_playtime?: number };
+type Played = { appid: number; playtime_forever: number; playtime_2weeks?: number; last_playtime?: number };
 
 function keyOwnerPlayed(key: string): Promise<Played[]> {
   return cached("keyowner:played", async () => {
     const data = await steamFetch(`${API}/IPlayerService/ClientGetLastPlayedTimes/v1/?key=${key}&min_last_played=0`);
+    const games: Played[] = data?.response?.games ?? [];
+    return games.filter((g) => Number.isInteger(g?.appid) && g.playtime_forever > 0);
+  });
+}
+
+function recentlyPlayed(steamId: string, key: string): Promise<Played[]> {
+  return cached(`recent:${steamId}`, async () => {
+    const data = await steamFetch(
+      `${API}/IPlayerService/GetRecentlyPlayedGames/v1/?key=${key}&steamid=${steamId}&count=0`,
+    );
     const games: Played[] = data?.response?.games ?? [];
     return games.filter((g) => Number.isInteger(g?.appid) && g.playtime_forever > 0);
   });
@@ -586,14 +598,18 @@ async function withFamilyGames(raw: RawProfileData): Promise<RawProfileData> {
   const key = apiKey();
   if (!key || raw.libraryStatus !== "ok") return raw;
   try {
-    const played = await keyOwnerPlayed(key);
-    const minutes = new Map(played.map((g) => [g.appid, g.playtime_forever]));
-    if (!isKeyOwner(raw.library, minutes)) return raw;
+    const steamId = raw.profile.steamId;
+    const [all, recent] = await Promise.all([
+      keyOwnerPlayed(key).catch(() => [] as Played[]),
+      recentlyPlayed(steamId, key).catch(() => [] as Played[]),
+    ]);
+    const complete = all.length > 0 && isKeyOwner(raw.library, new Map(all.map((g) => [g.appid, g.playtime_forever])));
+    const twoWeeks = new Map(recent.map((g) => [g.appid, g.playtime_2weeks ?? 0]));
 
     const owned = new Set(raw.library.map((g) => g.appId));
-    const extra = played.filter((g) => !owned.has(g.appid)).slice(0, 300);
-    if (!extra.length) return raw;
-    const steamId = raw.profile.steamId;
+    const extra = (complete ? all : recent).filter((g) => !owned.has(g.appid)).slice(0, 300);
+    const base = complete ? { ...raw, familyComplete: true } : raw;
+    if (!extra.length) return base;
     const deadline = Date.now() + 12_000;
     const [meta, tagNames, ach] = await Promise.all([
       getStoreMetadata(extra.map((g) => g.appid)),
@@ -609,7 +625,7 @@ async function withFamilyGames(raw: RawProfileData): Promise<RawProfileData> {
           appId: g.appid,
           name: m.name,
           minutes: g.playtime_forever,
-          minutesRecent: 0,
+          minutesRecent: twoWeeks.get(g.appid) ?? 0,
           lastPlayed: g.last_playtime || null,
           achievements: ach[i] ?? null,
           tags: m.tagIds.map((id) => tagNames.get(id)).filter(Boolean) as string[],
@@ -621,7 +637,7 @@ async function withFamilyGames(raw: RawProfileData): Promise<RawProfileData> {
         };
       })
       .filter((g): g is LibraryGame => g != null);
-    return games.length ? { ...raw, library: [...raw.library, ...games] } : raw;
+    return games.length ? { ...base, library: [...base.library, ...games] } : base;
   } catch {
     return raw;
   }

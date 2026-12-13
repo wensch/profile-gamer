@@ -61,7 +61,7 @@ export function TrophyRoom() {
   const { dossier, find } = useDossier();
   const perfect = dossier.metrics.perfectGames;
   // Com os jogos da família já incluídos (conta dona da chave), o aviso não se aplica.
-  const note = dossier.source === "steam" && !dossier.library.some((g) => g.family) ? <FamilyNote /> : null;
+  const note = dossier.source === "steam" && !dossier.familyComplete ? <FamilyNote /> : null;
   if (!perfect.length) return note;
   return (
     <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-[radial-gradient(120%_100%_at_50%_0%,rgb(245_158_11/0.14),transparent_60%)] p-5 sm:p-6">
@@ -95,23 +95,22 @@ export function TrophyRoom() {
 }
 
 /**
- * A Steam só entrega a outros sites os jogos da própria conta: o que foi jogado pela
- * Família Steam (biblioteca de outra pessoa) não vem, nem com login. Melhor avisar do que
- * deixar parecer que o site leu errado.
+ * Da Família Steam (biblioteca de outra pessoa), a Steam só entrega a outros sites o que foi
+ * jogado nas últimas 2 semanas. Melhor avisar do que deixar parecer que o site leu errado.
  */
 function FamilyNote() {
   return (
     <details className="group mt-4 rounded-lg border border-line/70 bg-void/40 px-3 py-2 text-xs text-mute">
       <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 text-ink marker:hidden">
         <span aria-hidden className="text-gold">ⓘ</span>
-        Faltou platina? Jogos da Família Steam não entram.
+        Faltou platina? Jogos da Família Steam entram só se jogados há pouco.
         <span aria-hidden className="ml-auto transition group-open:rotate-180">▾</span>
       </summary>
       <p className="pt-1 pb-1 leading-relaxed">
-        A Steam só mostra a outros sites os jogos que estão na sua conta. O que você jogou pela biblioteca de alguém da
-        Família Steam (mesmo platinado) fica de fora, com horas e conquistas: a Steam não libera esses dados para
-        nenhum site, nem com login. Por isso o total de &quot;jogos completos&quot; do seu perfil na Steam pode ser
-        maior que o daqui.
+        Dos jogos que você jogou pela biblioteca de alguém da Família Steam, a Steam só mostra a outros sites
+        os das últimas 2 semanas (com horas e conquistas). Os mais antigos, mesmo platinados, aparecem aqui
+        quando você abrir o jogo de novo. Por isso o total de &quot;jogos completos&quot; do seu perfil na Steam
+        pode ser maior que o daqui.
       </p>
     </details>
   );
