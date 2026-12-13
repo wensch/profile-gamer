@@ -75,6 +75,8 @@ export interface RawProfileData {
   warnings: string[];
   /** Algum dado ficou sem ler (ex.: conquistas que a Steam não respondeu a tempo). */
   partial?: boolean;
+  /** Todos os jogos da Família Steam já jogados entraram (só na conta dona da chave da API). */
+  familyComplete?: boolean;
 }
 
 export type PillarId =
@@ -177,6 +179,7 @@ export interface Dossier {
   wishlistStatus: BlockStatus;
   warnings: string[];
   partial?: boolean;
+  familyComplete?: boolean;
   metrics: Metrics;
   archetype: Archetype;
   playedPillars: PlayedPillar[];
