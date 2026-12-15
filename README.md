@@ -136,6 +136,8 @@ pnpm vercel:env        # envia só as variáveis públicas
 ```
 Root Directory = `apps/web`. Depois adicione no painel `STEAM_API_KEY`, `PROFILE_GAMER_BOT_EMAIL` e
 `PROFILE_GAMER_BOT_PASSWORD` (as três como Sensitive) e, se quiser, `NEXT_PUBLIC_SITE_URL`.
+As três valem para Production e Preview: sem a conta técnica, as prévias não leem nem gravam
+no Supabase (IA e jogos da Família Steam guardados).
 
 ## Próximos passos
 
