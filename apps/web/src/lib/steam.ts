@@ -549,9 +549,22 @@ export async function getRawProfile(input: string): Promise<RawProfileData> {
   });
 }
 
+// Uma página puxa o dossiê várias vezes (página, imagem de compartilhamento, IA). Os jogos da
+// família (Steam + Supabase) são montados uma vez por perfil em cache, não a cada chamada.
+const familyMerged = new WeakMap<RawProfileData, Promise<RawProfileData>>();
+
 export async function getDossier(input: string): Promise<Dossier> {
   const raw = await getRawProfile(input);
-  return analyzeProfile(raw.source === "steam" ? await withFamilyGames(raw) : raw);
+  if (raw.source !== "steam") return analyzeProfile(raw);
+  let merged = familyMerged.get(raw);
+  if (!merged) {
+    merged = withFamilyGames(raw);
+    familyMerged.set(raw, merged);
+  }
+  const result = await merged;
+  // Parcial só por causa dos jogos da família: não guarda, para tentar de novo na próxima visita.
+  if (result.partial && !raw.partial) familyMerged.delete(raw);
+  return analyzeProfile(result);
 }
 
 // ----------------------------------------------------------------------------
@@ -649,7 +662,11 @@ async function withFamilyGames(raw: RawProfileData): Promise<RawProfileData> {
         };
       })
       .filter((g): g is LibraryGame => g != null);
-    return games.length ? { ...base, library: [...base.library, ...games] } : base;
+    if (!games.length) return base;
+    // Conquistas que a Steam não respondeu a tempo: o dossiê sai marcado como parcial (sem
+    // cache na CDN) e a próxima visita tenta de novo, em vez de sumir platina por 15 min.
+    const unread = extra.some((g, i) => ach[i] === undefined && !!meta.get(g.appid)?.name);
+    return { ...base, library: [...base.library, ...games], ...(unread ? { partial: true } : {}) };
   } catch {
     return raw;
   }
