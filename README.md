@@ -66,7 +66,7 @@ Steam → Editar perfil → Configurações de privacidade: **Meu perfil** e **D
 |---|---|---|
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | `.env.defaults` / `.env` | Sim (públicas por design) |
 | `STEAM_API_KEY` | `apps/web/.env.development.local` e Vercel | **Nunca** (só `lib/steam.ts`, que importa `server-only`) |
-| `PROFILE_GAMER_BOT_EMAIL`, `PROFILE_GAMER_BOT_PASSWORD` | `apps/web/.env.development.local` e Vercel (Sensitive) | **Nunca** (só `lib/ai.ts`, que importa `server-only`) |
+| `PROFILE_GAMER_BOT_EMAIL`, `PROFILE_GAMER_BOT_PASSWORD` | `apps/web/.env.development.local` e Vercel (Sensitive) | **Nunca** (só `lib/ai.ts` e `lib/familySeen.ts`, que importam `server-only`) |
 | `GEMINI_API_KEY` | secret da Edge Function `ai-gateway` | **Nunca** |
 | `service_role` do Supabase | não use | **Nunca** |
 
