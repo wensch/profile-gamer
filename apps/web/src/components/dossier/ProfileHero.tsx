@@ -5,6 +5,15 @@ import { CountUp } from "@/components/fx/CountUp";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { useDossier } from "@/lib/art";
 
+// Fuso fixo: servidor e navegador escrevem a mesma hora (sem erro de hidratação).
+const fetchedFmt = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "America/Sao_Paulo",
+  day: "2-digit",
+  month: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
 function memberSince(createdAt: number | null, text: string | null): string | null {
   if (createdAt) return `Membro desde ${new Date(createdAt * 1000).getFullYear()}`;
   const year = text?.match(/\d{4}/)?.[0];
@@ -86,6 +95,10 @@ export function ProfileHero() {
                     >
                       Perfil na Steam ↗
                     </a>
+                    {/* Os dados passam por caches (Steam, servidor, CDN): mostra de quando são. */}
+                    <span className="text-xs text-mute">
+                      Dados da Steam de {fetchedFmt.format(new Date(dossier.generatedAt)).replace(",", " às")}
+                    </span>
                   </>
                 )}
               </div>

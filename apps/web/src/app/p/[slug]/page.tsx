@@ -24,7 +24,9 @@ const load = cache(async (slug: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const r = await load(slug);
-  if (!r.dossier) return { title: "Dossiê indisponível" };
+  // Erro (perfil inexistente, privado, link quebrado): a página mostra a explicação, mas não
+  // entra no Google como se fosse um dossiê.
+  if (!r.dossier) return { title: "Dossiê indisponível", robots: { index: false, follow: false } };
   const { profile, archetype, metrics } = r.dossier;
   const description = `“${archetype.title}” · ${metrics.totalGames} jogos · ${Math.round(
     metrics.totalMinutes / 60,
