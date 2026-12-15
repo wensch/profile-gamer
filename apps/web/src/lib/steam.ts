@@ -15,6 +15,7 @@ import {
   type WishlistItem,
 } from "@app/core/steam";
 import { buildDemoProfile } from "@app/core/steam/demo";
+import { loadFamilySeen, saveFamilySeen } from "./familySeen";
 
 const API = "https://api.steampowered.com";
 const COMMUNITY = "https://steamcommunity.com";
@@ -607,7 +608,18 @@ async function withFamilyGames(raw: RawProfileData): Promise<RawProfileData> {
     const twoWeeks = new Map(recent.map((g) => [g.appid, g.playtime_2weeks ?? 0]));
 
     const owned = new Set(raw.library.map((g) => g.appId));
-    const extra = (complete ? all : recent).filter((g) => !owned.has(g.appid)).slice(0, 300);
+    let extra: Played[];
+    if (complete) {
+      extra = all.filter((g) => !owned.has(g.appid));
+    } else {
+      // Os recentes vêm da Steam agora; os mais antigos, do que já guardamos deste perfil.
+      const fresh = recent.filter((g) => !owned.has(g.appid));
+      const seen = await loadFamilySeen(steamId);
+      const freshIds = new Set(fresh.map((g) => g.appid));
+      extra = [...fresh, ...seen.filter((g) => !owned.has(g.appid) && !freshIds.has(g.appid))];
+      await saveFamilySeen(steamId, fresh);
+    }
+    extra = extra.slice(0, 300);
     const base = complete ? { ...raw, familyComplete: true } : raw;
     if (!extra.length) return base;
     const deadline = Date.now() + 12_000;

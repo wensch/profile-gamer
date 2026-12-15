@@ -108,8 +108,8 @@ function FamilyNote() {
       </summary>
       <p className="pt-1 pb-1 leading-relaxed">
         Dos jogos que você jogou pela biblioteca de alguém da Família Steam, a Steam só mostra a outros sites
-        os das últimas 2 semanas (com horas e conquistas). Os mais antigos, mesmo platinados, aparecem aqui
-        quando você abrir o jogo de novo. Por isso o total de &quot;jogos completos&quot; do seu perfil na Steam
+        os das últimas 2 semanas (com horas e conquistas). Depois que um aparece aqui, ele fica guardado. Os
+        mais antigos, mesmo platinados, entram quando você abrir o jogo de novo. Por isso o total de &quot;jogos completos&quot; do seu perfil na Steam
         pode ser maior que o daqui.
       </p>
     </details>
