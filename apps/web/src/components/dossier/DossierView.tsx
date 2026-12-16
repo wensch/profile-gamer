@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { SteamLink } from "@/components/ui/SteamLink";
 
 // Um único componente cliente recebe o dossiê: o payload (biblioteca + wishlist)
 // viaja uma vez só do servidor para o navegador.
@@ -187,7 +188,9 @@ export function DossierView({
                     {m.topExpensive.map((t) => (
                       <li key={t.priority} className="flex items-center gap-3 text-sm">
                         <span className="w-10 font-mono text-xs text-accent">#{t.priority}</span>
-                        <span className="min-w-0 flex-1 truncate text-ink">{t.name}</span>
+                        <SteamLink appId={dossier.wishlist.find((w) => w.priority === t.priority)?.appId} name={t.name} className="min-w-0 flex-1 truncate rounded-sm text-ink hover:text-accent hover:underline">
+                          {t.name}
+                        </SteamLink>
                         <span className="font-mono text-gold">
                           {(t.priceCents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                         </span>

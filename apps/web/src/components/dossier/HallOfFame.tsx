@@ -2,6 +2,7 @@
 
 import { formatHours } from "@app/core/steam";
 import { Cover } from "@/components/ui/Cover";
+import { SteamLink } from "@/components/ui/SteamLink";
 import { useDossier } from "@/lib/art";
 
 /** Top 7 por horas como uma estante de pôsteres. */
@@ -23,6 +24,7 @@ export function HallOfFame() {
             key={t.name}
             className={`group relative w-40 shrink-0 snap-start sm:w-44 lg:w-auto`}
           >
+            <SteamLink appId={game.appId} name={t.name} className="block">
             <div className={`poster aspect-[2/3] ${perfect ? "poster-gold" : ""}`}>
               <Cover game={game} variant="capsule" className="transition duration-500 group-hover:scale-105" />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent p-3 pt-12">
@@ -47,8 +49,9 @@ export function HallOfFame() {
               <span className={`font-display text-2xl leading-none font-black ${i === 0 ? "text-gold" : "text-accent"}`}>
                 {i + 1}
               </span>
-              <span className="truncate text-sm font-medium text-ink">{t.name}</span>
+              <span className="truncate text-sm font-medium text-ink group-hover:text-accent">{t.name}</span>
             </figcaption>
+            </SteamLink>
           </figure>
         );
       })}
@@ -78,14 +81,16 @@ export function TrophyRoom() {
       </div>
       <div className="no-scrollbar mt-5 flex gap-4 overflow-x-auto pb-2">
         {perfect.map((g) => (
-          <figure key={g.name} className="w-28 shrink-0 sm:w-32">
+          <figure key={g.name} className="group w-28 shrink-0 sm:w-32">
+            <SteamLink appId={find(g.name).appId} name={g.name} className="block">
             <div className="poster poster-gold aspect-[2/3]">
               <Cover game={find(g.name)} variant="capsule" />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2 pt-8 text-center font-mono text-xs font-bold text-gold">
                 ★ {g.achievements.unlocked}/{g.achievements.total}
               </div>
             </div>
-            <figcaption className="mt-2 truncate text-xs text-ink">{g.name}</figcaption>
+            <figcaption className="mt-2 truncate text-xs text-ink group-hover:text-accent">{g.name}</figcaption>
+            </SteamLink>
           </figure>
         ))}
       </div>
