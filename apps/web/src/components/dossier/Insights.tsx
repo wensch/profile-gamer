@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { InsightId } from "@app/core/steam";
 import { Cover } from "@/components/ui/Cover";
+import { SteamLink } from "@/components/ui/SteamLink";
 import { useDossier } from "@/lib/art";
 
 const ICON: Record<InsightId, string> = {
@@ -34,13 +35,13 @@ export function Insights() {
             {ins.items.length > 0 && (
               <div className="relative flex h-28 gap-0.5 overflow-hidden">
                 {ins.items.slice(0, 5).map((it) => (
-                  <div key={it.name} className="relative min-w-0 flex-1">
+                  <SteamLink key={it.name} appId={find(it.name).appId} name={it.name} className="relative block min-w-0 flex-1 rounded-none">
                     <Cover game={find(it.name)} variant="capsule" showTitle={false} />
-                  </div>
+                  </SteamLink>
                 ))}
-                <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/40 to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-panel via-panel/40 to-transparent" />
                 <span
-                  className="font-display absolute right-4 bottom-1 text-5xl font-black drop-shadow-[0_2px_12px_rgb(0_0_0/0.8)]"
+                  className="font-display pointer-events-none absolute right-4 bottom-1 text-5xl font-black drop-shadow-[0_2px_12px_rgb(0_0_0/0.8)]"
                   style={{ color }}
                 >
                   {ins.count}
@@ -70,7 +71,9 @@ export function Insights() {
                   <ul className="mt-3 space-y-1">
                     {(expanded ? ins.items : ins.items.slice(0, 4)).map((it) => (
                       <li key={it.name} className="flex justify-between gap-3 text-sm">
-                        <span className="min-w-0 truncate text-ink">{it.name}</span>
+                        <SteamLink appId={find(it.name).appId} name={it.name} className="min-w-0 truncate rounded-sm text-ink hover:text-accent hover:underline">
+                          {it.name}
+                        </SteamLink>
                         <span className="shrink-0 font-mono text-xs text-mute">{it.detail}</span>
                       </li>
                     ))}

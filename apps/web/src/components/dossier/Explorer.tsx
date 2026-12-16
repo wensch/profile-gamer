@@ -12,6 +12,7 @@ import {
   type PillarId,
 } from "@app/core/steam";
 import { Cover } from "@/components/ui/Cover";
+import { SteamLink } from "@/components/ui/SteamLink";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 
 type Tab = "library" | "wishlist";
@@ -237,6 +238,7 @@ export function Explorer({ dossier }: { dossier: Dossier }) {
                 const perfect = !!ach && ach.total > 0 && ach.unlocked === ach.total;
                 return (
                   <li key={`${g.appId ?? g.name}-${i}`} className="group min-w-0" title={g.name}>
+                    <SteamLink appId={g.appId} name={g.name} className="block">
                     <div className={`poster aspect-[2/3] rounded-lg ${perfect ? "poster-gold" : ""} ${g.minutes ? "" : "opacity-70 grayscale-[35%]"}`}>
                       <Cover game={g} variant="capsule" className="transition duration-500 group-hover:scale-105" />
                       <span className="absolute right-1 bottom-1 rounded bg-black/80 px-1 font-mono text-[10px] text-white">
@@ -246,7 +248,8 @@ export function Explorer({ dossier }: { dossier: Dossier }) {
                         <span className="absolute top-1 right-1 rounded bg-gold px-1 text-[9px] font-black text-void">100%</span>
                       )}
                     </div>
-                    <div className="mt-1 truncate text-[11px] text-ink">{g.name}</div>
+                    <div className="mt-1 truncate text-[11px] text-ink group-hover:text-accent">{g.name}</div>
+                  </SteamLink>
                   </li>
                 );
               })
@@ -254,6 +257,7 @@ export function Explorer({ dossier }: { dossier: Dossier }) {
                 const band = priceBandOf(w);
                 return (
                   <li key={`${w.appId ?? w.name}-${w.priority}`} className="group min-w-0" title={w.name}>
+                    <SteamLink appId={w.appId} name={w.name} className="block">
                     <div className="poster aspect-[2/3] rounded-lg">
                       <Cover game={w} variant="capsule" className="transition duration-500 group-hover:scale-105" />
                       <span className="absolute top-1 left-1 rounded bg-black/80 px-1 font-mono text-[10px] text-accent">
@@ -272,7 +276,8 @@ export function Explorer({ dossier }: { dossier: Dossier }) {
                         </span>
                       )}
                     </div>
-                    <div className="mt-1 truncate text-[11px] text-ink">{w.name}</div>
+                    <div className="mt-1 truncate text-[11px] text-ink group-hover:text-accent">{w.name}</div>
+                  </SteamLink>
                   </li>
                 );
               })}
@@ -284,11 +289,12 @@ export function Explorer({ dossier }: { dossier: Dossier }) {
               const ach = g.achievements;
               const perfect = ach && ach.total > 0 && ach.unlocked === ach.total;
               return (
-                <li key={`${g.appId ?? g.name}-${i}`} className="flex items-center gap-3 py-2.5">
+                <li key={`${g.appId ?? g.name}-${i}`}>
+                  <SteamLink appId={g.appId} name={g.name} className="group flex items-center gap-3 py-2.5 hover:bg-white/[0.03]">
                   <div className="h-10 w-[86px] shrink-0 overflow-hidden rounded"><Cover game={g} variant="header" showTitle={false} /></div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-sm text-white">{g.name}</span>
+                      <span className="truncate text-sm text-white group-hover:text-accent">{g.name}</span>
                       {perfect && <span className="rounded bg-gold/15 px-1.5 text-[10px] font-bold text-gold ring-1 ring-gold/50">100%</span>}
                     </div>
                     <div className="mt-0.5 flex items-center gap-2 text-xs text-mute">
@@ -305,17 +311,19 @@ export function Explorer({ dossier }: { dossier: Dossier }) {
                   <span className={`shrink-0 font-mono text-sm ${g.minutes ? "text-ink" : "text-mute/60"}`}>
                     {g.minutes ? formatHours(g.minutes) : "0h"}
                   </span>
+                  </SteamLink>
                 </li>
               );
             })
           : wishlist.slice(0, limit).map((w) => {
               const band = priceBandOf(w);
               return (
-                <li key={`${w.appId ?? w.name}-${w.priority}`} className="flex items-center gap-3 py-2.5">
+                <li key={`${w.appId ?? w.name}-${w.priority}`}>
+                  <SteamLink appId={w.appId} name={w.name} className="group flex items-center gap-3 py-2.5 hover:bg-white/[0.03]">
                   <span className="w-10 shrink-0 text-right font-mono text-xs text-accent">#{w.priority}</span>
                   <div className="h-10 w-[86px] shrink-0 overflow-hidden rounded"><Cover game={w} variant="header" showTitle={false} /></div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm text-white">{w.name}</div>
+                    <div className="truncate text-sm text-white group-hover:text-accent">{w.name}</div>
                     <div className="mt-0.5 flex items-center gap-2 text-xs text-mute">
                       <span style={{ color: PILLARS[w.pillar].color }}>●</span>
                       {PILLARS[w.pillar].short}
@@ -338,6 +346,7 @@ export function Explorer({ dossier }: { dossier: Dossier }) {
                       </>
                     )}
                   </div>
+                  </SteamLink>
                 </li>
               );
             })}

@@ -2,6 +2,7 @@
 
 import { formatHours, PILLARS } from "@app/core/steam";
 import { Cover } from "@/components/ui/Cover";
+import { SteamLink } from "@/components/ui/SteamLink";
 import { useDossier } from "@/lib/art";
 
 const WEIGHT_STYLE: Record<string, string> = {
@@ -24,10 +25,12 @@ export function PlayedPillars() {
           <article key={p.id} className="group dossier-card overflow-hidden">
             {/* Faixa com a arte do jogo líder do pilar */}
             <div className="relative h-32 overflow-hidden">
-              <Cover game={lead} variant="hero" showTitle={false} className="transition duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${p.color}cc, ${p.color}33 55%, transparent)` }} />
-              <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/30 to-transparent" />
-              <div className="absolute inset-x-5 bottom-3 flex items-end justify-between gap-3">
+              <SteamLink appId={lead.appId} name={lead.name} className="absolute inset-0 block rounded-none">
+                <Cover game={lead} variant="hero" showTitle={false} className="transition duration-700 group-hover:scale-105" />
+              </SteamLink>
+              <div className="pointer-events-none absolute inset-0" style={{ background: `linear-gradient(90deg, ${p.color}cc, ${p.color}33 55%, transparent)` }} />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-panel via-panel/30 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-5 bottom-3 flex items-end justify-between gap-3">
                 <div className="min-w-0">
                   <div className="font-mono text-[10px] tracking-[0.25em] text-white/80">
                     PILAR {String(i + 1).padStart(2, "0")}
@@ -47,15 +50,17 @@ export function PlayedPillars() {
                 {p.games.slice(0, 5).map((g) => {
                   const perfect = !!g.achievements && g.achievements.total > 0 && g.achievements.unlocked === g.achievements.total;
                   return (
-                    <li key={g.name} title={`${g.name} · ${formatHours(g.minutes)}`} className="min-w-0">
+                    <li key={g.name} title={`${g.name} · ${formatHours(g.minutes)}`} className="group/game min-w-0">
+                      <SteamLink appId={find(g.name).appId} name={g.name} className="block">
                       <div className={`poster aspect-[2/3] rounded-lg ${perfect ? "poster-gold" : ""}`}>
                         <Cover game={find(g.name)} variant="capsule" />
                       </div>
-                      <div className="mt-1 truncate text-[11px] text-ink">{g.name}</div>
+                      <div className="mt-1 truncate text-[11px] text-ink group-hover/game:text-accent">{g.name}</div>
                       <div className={`font-mono text-[10px] ${perfect ? "text-gold" : "text-mute"}`}>
                         {formatHours(g.minutes)}
                         {perfect && " ★"}
                       </div>
+                      </SteamLink>
                     </li>
                   );
                 })}
@@ -81,9 +86,9 @@ export function WishedPillars() {
           <article key={p.id} className="dossier-card flex flex-col overflow-hidden">
             <div className="flex h-24 gap-0.5 overflow-hidden">
               {p.examples.slice(0, 4).map((e) => (
-                <div key={e.priority} className="relative min-w-0 flex-1">
+                <SteamLink key={e.priority} appId={find(e.name).appId} name={e.name} className="relative block min-w-0 flex-1 rounded-none">
                   <Cover game={find(e.name)} variant="capsule" showTitle={false} />
-                </div>
+                </SteamLink>
               ))}
             </div>
             <div className="h-0.5" style={{ background: p.color }} />
@@ -97,8 +102,14 @@ export function WishedPillars() {
               <div className="mt-1 font-mono text-xs text-mute">{p.count} jogos na lista</div>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {p.examples.slice(0, 7).map((e) => (
-                  <li key={e.priority} className="rounded-md bg-void-2/80 px-2 py-0.5 text-xs text-ink ring-1 ring-line/60">
-                    {e.name} <span className="font-mono text-accent/80">#{e.priority}</span>
+                  <li key={e.priority}>
+                    <SteamLink
+                      appId={find(e.name).appId}
+                      name={e.name}
+                      className="block rounded-md bg-void-2/80 px-2 py-0.5 text-xs text-ink ring-1 ring-line/60 hover:text-accent hover:ring-accent/50"
+                    >
+                      {e.name} <span className="font-mono text-accent/80">#{e.priority}</span>
+                    </SteamLink>
                   </li>
                 ))}
               </ul>
@@ -120,6 +131,7 @@ export function HotRadar() {
     <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-2 pb-4">
       {dossier.topWishlist.map((t) => (
         <figure key={t.priority} className="group w-36 shrink-0 snap-start sm:w-40">
+          <SteamLink appId={find(t.name).appId} name={t.name} className="block">
           <div className="poster aspect-[2/3]">
             <Cover game={find(t.name)} variant="capsule" className="transition duration-500 group-hover:scale-105" />
             <span className="absolute top-2 left-2 rounded-md bg-void/85 px-1.5 py-0.5 font-mono text-[11px] font-bold text-accent ring-1 ring-accent/40">
@@ -135,7 +147,8 @@ export function HotRadar() {
                 : "Em breve"}
             </span>
           </div>
-          <figcaption className="mt-2 truncate text-sm text-ink">{t.name}</figcaption>
+          <figcaption className="mt-2 truncate text-sm text-ink group-hover:text-accent">{t.name}</figcaption>
+          </SteamLink>
         </figure>
       ))}
     </div>

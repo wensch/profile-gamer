@@ -1,5 +1,6 @@
 "use client";
 
+import { SteamLink, steamUrl } from "@/components/ui/SteamLink";
 import { useState } from "react";
 import { AI_READING_VERSION, type AiReading as Reading, type AiRecommendation } from "@app/core/steam";
 import { TRACKS } from "@/lib/tracks";
@@ -173,7 +174,7 @@ function ListCard({ title, color, icon, items }: { title: string; color: string;
 
 function RecCard({ rec }: { rec: AiRecommendation }) {
   const [failed, setFailed] = useState(false);
-  const href = rec.appId ? `https://store.steampowered.com/app/${rec.appId}/` : undefined;
+  const href = steamUrl(rec.appId, rec.name);
   const body = (
     <>
       <div className="relative aspect-[460/215] overflow-hidden bg-panel-2">
@@ -203,12 +204,10 @@ function RecCard({ rec }: { rec: AiRecommendation }) {
       </div>
     </>
   );
-  return href ? (
+  return (
     <a href={href} target="_blank" rel="noopener noreferrer" className="dossier-card group block overflow-hidden transition hover:border-accent/60">
       {body}
     </a>
-  ) : (
-    <div className="dossier-card group overflow-hidden">{body}</div>
   );
 }
 
@@ -219,15 +218,15 @@ function WishlistPicks({ picks }: { picks: AiRecommendation[] }) {
       <div className="text-xs tracking-wide text-gold uppercase">Da sua wishlist, jogue primeiro</div>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         {picks.map((p) => (
-          <div key={p.name} className="flex gap-3">
+          <SteamLink key={p.name} appId={p.appId ?? find(p.name).appId} name={p.name} className="group flex gap-3">
             <div className="relative aspect-[600/900] w-16 shrink-0 overflow-hidden rounded-md">
               <Cover game={find(p.name)} variant="capsule" showTitle={false} />
             </div>
             <div className="min-w-0">
-              <div className="truncate font-semibold text-white">{p.name}</div>
+              <div className="truncate font-semibold text-white group-hover:text-accent">{p.name}</div>
               <p className="mt-1 text-xs leading-relaxed text-mute">{p.reason}</p>
             </div>
-          </div>
+          </SteamLink>
         ))}
       </div>
     </div>
