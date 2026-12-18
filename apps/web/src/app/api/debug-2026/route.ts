@@ -13,9 +13,14 @@ export async function GET(req: Request) {
   const y = Date.UTC(2026, 0, 1) / 1000;
   const owned = await fetch(`${API}/IPlayerService/GetOwnedGames/v1/?key=${key}&steamid=${id}&include_appinfo=1&include_played_free_games=1`, { cache: "no-store" }).then((r) => r.json());
   const recent = await fetch(`${API}/IPlayerService/GetRecentlyPlayedGames/v1/?key=${key}&steamid=${id}&count=0`, { cache: "no-store" }).then((r) => r.json());
-  const games: any[] = (owned?.response?.games ?? []).filter((g: any) => g.rtime_last_played >= y && g.playtime_forever > 0);
-  const out = [];
-  for (const g of games) {
+  const extra = (recent?.response?.games ?? []).map((g: any) => ({ ...g, has_community_visible_stats: true }));
+  const all: any[] = [...(owned?.response?.games ?? []), ...extra];
+  const seen = new Set<number>();
+  const games = all.filter((g: any) => g.playtime_forever > 0 && g.has_community_visible_stats && !seen.has(g.appid) && seen.add(g.appid));
+  const out: any[] = [];
+  let i = 0;
+  const deadline = Date.now() + 50_000;
+  await Promise.all(Array.from({ length: 12 }, async () => { while (i < games.length && Date.now() < deadline) { const g = games[i++];
     let ach: any[] = [];
     try {
       const a = await fetch(`${API}/ISteamUserStats/GetPlayerAchievements/v1/?key=${key}&steamid=${id}&appid=${g.appid}&l=english`, { cache: "no-store" }).then((r) => r.json());
@@ -34,7 +39,7 @@ export async function GET(req: Request) {
       last26: in26.length ? new Date(Math.max(...in26.map((x) => x.unlocktime)) * 1000).toISOString().slice(0, 10) : null,
       endish: in26.filter((x) => END.test(`${x.name} ${x.description ?? ""}`)).map((x) => `${x.name}: ${x.description ?? ""}`).slice(0, 6),
     });
-  }
-  out.sort((a, b) => (a.last < b.last ? 1 : -1));
-  return NextResponse.json({ count: out.length, recent: recent?.response?.games?.map((g: any) => [g.appid, g.name, g.playtime_2weeks, g.playtime_forever]) ?? [], games: out });
+  } }));
+  const hit = out.filter((o) => o.in2026 > 0).sort((a, b) => (a.last26 < b.last26 ? 1 : -1));
+  return NextResponse.json({ checked: out.length, of: games.length, count: hit.length, recent: recent?.response?.games?.map((g: any) => [g.appid, g.name, g.playtime_2weeks, g.playtime_forever]) ?? [], games: hit });
 }
