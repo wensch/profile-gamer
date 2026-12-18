@@ -40,7 +40,7 @@ async function run(req: Request) {
       appid: g.appid,
       name: g.name,
       hours: Math.round(g.playtime_forever / 6) / 10,
-      last: new Date(g.rtime_last_played * 1000).toISOString().slice(0, 10),
+      last: g.rtime_last_played ? new Date(g.rtime_last_played * 1000).toISOString().slice(0, 10) : null,
       ach: `${got.length}/${ach.length}`,
       in2026: in26.length,
       first26: in26.length ? new Date(Math.min(...in26.map((x) => x.unlocktime)) * 1000).toISOString().slice(0, 10) : null,
