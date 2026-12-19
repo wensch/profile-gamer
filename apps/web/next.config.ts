@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
-// Política completa em modo de TESTE (Report-Only): o navegador não bloqueia nada, só avisa
-// em /api/csp-report o que seria bloqueado. Quando os avisos sumirem dos logs da Vercel,
-// dá para trocar a chave para "Content-Security-Policy" e passar a valer.
-const CSP_REPORT_ONLY = [
+// Política de segurança de conteúdo (CSP), em vigor: o navegador bloqueia o que estiver fora
+// da lista e avisa em /api/csp-report. Passou dias em modo de teste (Report-Only) sem avisos.
+const CSP = [
   "default-src 'self'",
   // O Next injeta scripts inline para hidratar a página.
   "script-src 'self' 'unsafe-inline'",
@@ -36,8 +35,7 @@ const config: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
-          { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY },
+          { key: "Content-Security-Policy", value: CSP },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },

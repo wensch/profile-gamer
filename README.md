@@ -139,10 +139,6 @@ Root Directory = `apps/web`. Depois adicione no painel `STEAM_API_KEY`, `PROFILE
 As três valem para Production e Preview: sem a conta técnica, as prévias não leem nem gravam
 no Supabase (IA e jogos da Família Steam guardados).
 
-## Próximos passos
-
-- **CSP**: trocar `Content-Security-Policy-Report-Only` por `Content-Security-Policy` quando os relatórios em `/api/csp-report` estiverem limpos.
-
 ## Mobile
 
 - Primeira vez: `cd apps/mobile && npx expo install --fix`.
