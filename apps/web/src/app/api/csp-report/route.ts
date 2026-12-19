@@ -1,5 +1,5 @@
-// POST /api/csp-report — o navegador manda aqui o que a política de teste (Report-Only)
-// teria bloqueado. Só registra no log da Vercel; não guarda nada e não devolve conteúdo.
+// POST /api/csp-report — o navegador manda aqui o que a CSP (next.config.ts)
+// bloqueou. Só registra no log da Vercel; não guarda nada e não devolve conteúdo.
 const MAX_BYTES = 16 * 1024;
 
 export async function POST(req: Request) {
