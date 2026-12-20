@@ -10,12 +10,25 @@
     "servir": "cd apps/web && NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-placeholder npx next start -p {PORTA}",
     "portaSite": 4350,
     "portaPainel": 4400,
-    "observacao": "Localmente não há STEAM_API_KEY nem conta da IA: só o perfil de exemplo /p/exemplo funciona de ponta a ponta. Perfis reais (ex.: /p/wensch) dão erro de chave aqui; isso é esperado e não é tarefa."
+    "observacao": "Teste o site publicado (siteNoAr) com os perfisReais: é onde a Steam e a IA funcionam. O servidor local (portaSite) serve para conferir o código; lá só /p/exemplo funciona de ponta a ponta. NÃO gere leituras novas de IA em massa (POST /api/steam/ai gasta cota compartilhada): no máximo 1 por agente e só em perfil sem leitura salva."
   },
-  "rotas": ["/", "/p/exemplo", "/como-encontrar", "/p/qualquer-coisa-invalida", "/api/steam/analyze?q=exemplo", "/api/img?u=..."],
+  "rotas": [
+    "/",
+    "/p/exemplo",
+    "/p/wensch",
+    "/p/76561198202813957",
+    "/p/mdnts",
+    "/como-encontrar",
+    "/p/%25 (inválido: 404)",
+    "/p/naoexiste-zz-123456",
+    "/api/steam/analyze?q=wensch",
+    "/api/steam/lists?q=76561198202813957",
+    "/api/img?u=..."
+  ],
   "fluxosCriticos": [
     "Início: colar algo na busca e abrir o dossiê (no exemplo: botão 'Ver dossiê de exemplo')",
     "Dossiê: navegar pelas seções (Hall, Pilares, Desejos, Explorar, IA) no celular e no computador",
+    "Perfil grande (aceitave1): a página chega com parte das listas e o Explorador completa sozinho ao chegar nele; abas com totais certos; .md/.txt completos",
     "Compartilhar: botão Compartilhar/Enviar, links de X e WhatsApp, exportar .md/.txt/.json/PDF",
     "Vídeo: abrir 'Vídeo ▶', escolher trilha, ouvir, ajustar volume, Com som/Sem som, gerar, baixar/compartilhar (no computador o painel abre à direita)",
     "Guia /como-encontrar: entender como achar um perfil (o seu ou de outra pessoa) com as animações",
@@ -39,7 +52,7 @@
     "marta": {
       "dispositivo": "iPhone SE",
       "missoes": [
-        "Seu filho joga muito no PC e você quer ver 'que tipo de jogador ele é'. Descubra como achar o perfil dele e veja o exemplo para entender o que vai aparecer.",
+        "Seu filho (perfil wensch) joga muito no PC e você quer ver 'que tipo de jogador ele é'. Abra o dossiê dele pelo site e entenda o que aparece.",
         "Você quer mandar o vídeo do exemplo no WhatsApp da família. Gere o vídeo e tente compartilhar.",
         "Erre de propósito: cole um texto qualquer, um link errado, deixe vazio. Veja se o site te ajuda."
       ]
@@ -49,7 +62,7 @@
       "missoes": [
         "Com pressa: abra o exemplo, gere o vídeo com uma trilha que combine e baixe em menos de 2 minutos.",
         "Teste a trilha: ouça várias, troque, mexa no volume, desligue o som, gere de novo. Clique rápido, recarregue, volte.",
-        "Abra o link de um dossiê como alguém que recebeu no grupo e diga se entende o que é e se dá vontade de fazer o seu."
+        "Você recebeu no grupo o link do dossiê do seu amigo Aceitavel (https://profilegamer.vercel.app/p/76561198202813957). Abra, explore a biblioteca e a wishlist e diga se dá vontade de fazer o seu."
       ]
     }
   },
@@ -57,5 +70,11 @@
     "ciclosMax": 2,
     "minutosPorAgente": 25,
     "paralelosMax": 4
+  },
+  "siteNoAr": "https://profilegamer.vercel.app",
+  "perfisReais": {
+    "aceitave1": "/p/76561198202813957 (biblioteca grande: ~336 jogos e ~864 na wishlist; usa jogos da Família Steam)",
+    "wensch": "/p/wensch (dono do projeto; tem leitura de IA salva)",
+    "dantas": "/p/mdnts (SteamID 76561198801299687; nome na Steam \"dantas\", mas o endereço é mdnts; também sai parcial: 2 jogos sem conquistas lidas)"
   }
 }

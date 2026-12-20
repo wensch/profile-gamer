@@ -28,11 +28,12 @@ export function ProfileHero() {
   const soul = PILLARS[a.soul];
 
   const stats = [
-    { label: "Jogos", value: m.totalGames },
-    { label: "Horas jogadas", value: Math.round(m.totalMinutes / 60), suffix: "h" },
-    { label: "Na wishlist", value: m.wishlistCount },
-    { label: "Platinas", value: m.perfectGames.length, gold: true },
-    { label: "Ativação", value: Math.round(m.activationRate * 100), suffix: "%" },
+    // `hint`: frase curta para quem não é gamer (ex.: a mãe que recebeu o link).
+    { label: "Jogos", value: m.totalGames, hint: "na biblioteca" },
+    { label: "Horas jogadas", value: Math.round(m.totalMinutes / 60), suffix: "h", hint: "somando todos os jogos" },
+    { label: "Na wishlist", value: m.wishlistCount, hint: "lista de desejos" },
+    { label: "Platinas", value: m.perfectGames.length, gold: true, hint: "jogos com 100% das conquistas" },
+    { label: "Ativação", value: Math.round(m.activationRate * 100), suffix: "%", hint: "dos jogos já foram abertos" },
   ];
 
   return (
@@ -68,7 +69,7 @@ export function ProfileHero() {
                   </div>
                 )}
               </div>
-              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-void px-2 py-0.5 font-mono text-[10px] tracking-widest text-accent ring-1 ring-accent/50">
+              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-void px-2 py-0.5 font-mono text-[10px] whitespace-nowrap tracking-widest text-accent ring-1 ring-accent/50">
                 {dossier.source === "demo" ? "EXEMPLO" : "AO VIVO"}
               </span>
             </div>
@@ -153,6 +154,7 @@ export function ProfileHero() {
                 <CountUp value={s.value} />
                 {s.suffix}
               </dd>
+              <dd className="mt-0.5 text-xs leading-snug text-mute">{s.hint}</dd>
             </div>
           ))}
         </dl>

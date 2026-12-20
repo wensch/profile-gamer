@@ -147,6 +147,8 @@ export function Explorer({
             onClick={() => {
               setTab(id);
               setPillar("all");
+              // A busca de uma aba não vale na outra (o número da aba mostra o total).
+              setQuery("");
               reset();
             }}
             className={`rounded-md px-4 py-2 text-sm font-medium transition ${
@@ -190,7 +192,7 @@ export function Explorer({
               [
                 ["all", "Todos"],
                 ["played", "Jogados"],
-                ["backlog", "Backlog 0h"],
+                ["backlog", "Nunca jogados"],
                 ["perfect", "★ Platinados"],
                 ["demos", "Demos"],
               ] as const
@@ -273,6 +275,25 @@ export function Explorer({
           `${rows.length} resultado(s)`
         )}
       </div>
+
+      {!partial && rows.length === 0 && (
+        <div className="mt-6 rounded-lg border border-dashed border-line p-6 text-center text-sm text-mute">
+          {query.trim() ? <>Nada encontrado para “{query.trim()}”.</> : <>Nenhum jogo com esses filtros.</>}
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setPillar("all");
+              setLibFilter("all");
+              setWishFilter("all");
+              reset();
+            }}
+            className="mx-auto mt-3 block rounded-md border border-accent/60 px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-accent/10"
+          >
+            Limpar busca e filtros
+          </button>
+        </div>
+      )}
 
       {view === "grid" ? (
         <ul className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">

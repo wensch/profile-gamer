@@ -6,10 +6,10 @@ const COPY: Record<string, { title: string; body: string }> = {
     title: "Perfil privado",
     body: "A Steam não liberou os dados deste perfil. O dono do perfil precisa deixá-lo público:",
   },
-  NOT_FOUND: { title: "Perfil não encontrado", body: "Confira o link, o apelido ou o SteamID64 e tente de novo." },
+  NOT_FOUND: { title: "Perfil não encontrado", body: "Confira se o link do perfil está certinho e tente de novo." },
   INVALID_INPUT: {
     title: "Não reconheci esse perfil",
-    body: "Cole o link do perfil (steamcommunity.com/id/... ou /profiles/...), o código de amigo, o apelido ou o SteamID64.",
+    body: "Cole o link do perfil (steamcommunity.com/id/... ou /profiles/...) ou o código de amigo.",
   },
   RATE_LIMITED: { title: "A Steam pediu uma pausa", body: "Muitas consultas em pouco tempo. Tente de novo em alguns minutos." },
   UPSTREAM: { title: "A Steam não respondeu", body: "Pode ser instabilidade momentânea. Tente de novo em instantes." },
@@ -20,7 +20,7 @@ export function ErrorState({ code, message }: { code: string; message?: string }
   return (
     <main className="mx-auto max-w-2xl px-4 py-16">
       <div className="dossier-card p-6 sm:p-8">
-        <span className="stamp border-danger/50 text-danger">Dossiê indisponível · {code}</span>
+        <span className="stamp border-danger/50 text-danger">Dossiê indisponível</span>
         <h1 className="mt-4 text-2xl font-bold text-white">{c.title}</h1>
         <p className="mt-2 text-sm text-ink">{c.body}</p>
         {code === "PRIVATE_PROFILE" && (

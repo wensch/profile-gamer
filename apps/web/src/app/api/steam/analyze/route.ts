@@ -10,9 +10,9 @@ export async function GET(req: Request) {
   try {
     const dossier = await getDossier(q);
     return NextResponse.json(dossier, {
-      // Dossiê parcial (ex.: a Steam demorou nas conquistas) não fica guardado na CDN.
+      // Dossiê parcial (ex.: a Steam demorou nas conquistas): só 1 min na CDN, para tentar de novo logo.
       headers: {
-        "Cache-Control": dossier.partial ? "no-store" : "public, s-maxage=900, stale-while-revalidate=3600",
+        "Cache-Control": dossier.partial ? "public, s-maxage=60, stale-while-revalidate=300" : "public, s-maxage=900, stale-while-revalidate=3600",
       },
     });
   } catch (e) {

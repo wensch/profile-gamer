@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export const CLOSE_SHEETS = "pg:close-sheets";
 
@@ -27,9 +27,43 @@ export function Sheet({
   wide?: boolean;
   children: ReactNode;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  // Leva o foco para dentro ao abrir e devolve ao botão que abriu ao fechar.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const back = document.activeElement as HTMLElement | null;
+    box.current?.focus();
+    return () => back?.focus?.({ preventScroll: true });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose();
+      // Prende o Tab dentro do painel.
+      if (e.key !== "Tab" || !box.current) return;
+      // Só os visíveis (o que está dentro de um <details> fechado não recebe foco).
+      const els = [
+        ...box.current.querySelectorAll<HTMLElement>(
+          'a[href],button:not([disabled]),input:not([disabled]),select,textarea,summary,[tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((el) => {
+        const d = el.parentElement?.closest("details");
+        const hidden = d && !d.open && el.closest("summary")?.parentElement !== d;
+        return !hidden && el.getClientRects().length > 0;
+      });
+      if (!els.length) return;
+      const first = els[0];
+      const last = els[els.length - 1];
+      const at = document.activeElement;
+      if (e.shiftKey && (at === first || at === box.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && at === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     // Um atalho de dentro do painel (ex.: "ir para a leitura da IA") fecha todos os painéis.
     window.addEventListener(CLOSE_SHEETS, onClose);
@@ -52,7 +86,9 @@ export function Sheet({
     >
       <button type="button" aria-label="Fechar" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
       <div
-        className={`animate-sheet pb-safe absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-x-hidden overflow-y-auto rounded-t-2xl border-t border-line bg-panel shadow-2xl md:rounded-2xl md:border ${
+        ref={box}
+        tabIndex={-1}
+        className={`animate-sheet outline-none pb-safe absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-x-hidden overflow-y-auto rounded-t-2xl border-t border-line bg-panel shadow-2xl md:rounded-2xl md:border ${
           wide
             ? "md:relative md:inset-auto md:max-h-[92dvh] md:w-full md:max-w-[880px]"
             : "md:inset-x-auto md:right-6 md:bottom-6 md:w-[420px]"

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { SteamLink } from "@/components/ui/SteamLink";
 
 // Um único componente cliente recebe o dossiê: o payload (biblioteca + wishlist)
@@ -73,7 +74,9 @@ export function DossierView({
     if (!first.listTotals) return Promise.resolve(first);
     if (!loading.current) {
       setListsError(false);
-      loading.current = fetch(`/api/steam/lists?q=${encodeURIComponent(query)}`)
+      // Pelo SteamID (e não pelo jeito que o link foi escrito): uma entrada de CDN por perfil.
+      const q = first.source === "steam" ? first.profile.steamId : query;
+      loading.current = fetch(`/api/steam/lists?q=${encodeURIComponent(q)}`)
         .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
         .then((lists: Pick<PackedDossier, "library" | "wishlist">) => {
           const d = unpackDossier({ ...packed, library: lists.library, wishlist: lists.wishlist, listTotals: undefined });
@@ -262,6 +265,18 @@ export function DossierView({
             onNeedFull={loadLists}
           />
         </Section>
+
+        {/* Quem recebeu o link chega até aqui querendo o seu. */}
+        <div className="no-print dossier-card p-6 text-center sm:p-8">
+          <p className="font-display text-xl font-bold text-white sm:text-2xl">E o seu perfil, que tipo de gamer é?</p>
+          <p className="mt-2 text-sm text-mute">Cole o link do seu perfil Steam e receba o seu dossiê. Sem login.</p>
+          <Link
+            href="/"
+            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 font-semibold text-void transition hover:bg-white"
+          >
+            Gerar o meu dossiê →
+          </Link>
+        </div>
       </main>
     </DossierProvider>
   );
