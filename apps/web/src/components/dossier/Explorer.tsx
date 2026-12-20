@@ -311,7 +311,7 @@ export function Explorer({
                   <li key={`${g.appId ?? g.name}-${i}`} className="group min-w-0" title={g.name}>
                     <SteamLink appId={g.appId} name={g.name} className="block">
                     <div className={`poster aspect-[2/3] rounded-lg ${perfect ? "poster-gold" : ""} ${g.minutes ? "" : "opacity-70 grayscale-[35%]"}`}>
-                      <Cover game={g} variant="capsule" className="transition duration-500 group-hover:scale-105" />
+                      <Cover game={g} variant="capsule" named className="transition duration-500 group-hover:scale-105" />
                       <span className="absolute right-1 bottom-1 rounded bg-black/80 px-1 font-mono text-[10px] text-white">
                         {g.minutes ? formatHours(g.minutes) : "0h"}
                       </span>
@@ -330,7 +330,7 @@ export function Explorer({
                   <li key={`${w.appId ?? w.name}-${w.priority}`} className="group min-w-0" title={w.name}>
                     <SteamLink appId={w.appId} name={w.name} className="block">
                     <div className="poster aspect-[2/3] rounded-lg">
-                      <Cover game={w} variant="capsule" className="transition duration-500 group-hover:scale-105" />
+                      <Cover game={w} variant="capsule" named className="transition duration-500 group-hover:scale-105" />
                       <span className="absolute top-1 left-1 rounded bg-black/80 px-1 font-mono text-[10px] text-accent">
                         #{w.priority}
                       </span>
