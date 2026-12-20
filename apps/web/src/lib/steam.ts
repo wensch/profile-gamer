@@ -245,7 +245,8 @@ function parseStoreItem(it: any): StoreMeta | null {
   const header = asset(assets.header);
   const art: GameArt = {
     header,
-    capsule: asset(assets.library_capsule_2x ?? assets.library_capsule),
+    // 300x450 basta: a capa aparece a no máximo ~112 px (a 2x pesava 3x mais).
+    capsule: asset(assets.library_capsule ?? assets.library_capsule_2x),
     hero: asset(assets.library_hero ?? assets.hero_capsule),
   };
   const finalCents = opt?.final_price_in_cents != null ? Number(opt.final_price_in_cents) : null;

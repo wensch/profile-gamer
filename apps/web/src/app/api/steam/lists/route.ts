@@ -16,7 +16,7 @@ export async function GET(req: Request) {
       { library, wishlist },
       {
         headers: {
-          "Cache-Control": dossier.partial ? "public, s-maxage=60" : "public, s-maxage=900, stale-while-revalidate=3600",
+          "Cache-Control": dossier.partial ? "public, s-maxage=60, stale-while-revalidate=300" : "public, s-maxage=900, stale-while-revalidate=3600",
         },
       },
     );
