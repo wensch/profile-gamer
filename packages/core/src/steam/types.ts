@@ -190,4 +190,6 @@ export interface Dossier {
   synthesis: string;
   library: (LibraryGame & { pillar: PillarId })[];
   wishlist: (WishlistItem & { pillar: PillarId })[];
+  /** Só na primeira carga da página: as listas vieram cortadas e estes são os totais reais. */
+  listTotals?: { library: number; wishlist: number };
 }
