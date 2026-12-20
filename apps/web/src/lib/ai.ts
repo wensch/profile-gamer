@@ -20,6 +20,8 @@ const TABLE = "profile_gamer_ai_readings";
 const CACHE_DAYS = 7;
 const DAILY_CAP = 300; // leituras novas por dia, somando todos os visitantes
 const IP_LIMIT = 5; // leituras novas por IP por hora
+// Teto por IP no dia: sem ele, 3 IPs (5/h cada) esgotavam a cota global do dia para todos.
+const IP_DAILY = 10;
 
 export type AiErrorCode = "AI_NOT_CONFIGURED" | "AI_RATE_LIMITED" | "AI_DAILY_CAP" | "AI_FAILED";
 
@@ -88,8 +90,9 @@ const hits = new Map<string, number[]>();
 
 function checkIpMemory(ip: string) {
   const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
-  if (recent.length >= IP_LIMIT) throw rateLimited();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 86_400_000);
+  if (recent.length >= IP_DAILY) throw dailyLimited();
+  if (recent.filter((t) => now - t < 3_600_000).length >= IP_LIMIT) throw rateLimited();
   recent.push(now);
   hits.set(ip, recent);
   if (hits.size > 5000) hits.clear();
@@ -99,21 +102,24 @@ function rateLimited() {
   return new AiError("AI_RATE_LIMITED", "Muitas leituras novas em pouco tempo. Tente de novo em uma hora.", 429);
 }
 
+function dailyLimited() {
+  return new AiError("AI_RATE_LIMITED", "Você já gerou muitas leituras novas hoje. Volte amanhã!", 429);
+}
+
 function ipHash(ip: string): string {
   const day = new Date().toISOString().slice(0, 10);
   return createHash("sha256").update(`profile-gamer:${day}:${ip}`).digest("hex").slice(0, 32);
 }
 
 async function checkIp(client: SupabaseClient, ip: string) {
+  // O hash muda todo dia, então todas as linhas dele são de hoje.
   const hash = ipHash(ip);
-  const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
-  const { count, error } = await client
-    .from(HITS_TABLE)
-    .select("id", { count: "exact", head: true })
-    .eq("ip_hash", hash)
-    .gte("created_at", hourAgo);
+  const { data, error } = await client.from(HITS_TABLE).select("created_at").eq("ip_hash", hash).limit(IP_DAILY);
   if (error) return checkIpMemory(ip);
-  if ((count ?? 0) >= IP_LIMIT) throw rateLimited();
+  const today = data ?? [];
+  if (today.length >= IP_DAILY) throw dailyLimited();
+  const hourAgo = Date.now() - 3_600_000;
+  if (today.filter((r) => Date.parse(r.created_at) >= hourAgo).length >= IP_LIMIT) throw rateLimited();
   const { error: insertError } = await client.from(HITS_TABLE).insert({ ip_hash: hash });
   if (insertError) return checkIpMemory(ip);
   // Faxina: nada com mais de 1 dia fica guardado.

@@ -7,6 +7,14 @@ export const maxDuration = 60;
 // POST /api/steam/ai  { q: <SteamID64 | apelido | link | exemplo> }
 // Devolve a leitura por IA do perfil (do cache quando possível).
 export async function POST(req: Request) {
+  // Só o próprio site chama: JSON obrigatório (outro site não manda sem preflight) e, quando o
+  // navegador informa, a origem tem de ser a mesma. Sem isso, qualquer página podia fazer os
+  // visitantes dela gastarem a cota de IA.
+  const type = req.headers.get("content-type") ?? "";
+  const site = req.headers.get("sec-fetch-site");
+  if (!type.toLowerCase().startsWith("application/json") || (site && site !== "same-origin" && site !== "none")) {
+    return NextResponse.json({ error: "FORBIDDEN", message: "Requisição recusada." }, { status: 403 });
+  }
   let q = "";
   try {
     const body = (await req.json()) as { q?: unknown };

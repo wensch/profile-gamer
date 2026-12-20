@@ -379,6 +379,22 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Falha passageira (limite 429, timeout, 5xx) é tentada de novo e NÃO fica no cache:
  * antes ela virava "sem conquistas" e sumia platina do perfil.
  */
+/**
+ * Jogos cuja leitura de conquistas falhou de novo e de novo (a Steam responde erro sempre para
+ * aquele app). Depois de ACH_STRIKES falhas em ACH_STRIKE_MS, o jogo passa a contar como "sem
+ * conquistas": senão um único app quebrado deixava o perfil parcial (sem cache) para sempre.
+ * Prazo estourado e limite 429 não contam: esses são passageiros de verdade.
+ */
+const achStrikes = new Map<string, { n: number; at: number }>();
+const ACH_STRIKES = 2;
+const ACH_STRIKE_MS = 6 * 60 * 60 * 1000;
+
+function gaveUp(k: string): boolean {
+  const s = achStrikes.get(k);
+  if (s && Date.now() - s.at > ACH_STRIKE_MS) achStrikes.delete(k);
+  return (achStrikes.get(k)?.n ?? 0) >= ACH_STRIKES;
+}
+
 async function getAchievements(
   steamId: string,
   appId: number,
@@ -386,6 +402,8 @@ async function getAchievements(
   deadline: number,
 ): Promise<Achievements | null | undefined> {
   if (Date.now() > deadline) return undefined;
+  const strikeKey = `${steamId}:${appId}`;
+  if (gaveUp(strikeKey)) return null;
   try {
     return await cached(`ach:${steamId}:${appId}`, async () => {
       for (let attempt = 0; ; attempt++) {
@@ -404,7 +422,14 @@ async function getAchievements(
         }
       }
     });
-  } catch {
+  } catch (e) {
+    const passageira = Date.now() > deadline || (e instanceof SteamError && e.code === "RATE_LIMITED");
+    if (!passageira) {
+      const prev = achStrikes.get(strikeKey);
+      achStrikes.set(strikeKey, { n: (prev?.n ?? 0) + 1, at: prev?.at ?? Date.now() });
+      if (achStrikes.size > 2000) achStrikes.delete(achStrikes.keys().next().value!);
+      if (gaveUp(strikeKey)) return null;
+    }
     return undefined; // desiste deste jogo nesta visita (falha não fica no cache)
   }
 }
