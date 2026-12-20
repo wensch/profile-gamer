@@ -4,7 +4,7 @@ import { cache } from "react";
 import { DossierView } from "@/components/dossier/DossierView";
 import { ErrorState } from "@/components/dossier/ErrorState";
 import { aiConfigured, getCachedReading } from "@/lib/ai";
-import { packDossier, safeDecode } from "@app/core/steam";
+import { packDossier, safeDecode, trimDossier } from "@app/core/steam";
 import { getDossier, SteamError } from "@/lib/steam";
 
 export const maxDuration = 60;
@@ -61,7 +61,8 @@ export default async function DossierPage({ params }: Props) {
 
   return (
     <DossierView
-      dossier={packDossier(r.dossier)}
+      // Perfil grande: só parte das listas vai agora; o explorador busca o resto depois.
+      dossier={trimDossier(packDossier(r.dossier), ai?.reading)}
       shareUrl={shareUrl}
       query={safeDecode(slug)}
       aiEnabled={aiConfigured()}

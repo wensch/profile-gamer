@@ -5,11 +5,11 @@ import { SteamLink } from "@/components/ui/SteamLink";
 
 // Um único componente cliente recebe o dossiê: o payload (biblioteca + wishlist)
 // viaja uma vez só do servidor para o navegador.
-import { unpackDossier, type AiReading as Reading, type PackedDossier } from "@app/core/steam";
+import { unpackDossier, type AiReading as Reading, type Dossier, type PackedDossier } from "@app/core/steam";
 import { Section } from "@/components/ui/Section";
 import { AiReading, type AiInitial } from "./AiReading";
 import { dockIcon, MobileDock, type DockItem } from "./MobileDock";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { pushRecent } from "@/lib/recent";
 import { DossierProvider } from "@/lib/art";
 // Gráficos (recharts, ~500 KB) baixam depois do resto: eles só desenham no navegador de qualquer jeito.
@@ -62,11 +62,39 @@ export function DossierView({
   initialAi: AiInitial;
 }) {
   // O servidor manda o dossiê compactado (URLs de capa encurtadas); aqui volta ao normal.
-  const dossier = useMemo(() => unpackDossier(packed), [packed]);
+  const first = useMemo(() => unpackDossier(packed), [packed]);
+  // Perfil grande: a página chega com parte das listas (listTotals = totais reais). O resto vem
+  // de /api/steam/lists quando a pessoa chega no explorador, baixa os arquivos ou gera a IA.
+  const [full, setFull] = useState<Dossier | null>(null);
+  const [listsError, setListsError] = useState(false);
+  const loading = useRef<Promise<Dossier> | null>(null);
+  const dossier = full ?? first;
+  const ensureFull = useCallback((): Promise<Dossier> => {
+    if (!first.listTotals) return Promise.resolve(first);
+    if (!loading.current) {
+      setListsError(false);
+      loading.current = fetch(`/api/steam/lists?q=${encodeURIComponent(query)}`)
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+        .then((lists: Pick<PackedDossier, "library" | "wishlist">) => {
+          const d = unpackDossier({ ...packed, library: lists.library, wishlist: lists.wishlist, listTotals: undefined });
+          setFull(d);
+          return d;
+        })
+        .catch((e: unknown) => {
+          loading.current = null;
+          setListsError(true);
+          throw e;
+        });
+    }
+    return loading.current;
+  }, [first, packed, query]);
+  const loadLists = useCallback(() => void ensureFull().catch(() => {}), [ensureFull]);
+  const listsPartial = !!dossier.listTotals;
+  const totals = dossier.listTotals ?? { library: dossier.library.length, wishlist: dossier.wishlist.length };
   const [aiReading, setAiReading] = useState<Reading | null>(initialAi?.reading ?? null);
   const m = dossier.metrics;
-  const hasLibrary = dossier.library.length > 0;
-  const hasWishlist = dossier.wishlist.length > 0;
+  const hasLibrary = totals.library > 0;
+  const hasWishlist = totals.wishlist > 0;
 
   // Guarda no aparelho para a lista "Vistos recentemente" da home.
   useEffect(() => {
@@ -107,18 +135,26 @@ export function DossierView({
               </a>
             ))}
           </nav>
-          <ExportBar dossier={dossier} query={query} shareUrl={shareUrl} ai={aiReading} />
+          <ExportBar dossier={dossier} ensureFull={ensureFull} query={query} shareUrl={shareUrl} ai={aiReading} />
         </div>
       </div>
 
-      <MobileDock items={dock} actions={<ExportBar dossier={dossier} query={query} shareUrl={shareUrl} variant="sheet" ai={aiReading} />} />
+      <MobileDock items={dock} actions={<ExportBar dossier={dossier} ensureFull={ensureFull} query={query} shareUrl={shareUrl} variant="sheet" ai={aiReading} />} />
 
       <main className="pb-dock mx-auto max-w-6xl space-y-16 px-4 py-8 md:space-y-20 md:py-10">
         <StatusBanner dossier={dossier} />
 
         {aiEnabled && (
           <Section id="ia" code="AI" title="Leitura da IA" subtitle="Tipo de gamer, manias e recomendações sob medida.">
-            <AiReading query={query} initial={initialAi} onReading={setAiReading} />
+            <AiReading
+              query={query}
+              initial={initialAi}
+              onReading={(r) => {
+                setAiReading(r);
+                // Jogos recomendados agora podem não estar na parte já carregada: busca as capas.
+                loadLists();
+              }}
+            />
           </Section>
         )}
 
@@ -218,7 +254,13 @@ export function DossierView({
         </Section>
 
         <Section id="explorador" code="06" title="Explorador" subtitle="Biblioteca e wishlist completas, com busca, filtros e ordenação.">
-          <Explorer dossier={dossier} />
+          <Explorer
+            dossier={dossier}
+            totals={totals}
+            partial={listsPartial}
+            failed={listsError}
+            onNeedFull={loadLists}
+          />
         </Section>
       </main>
     </DossierProvider>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   formatBRL,
   formatHours,
@@ -40,8 +40,39 @@ function Chip<T extends string>({ value, current, onClick, children }: { value: 
   );
 }
 
-export function Explorer({ dossier }: { dossier: Dossier }) {
-  const [tab, setTab] = useState<Tab>(dossier.library.length ? "library" : "wishlist");
+export function Explorer({
+  dossier,
+  totals,
+  partial = false,
+  failed = false,
+  onNeedFull,
+}: {
+  dossier: Dossier;
+  /** Totais reais das listas (a página pode ter chegado só com parte delas). */
+  totals: { library: number; wishlist: number };
+  /** true enquanto as listas completas não chegaram. */
+  partial?: boolean;
+  failed?: boolean;
+  onNeedFull?: () => void;
+}) {
+  const [tab, setTab] = useState<Tab>(totals.library ? "library" : "wishlist");
+  const root = useRef<HTMLDivElement>(null);
+  // Busca as listas completas quando o explorador está chegando na tela.
+  useEffect(() => {
+    // Depois de uma falha, só tenta de novo pelo botão (sem repetir sozinho).
+    if (!partial || failed || !onNeedFull || !root.current) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          onNeedFull();
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(root.current);
+    return () => io.disconnect();
+  }, [partial, failed, onNeedFull]);
   const [query, setQuery] = useState("");
   const q = useDeferredValue(normalizeTitle(query));
   const [pillar, setPillar] = useState<PillarId | "all">("all");
@@ -101,12 +132,12 @@ export function Explorer({ dossier }: { dossier: Dossier }) {
   const reset = () => setLimit(PAGE);
 
   return (
-    <div className="dossier-card p-4 sm:p-5">
+    <div ref={root} className="dossier-card p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-2" role="tablist">
         {(
           [
-            ["library", `Biblioteca (${dossier.library.length})`],
-            ["wishlist", `Wishlist (${dossier.wishlist.length})`],
+            ["library", `Biblioteca (${totals.library})`],
+            ["wishlist", `Wishlist (${totals.wishlist})`],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -227,7 +258,20 @@ export function Explorer({ dossier }: { dossier: Dossier }) {
       )}
 
       <div className="mt-4 text-xs text-mute" aria-live="polite">
-        {rows.length} resultado(s)
+        {partial ? (
+          failed ? (
+            <>
+              Não deu para carregar a lista completa.{" "}
+              <button type="button" onClick={onNeedFull} className="text-accent underline">
+                Tentar de novo
+              </button>
+            </>
+          ) : (
+            "Carregando a lista completa…"
+          )
+        ) : (
+          `${rows.length} resultado(s)`
+        )}
       </div>
 
       {view === "grid" ? (

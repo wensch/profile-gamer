@@ -70,3 +70,36 @@ export function unpackDossier(d: Dossier | PackedDossier): Dossier {
   const { packed: _packed, ...rest } = d;
   return { ...rest, library: rest.library.map(unpackGame), wishlist: rest.wishlist.map(unpackGame) };
 }
+
+/** Quantos jogos de cada lista vão na primeira carga (o explorador mostra 60 por vez). */
+export const FIRST_PAGE = 60;
+
+/**
+ * Primeira carga leve: em perfis grandes, as listas vão só com os jogos que alguma seção cita
+ * pelo nome (pôsteres, pilares, insights, IA...) mais a primeira página do explorador
+ * (biblioteca por horas, wishlist por prioridade). O resto o navegador busca depois, quando a
+ * pessoa chega no explorador ou baixa os arquivos. `extra` = outros textos da página (ex.: IA).
+ */
+export function trimDossier<T extends Dossier>(d: T, extra: unknown = null, page = FIRST_PAGE): T {
+  const { library, wishlist, ...rest } = d;
+  if (library.length + wishlist.length <= page * 3) return d;
+  const cited = new Set<string>();
+  const collect = (v: unknown): void => {
+    if (typeof v === "string") cited.add(normalizeTitle(v));
+    else if (Array.isArray(v)) v.forEach(collect);
+    else if (v && typeof v === "object") Object.values(v).forEach(collect);
+  };
+  collect(rest);
+  collect(extra);
+  const firstLib = new Set(
+    [...library].sort((a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name)).slice(0, page),
+  );
+  const firstWish = new Set([...wishlist].sort((a, b) => a.priority - b.priority).slice(0, page));
+  const keep = <G extends { name: string }>(first: Set<G>) => (g: G) => first.has(g) || cited.has(normalizeTitle(g.name));
+  return {
+    ...d,
+    library: library.filter(keep(firstLib)),
+    wishlist: wishlist.filter(keep(firstWish)),
+    listTotals: { library: library.length, wishlist: wishlist.length },
+  };
+}

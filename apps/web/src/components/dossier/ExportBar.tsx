@@ -26,8 +26,11 @@ export function ExportBar({
   variant = "bar",
   ai = null,
   query,
+  ensureFull,
 }: {
   dossier: Dossier;
+  /** Perfil grande: busca as listas completas antes de montar o .md/.txt. */
+  ensureFull?: () => Promise<Dossier>;
   /** Para baixar o .json completo do servidor (a página recebe uma versão enxuta). */
   query?: string;
   shareUrl: string;
@@ -39,6 +42,21 @@ export function ExportBar({
   const base = `dossie-gamer-${slug}`;
   // Neutro: quem compartilha nem sempre é o dono do perfil (ex.: mãe mandando o do filho).
   const shareText = `Dossiê gamer de ${dossier.profile.personaName}: "${dossier.archetype.title}". Descubra o seu:`;
+
+  // O arquivo lista todos os jogos: sem as listas completas, avisa em vez de baixar pela metade.
+  async function complete(): Promise<Dossier | null> {
+    if (!ensureFull) return dossier;
+    return ensureFull().catch(() => {
+      alert("Não deu para carregar a lista completa de jogos. Confira a internet e tente de novo.");
+      return null;
+    });
+  }
+  async function downloadText(ext: "md" | "txt") {
+    const d = await complete();
+    if (!d) return;
+    if (ext === "md") download(`${base}.md`, dossierToMarkdown(d), "text/markdown");
+    else download(`${base}.txt`, dossierToText(d), "text/plain");
+  }
 
   async function share() {
     const url = shareUrl;
@@ -60,10 +78,10 @@ export function ExportBar({
       <button type="button" className={btn} onClick={() => window.print()}>
         PDF
       </button>
-      <button type="button" className={btn} onClick={() => download(`${base}.md`, dossierToMarkdown(dossier), "text/markdown")}>
+      <button type="button" className={btn} onClick={() => downloadText("md")}>
         .md
       </button>
-      <button type="button" className={btn} onClick={() => download(`${base}.txt`, dossierToText(dossier), "text/plain")}>
+      <button type="button" className={btn} onClick={() => downloadText("txt")}>
         .txt
       </button>
       <button
