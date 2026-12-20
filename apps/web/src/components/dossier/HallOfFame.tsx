@@ -14,7 +14,7 @@ export function HallOfFame() {
   const max = top[0].minutes;
 
   return (
-    <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-2 pb-6 lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
+    <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pt-2 pb-6 lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
       {top.map((t, i) => {
         const game = find(t.name);
         const ach = lib.get(t.name)?.achievements;

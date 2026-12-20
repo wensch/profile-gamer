@@ -40,7 +40,7 @@ export function Cover({
   return (
     <div className={`relative h-full w-full overflow-hidden ${className}`}>
       {/* Pôster gerado: aparece enquanto a capa carrega ou quando ela não existe */}
-      <Poster game={game} variant={variant} showTitle={showTitle && (!src || !loaded)} />
+      <Poster game={game} variant={variant} showTitle={showTitle && (!src || !loaded)} decorative={!!src} />
       {src && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -57,13 +57,25 @@ export function Cover({
   );
 }
 
-function Poster({ game, variant, showTitle }: { game: GameRef; variant: Variant; showTitle: boolean }) {
+function Poster({
+  game,
+  variant,
+  showTitle,
+  decorative,
+}: {
+  game: GameRef;
+  variant: Variant;
+  showTitle: boolean;
+  decorative: boolean;
+}) {
   const color = PILLARS[game.pillar].color;
   const hue = hashHue(game.name);
   return (
     <div
-      role="img"
-      aria-label={game.name}
+      // Com a capa de verdade, quem dá o nome ao leitor de tela é a <img>.
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : game.name}
+      aria-hidden={decorative || undefined}
       className={`absolute inset-0 flex overflow-hidden ${variant === "capsule" ? "items-end" : "items-center"}`}
       style={{
         background: `radial-gradient(120% 80% at 20% 10%, hsl(${hue} 60% 32% / 0.9), transparent 60%),
