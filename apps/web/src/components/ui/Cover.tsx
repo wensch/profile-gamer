@@ -15,7 +15,9 @@ function hashHue(s: string): number {
 function pick(game: GameRef, variant: Variant): string | null {
   const a = game.art;
   if (variant === "capsule") return a?.capsule ?? null;
-  if (variant === "hero") return a?.hero ?? a?.header ?? game.headerImage;
+  // A faixa dos pilares tem 128 px de altura e um degradê por cima: o header (460x215, ~40 KB)
+  // basta; o library_hero (1920x620, ~360 KB) só como reserva.
+  if (variant === "hero") return a?.header ?? game.headerImage ?? a?.hero ?? null;
   return a?.header ?? game.headerImage;
 }
 
@@ -28,11 +30,14 @@ export function Cover({
   variant = "capsule",
   className = "",
   showTitle = true,
+  named = false,
 }: {
   game: GameRef;
   variant?: Variant;
   className?: string;
   showTitle?: boolean;
+  /** O nome do jogo já está escrito ao lado (no mesmo link): a imagem fica muda ao leitor de tela. */
+  named?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -45,7 +50,7 @@ export function Cover({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}
-          alt={game.name}
+          alt={named ? "" : game.name}
           loading="lazy"
           decoding="async"
           onLoad={() => setLoaded(true)}
