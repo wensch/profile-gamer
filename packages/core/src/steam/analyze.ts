@@ -109,7 +109,7 @@ function weightFor(share: number, rank: number): WishWeight {
 const NOUN: Record<PillarId, string> = {
   survival: "Sobrevivente",
   souls: "Duelista",
-  coop: "Operador Tático",
+  coop: "Operador",
   narrative: "Cronista",
   horror: "Caçador de Pesadelos",
   puzzle: "Detetive",

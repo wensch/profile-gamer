@@ -29,16 +29,31 @@ export function MobileDock({ items, actions }: { items: DockItem[]; actions: Rea
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const els = items.map((i) => document.getElementById(i.id)).filter((e): e is HTMLElement => !!e);
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-35% 0px -55% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    // Seção ativa = a última cujo topo já passou de 40% da tela (o observer só via quem mudava
+    // e deixava a aba errada acesa no topo e no fim da página).
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.4;
+      let current = items[0]?.id;
+      let best = -Infinity;
+      for (const it of items) {
+        const top = document.getElementById(it.id)?.getBoundingClientRect().top;
+        if (top != null && top <= line && top > best) [best, current] = [top, it.id];
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, [items]);
 
   return (

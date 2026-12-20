@@ -182,6 +182,12 @@ export function Explorer({
             aria-label="Buscar jogo"
             className="h-10 w-full rounded-md border border-line bg-void-2 px-3 text-sm text-white placeholder:text-mute/60 focus:border-accent focus:outline-none"
           />
+          {/* No celular a lista fica bem abaixo dos filtros: o retorno aparece colado no campo. */}
+          {query.trim() && !partial && (
+            <p className="mt-1.5 text-xs text-mute sm:hidden" aria-hidden>
+              {rows.length ? `${rows.length} resultado(s) · veja abaixo dos filtros ↓` : "Nada encontrado"}
+            </p>
+          )}
         </div>
       </div>
 
@@ -288,7 +294,7 @@ export function Explorer({
               setWishFilter("all");
               reset();
             }}
-            className="mx-auto mt-3 block rounded-md border border-accent/60 px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-accent/10"
+            className="mx-auto mt-3 block min-h-11 rounded-md border border-accent/60 px-4 py-2 text-sm font-medium text-accent transition hover:bg-accent/10"
           >
             Limpar busca e filtros
           </button>

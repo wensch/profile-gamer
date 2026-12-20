@@ -94,3 +94,14 @@ describe("trimDossier (primeira carga leve)", () => {
     expect(t.wishlist.map((w) => w.name)).toContain(last.name);
   });
 });
+
+describe("arquétipo", () => {
+  it("nenhum título repete palavra seguida", async () => {
+    const src = await import("node:fs").then((fs) => fs.readFileSync(new URL("./analyze.ts", import.meta.url), "utf8"));
+    const table = (name: string) =>
+      Object.fromEntries([...src.split(`const ${name}`)[1].split("};")[0].matchAll(/(\w+): "([^"]+)"/g)].map((m) => [m[1], m[2]]));
+    const noun = table("NOUN");
+    const adj = table("ADJECTIVE");
+    for (const k of Object.keys(noun)) expect(noun[k].split(" ").at(-1)).not.toBe(adj[k]);
+  });
+});
