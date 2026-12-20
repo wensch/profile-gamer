@@ -41,9 +41,12 @@ export function ErrorState({ code, message }: { code: string; message?: string }
           <SearchForm autoFocus={false} />
         </div>
         <div className="mt-6 flex flex-wrap gap-4 text-sm">
-          <Link href="/como-encontrar" className="text-accent hover:underline">
-            Como achar e liberar meu perfil →
-          </Link>
+          {/* O campo acima já tem "Onde acho meu perfil?"; aqui só o passo de liberar. */}
+          {code === "PRIVATE_PROFILE" && (
+            <Link href="/como-encontrar" className="text-accent hover:underline">
+              Como liberar meu perfil →
+            </Link>
+          )}
           <Link href="/" className="text-mute hover:text-white">
             ← Voltar ao início
           </Link>

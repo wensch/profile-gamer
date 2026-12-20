@@ -57,7 +57,7 @@ export function SearchForm({ autoFocus = true }: { autoFocus?: boolean }) {
               setValue(e.target.value);
               if (error) setError("");
             }}
-            placeholder="Link, código de amigo ou ID"
+            placeholder="Link ou código de amigo"
             autoComplete="off"
             autoCapitalize="none"
             autoCorrect="off"
