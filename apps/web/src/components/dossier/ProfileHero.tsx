@@ -69,7 +69,7 @@ export function ProfileHero() {
                   </div>
                 )}
               </div>
-              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-void px-2 py-0.5 font-mono text-[10px] whitespace-nowrap tracking-widest text-accent ring-1 ring-accent/50">
+              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-void px-2 py-0.5 font-mono text-xs whitespace-nowrap tracking-widest text-accent ring-1 ring-accent/50">
                 {dossier.source === "demo" ? "EXEMPLO" : "AO VIVO"}
               </span>
             </div>
@@ -92,7 +92,7 @@ export function ProfileHero() {
                       href={p.profileUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="no-print text-xs text-mute underline-offset-4 hover:text-accent hover:underline"
+                      className="no-print inline-flex min-h-11 items-center px-1 text-xs text-mute underline-offset-4 hover:text-accent hover:underline"
                     >
                       Perfil na Steam ↗
                     </a>
@@ -114,8 +114,8 @@ export function ProfileHero() {
                 className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-white/10 to-transparent"
               />
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] tracking-[0.3em] text-gold">ARQUÉTIPO GAMER</span>
-                <span className="font-mono text-[10px] text-mute">CARTA ÚNICA</span>
+                <span className="font-mono text-xs tracking-[0.3em] text-gold">ARQUÉTIPO GAMER</span>
+                <span className="font-mono text-xs text-mute">CARTA ÚNICA</span>
               </div>
               <p className="font-display mt-2 text-2xl leading-tight font-bold text-white sm:text-[28px]">{a.title}</p>
               <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
@@ -135,7 +135,7 @@ export function ProfileHero() {
               {a.traits.length > 0 && (
                 <ul className="mt-3 flex flex-wrap gap-1.5">
                   {a.traits.map((t) => (
-                    <li key={t} className="rounded-full bg-gold/10 px-2.5 py-0.5 text-[11px] text-gold ring-1 ring-gold/30">
+                    <li key={t} className="rounded-full bg-gold/10 px-2.5 py-0.5 text-xs text-gold ring-1 ring-gold/30">
                       {t}
                     </li>
                   ))}
@@ -149,7 +149,7 @@ export function ProfileHero() {
         <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line/40 ring-1 ring-line/60 sm:grid-cols-5">
           {stats.map((s) => (
             <div key={s.label} className="bg-void/80 px-4 py-4 backdrop-blur-sm last:col-span-2 sm:last:col-span-1">
-              <dt className="text-[11px] tracking-wide text-mute uppercase">{s.label}</dt>
+              <dt className="text-xs tracking-wide text-mute uppercase">{s.label}</dt>
               <dd className={`font-display mt-1 text-3xl font-bold ${s.gold ? "text-gold" : "text-white"}`}>
                 <CountUp value={s.value} />
                 {s.suffix}

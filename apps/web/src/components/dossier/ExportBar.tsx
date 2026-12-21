@@ -41,7 +41,8 @@ export function ExportBar({
   const slug = fileSlug(dossier.profile.personaName) || dossier.profile.steamId;
   const base = `dossie-gamer-${slug}`;
   // Neutro: quem compartilha nem sempre é o dono do perfil (ex.: mãe mandando o do filho).
-  const shareText = `Dossiê gamer de ${dossier.profile.personaName}: "${dossier.archetype.title}". Descubra o seu:`;
+  // Tom de conversa (vai para família e amigos); o convite "faça o seu" fica no fim do dossiê.
+  const shareText = `Olha que tipo de jogador ${dossier.profile.personaName} é: "${dossier.archetype.title}" 🎮 Veja o dossiê:`;
 
   // O arquivo lista todos os jogos: sem as listas completas, avisa em vez de baixar pela metade.
   async function complete(): Promise<Dossier | null> {

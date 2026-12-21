@@ -39,7 +39,7 @@ export function InstallButton() {
             setPrompt(null);
           } else setHelp(true);
         }}
-        className="rounded-md border border-accent/50 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] tracking-wider text-accent"
+        className="rounded-md border border-accent/50 bg-accent/10 px-2.5 py-1.5 font-mono text-xs tracking-wider text-accent"
       >
         INSTALAR APP
       </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { PILLARS } from "@app/core/steam";
 import type { GameRef } from "@/lib/art";
 
@@ -81,17 +81,13 @@ function Poster({
       role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : game.name}
       aria-hidden={decorative || undefined}
-      className={`absolute inset-0 flex overflow-hidden ${variant === "capsule" ? "items-end" : "items-center"}`}
-      style={{
-        background: `radial-gradient(120% 80% at 20% 10%, hsl(${hue} 60% 32% / 0.9), transparent 60%),
-          radial-gradient(100% 70% at 90% 100%, ${color}55, transparent 60%),
-          linear-gradient(160deg, hsl(${hue} 35% 14%), #0d1117)`,
-      }}
+      className={`poster-art absolute inset-0 flex overflow-hidden ${variant === "capsule" ? "items-end" : "items-center"}`}
+      // Gradiente na classe .poster-art (globals.css): por capa só vão a cor e o tom.
+      style={{ "--h": hue, "--c": color } as CSSProperties}
     >
       <div
         aria-hidden
-        className="absolute inset-0 opacity-[0.15]"
-        style={{ backgroundImage: "repeating-linear-gradient(135deg, #fff 0 1px, transparent 1px 9px)" }}
+        className="poster-lines absolute inset-0 opacity-[0.15]"
       />
       <div aria-hidden className="absolute top-0 left-0 h-full w-1" style={{ background: color }} />
       {showTitle && (

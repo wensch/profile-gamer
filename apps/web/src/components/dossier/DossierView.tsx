@@ -195,7 +195,7 @@ export function DossierView({
             </div>
           </div>
           <div className="dossier-card mt-5 p-6">
-            <div className="font-mono text-[10px] tracking-[0.3em] text-gold">LEITURA DO ARQUÉTIPO</div>
+            <div className="font-mono text-xs tracking-[0.3em] text-gold">LEITURA DO ARQUÉTIPO</div>
             <p className="font-display mt-2 text-xl font-bold text-white sm:text-2xl">{dossier.archetype.title}</p>
             <p className="mt-3 max-w-4xl leading-relaxed text-ink">{dossier.archetype.description}</p>
           </div>
@@ -227,7 +227,7 @@ export function DossierView({
                     {m.topExpensive.map((t) => (
                       <li key={t.priority} className="flex items-center gap-3 text-sm">
                         <span className="w-10 font-mono text-xs text-accent">#{t.priority}</span>
-                        <SteamLink appId={dossier.wishlist.find((w) => w.priority === t.priority)?.appId} name={t.name} className="min-w-0 flex-1 truncate rounded-sm text-ink hover:text-accent hover:underline">
+                        <SteamLink appId={dossier.wishlist.find((w) => w.priority === t.priority)?.appId} name={t.name} className="-my-2 min-w-0 flex-1 truncate rounded-sm py-2 text-ink hover:text-accent hover:underline">
                           {t.name}
                         </SteamLink>
                         <span className="font-mono text-gold">

@@ -15,6 +15,7 @@ import {
   type WishlistItem,
 } from "@app/core/steam";
 import { buildDemoProfile } from "@app/core/steam/demo";
+import { headers } from "next/headers";
 import { loadFamilySeen, saveFamilySeen } from "./familySeen";
 
 const API = "https://api.steampowered.com";
@@ -526,12 +527,37 @@ async function getEnrichedDemo(): Promise<RawProfileData> {
   );
 }
 
+// Limite por IP para coletas novas na Steam (cada uma custa centenas de chamadas da cota da
+// STEAM_API_KEY). Rever um perfil que já está no cache não conta. Fica na memória da instância:
+// não é à prova de quem troca de IP, mas segura quem gera dezenas de dossiês seguidos.
+const STEAM_IP_HOURLY = 20;
+const steamHits = new Map<string, number[]>();
+
+async function spendSteamBudget() {
+  let ip = "";
+  try {
+    ip = ((await headers()).get("x-forwarded-for") ?? "").split(",")[0]?.trim() ?? "";
+  } catch {
+    return; // fora de uma requisição (ex.: build)
+  }
+  if (!ip) return;
+  const now = Date.now();
+  const recent = (steamHits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+  if (recent.length >= STEAM_IP_HOURLY) {
+    throw new SteamError("RATE_LIMITED", "Muitos perfis novos em pouco tempo. Tente de novo daqui a pouco.", 429);
+  }
+  recent.push(now);
+  steamHits.set(ip, recent);
+  if (steamHits.size > 5000) steamHits.clear();
+}
+
 export async function getRawProfile(input: string): Promise<RawProfileData> {
   const parsed = parseSteamInput(input);
   if (parsed?.kind === "demo") return getEnrichedDemo();
 
   const steamId = await resolveSteamId(input);
   return cached(`raw:${steamId}`, async () => {
+    await spendSteamBudget();
     const profile = await getPlayerProfile(steamId);
     const warnings: string[] = [];
 

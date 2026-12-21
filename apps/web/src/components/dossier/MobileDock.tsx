@@ -70,7 +70,7 @@ export function MobileDock({ items, actions }: { items: DockItem[]; actions: Rea
                 key={it.id}
                 href={`#${it.id}`}
                 aria-current={on ? "true" : undefined}
-                className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-medium transition ${
+                className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium transition ${
                   on ? "text-accent" : "text-mute"
                 }`}
               >
@@ -82,7 +82,7 @@ export function MobileDock({ items, actions }: { items: DockItem[]; actions: Rea
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-medium text-mute"
+            className="flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium text-mute"
           >
             <span className="rounded-full px-3 py-1">{dockIcon("share")}</span>
             <span>Enviar</span>

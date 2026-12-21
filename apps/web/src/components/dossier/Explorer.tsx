@@ -22,6 +22,8 @@ type WishFilter = "all" | "released" | "unreleased" | "free" | "upTo50" | "50to1
 type WishSort = "priority" | "priceAsc" | "priceDesc" | "name";
 
 const PAGE = 60;
+// Antes de o explorador chegar perto da tela, só os primeiros (HTML e hidratação menores).
+const FIRST = 12;
 const DEMO_RE = /(\bdemo\b|\bprologue\b|pr[oó]logo|\bplaytest\b)/i;
 
 function Chip<T extends string>({ value, current, onClick, children }: { value: T; current: T; onClick: (v: T) => void; children: ReactNode }) {
@@ -81,6 +83,22 @@ export function Explorer({
   const [wishFilter, setWishFilter] = useState<WishFilter>("all");
   const [wishSort, setWishSort] = useState<WishSort>("priority");
   const [limit, setLimit] = useState(PAGE);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (near || !root.current) return;
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setNear(true), {
+      rootMargin: "1200px 0px",
+    });
+    io.observe(root.current);
+    // Imprimir/salvar PDF direto do topo também leva a lista.
+    const all = () => setNear(true);
+    window.addEventListener("beforeprint", all);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("beforeprint", all);
+    };
+  }, [near]);
+  const shown = near ? limit : Math.min(limit, FIRST);
   const [view, setView] = useState<"grid" | "list">("grid");
 
   const library = useMemo(() => {
@@ -304,7 +322,7 @@ export function Explorer({
       {view === "grid" ? (
         <ul className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
           {tab === "library"
-            ? library.slice(0, limit).map((g, i) => {
+            ? library.slice(0, shown).map((g, i) => {
                 const ach = g.achievements;
                 const perfect = !!ach && ach.total > 0 && ach.unlocked === ach.total;
                 return (
@@ -312,42 +330,42 @@ export function Explorer({
                     <SteamLink appId={g.appId} name={g.name} className="block">
                     <div className={`poster aspect-[2/3] rounded-lg ${perfect ? "poster-gold" : ""} ${g.minutes ? "" : "opacity-70 grayscale-[35%]"}`}>
                       <Cover game={g} variant="capsule" named className="transition duration-500 group-hover:scale-105" />
-                      <span className="absolute right-1 bottom-1 rounded bg-black/80 px-1 font-mono text-[10px] text-white">
+                      <span className="absolute right-1 bottom-1 rounded bg-black/80 px-1 font-mono text-xs text-white">
                         {g.minutes ? formatHours(g.minutes) : "0h"}
                       </span>
                       {perfect && (
-                        <span className="absolute top-1 right-1 rounded bg-gold px-1 text-[9px] font-black text-void">100%</span>
+                        <span className="absolute top-1 right-1 rounded bg-gold px-1 text-xs font-black text-void">100%</span>
                       )}
                     </div>
-                    <div className="mt-1 truncate text-[11px] text-ink group-hover:text-accent">{g.name}</div>
+                    <div className="mt-1 truncate text-xs text-ink group-hover:text-accent">{g.name}</div>
                   </SteamLink>
                   </li>
                 );
               })
-            : wishlist.slice(0, limit).map((w) => {
+            : wishlist.slice(0, shown).map((w) => {
                 const band = priceBandOf(w);
                 return (
                   <li key={`${w.appId ?? w.name}-${w.priority}`} className="group min-w-0" title={w.name}>
                     <SteamLink appId={w.appId} name={w.name} className="block">
                     <div className="poster aspect-[2/3] rounded-lg">
                       <Cover game={w} variant="capsule" named className="transition duration-500 group-hover:scale-105" />
-                      <span className="absolute top-1 left-1 rounded bg-black/80 px-1 font-mono text-[10px] text-accent">
+                      <span className="absolute top-1 left-1 rounded bg-black/80 px-1 font-mono text-xs text-accent">
                         #{w.priority}
                       </span>
                       <span
-                        className={`absolute right-1 bottom-1 rounded px-1 font-mono text-[10px] ${
+                        className={`absolute right-1 bottom-1 rounded px-1 font-mono text-xs ${
                           band === "unreleased" ? "bg-black/80 text-mute" : "bg-accent text-void"
                         }`}
                       >
                         {band === "unreleased" ? "Em breve" : band === "free" ? "Grátis" : formatBRL(w.priceCents)}
                       </span>
                       {w.discountPct > 0 && (
-                        <span className="absolute top-1 right-1 rounded bg-green-500 px-1 text-[9px] font-bold text-void">
+                        <span className="absolute top-1 right-1 rounded bg-green-500 px-1 text-xs font-bold text-void">
                           -{w.discountPct}%
                         </span>
                       )}
                     </div>
-                    <div className="mt-1 truncate text-[11px] text-ink group-hover:text-accent">{w.name}</div>
+                    <div className="mt-1 truncate text-xs text-ink group-hover:text-accent">{w.name}</div>
                   </SteamLink>
                   </li>
                 );
@@ -356,7 +374,7 @@ export function Explorer({
       ) : (
       <ul className="mt-2 divide-y divide-line/40">
         {tab === "library"
-          ? library.slice(0, limit).map((g, i) => {
+          ? library.slice(0, shown).map((g, i) => {
               const ach = g.achievements;
               const perfect = ach && ach.total > 0 && ach.unlocked === ach.total;
               return (
@@ -366,7 +384,7 @@ export function Explorer({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="truncate text-sm text-white group-hover:text-accent">{g.name}</span>
-                      {perfect && <span className="rounded bg-gold/15 px-1.5 text-[10px] font-bold text-gold ring-1 ring-gold/50">100%</span>}
+                      {perfect && <span className="rounded bg-gold/15 px-1.5 text-xs font-bold text-gold ring-1 ring-gold/50">100%</span>}
                     </div>
                     <div className="mt-0.5 flex items-center gap-2 text-xs text-mute">
                       <span style={{ color: PILLARS[g.pillar].color }}>●</span>
@@ -386,7 +404,7 @@ export function Explorer({
                 </li>
               );
             })
-          : wishlist.slice(0, limit).map((w) => {
+          : wishlist.slice(0, shown).map((w) => {
               const band = priceBandOf(w);
               return (
                 <li key={`${w.appId ?? w.name}-${w.priority}`}>
@@ -403,7 +421,7 @@ export function Explorer({
                   </div>
                   <div className="shrink-0 text-right">
                     {band === "unreleased" ? (
-                      <span className="rounded border border-line px-1.5 py-0.5 text-[11px] text-mute">
+                      <span className="rounded border border-line px-1.5 py-0.5 text-xs text-mute">
                         {w.releaseLabel ?? "Não lançado"}
                       </span>
                     ) : band === "free" ? (
@@ -412,7 +430,7 @@ export function Explorer({
                       <>
                         <div className="font-mono text-sm text-ink">{formatBRL(w.priceCents)}</div>
                         {w.discountPct > 0 && (
-                          <div className="font-mono text-[11px] text-green-400">-{w.discountPct}%</div>
+                          <div className="font-mono text-xs text-green-400">-{w.discountPct}%</div>
                         )}
                       </>
                     )}
@@ -424,7 +442,7 @@ export function Explorer({
       </ul>
       )}
 
-      {rows.length > limit && (
+      {near && rows.length > limit && (
         <button
           type="button"
           onClick={() => setLimit((l) => l + PAGE * 2)}

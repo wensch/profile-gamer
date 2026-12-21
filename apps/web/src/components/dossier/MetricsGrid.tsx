@@ -71,7 +71,7 @@ export function MetricsGrid({ dossier }: { dossier: Dossier }) {
           Mediana {formatBRL(m.medianTicketCents)} · {m.wishlistPriced} com preço
         </div>
         <div className="mt-4 rounded-lg bg-void-2/70 px-3 py-2">
-          <div className="text-[11px] text-mute">Valor total da lista</div>
+          <div className="text-xs text-mute">Valor total da lista</div>
           <div className="font-display text-lg font-semibold text-accent">{formatBRL(m.wishlistTotalCents)}</div>
         </div>
       </div>

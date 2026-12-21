@@ -50,7 +50,7 @@ export function AiReading({
       <div className="dossier-card relative overflow-hidden p-8 text-center sm:p-12">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgb(102_192_244/0.18),transparent_60%)]" />
         <div className="relative mx-auto max-w-xl">
-          <div className="font-mono text-[10px] tracking-[0.3em] text-accent">ANÁLISE POR INTELIGÊNCIA ARTIFICIAL</div>
+          <div className="font-mono text-xs tracking-[0.3em] text-accent">ANÁLISE POR INTELIGÊNCIA ARTIFICIAL</div>
           <p className="font-display mt-3 text-2xl font-bold text-white sm:text-3xl">
             Que tipo de gamer é este perfil?
           </p>
@@ -92,7 +92,7 @@ export function AiReading({
       <div className="dossier-card relative overflow-hidden p-6 sm:p-8">
         <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
         <div className="relative">
-          <div className="font-mono text-[10px] tracking-[0.3em] text-accent">
+          <div className="font-mono text-xs tracking-[0.3em] text-accent">
             TIPO DE GAMER · LEITURA DA IA DE {new Date(state.updatedAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}
           </div>
           <p className="font-display mt-2 bg-gradient-to-r from-white via-accent to-gold bg-clip-text text-3xl font-black text-transparent sm:text-4xl">
@@ -126,7 +126,7 @@ export function AiReading({
 
       {r.roast && (
         <div className="dossier-card border-l-2 border-l-gold p-5">
-          <div className="font-mono text-[10px] tracking-[0.3em] text-gold">PROVOCAÇÃO CARINHOSA</div>
+          <div className="font-mono text-xs tracking-[0.3em] text-gold">PROVOCAÇÃO CARINHOSA</div>
           <p className="mt-2 text-ink italic">{r.roast}</p>
         </div>
       )}
@@ -146,7 +146,7 @@ export function AiReading({
 
       {r.wishlistPicks.length > 0 && <WishlistPicks picks={r.wishlistPicks} />}
 
-      <p className="text-right font-mono text-[10px] text-mute">
+      <p className="text-right font-mono text-xs text-mute">
         Gerado por IA em {new Date(state.updatedAt).toLocaleDateString("pt-BR")}, com os números daquele dia (podem ter mudado) · pode conter imprecisões
       </p>
     </div>
@@ -195,7 +195,7 @@ function RecCard({ rec }: { rec: AiRecommendation }) {
           </div>
         )}
         {rec.inWishlist && (
-          <span className="absolute top-2 left-2 rounded bg-gold px-1.5 py-0.5 font-mono text-[10px] font-bold text-void">
+          <span className="absolute top-2 left-2 rounded bg-gold px-1.5 py-0.5 font-mono text-xs font-bold text-void">
             JÁ NA WISHLIST
           </span>
         )}
