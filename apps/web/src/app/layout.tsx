@@ -49,12 +49,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               >
                 ACHAR MEU PERFIL
               </Link>
-              <Link
+              {/* <a> comum: o dossiê precisa de carga completa para vir com a CSP dele (nonce). */}
+              <a
                 href="/p/exemplo"
                 className="hidden font-mono text-xs tracking-widest text-mute hover:text-accent sm:inline"
               >
                 VER EXEMPLO →
-              </Link>
+              </a>
               <InstallButton />
             </nav>
           </div>

@@ -92,8 +92,11 @@ export function AiReading({
       <div className="dossier-card relative overflow-hidden p-6 sm:p-8">
         <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
         <div className="relative">
-          <div className="font-mono text-xs tracking-[0.3em] text-accent">
-            TIPO DE GAMER · LEITURA DA IA DE {new Date(state.updatedAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}
+          <div className="font-mono text-xs tracking-[0.15em] text-accent sm:tracking-[0.3em]">
+            <span className="whitespace-nowrap">TIPO DE GAMER</span>{" "}
+            <span className="whitespace-nowrap">
+              · LEITURA DA IA DE {new Date(state.updatedAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}
+            </span>
           </div>
           <p className="font-display mt-2 bg-gradient-to-r from-white via-accent to-gold bg-clip-text text-3xl font-black text-transparent sm:text-4xl">
             {r.profileType.name}

@@ -52,6 +52,11 @@ function isAcclaimed(g: LibraryGame): boolean {
   return (popular && g.reviewPercent >= GOLDEN_MIN_REVIEW) || (inList && g.reviewPercent >= 80);
 }
 
+/** "1 jogo" / "3 jogos" (no lugar de "jogo(s)"). */
+export function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
 export function formatHours(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
   const h = minutes / 60;
@@ -326,7 +331,7 @@ export function analyzeProfile(raw: RawProfileData): Dossier {
       title: "Imersão Total",
       tagline: "Jogos acima de 100 horas",
       summary: immersion.length
-        ? `${immersion.length} jogo(s) passaram das 100 horas, somando ${formatHours(
+        ? `${plural(immersion.length, "jogo passou", "jogos passaram")} das 100 horas, somando ${formatHours(
             immersion.reduce((s, g) => s + g.minutes, 0),
           )}. Quando um jogo clica, ele vira moradia.`
         : "Nenhum jogo passou das 100 horas ainda.",
@@ -340,7 +345,7 @@ export function analyzeProfile(raw: RawProfileData): Dossier {
       id: "triage",
       title: "Triagem Rápida",
       tagline: "Testados por 1 a 30 minutos",
-      summary: `${triage.length} jogo(s) receberam no máximo 30 minutos: teste de mecânica e desempenho antes de decidir se vale a imersão.`,
+      summary: `${plural(triage.length, "jogo recebeu", "jogos receberam")} no máximo 30 minutos: teste de mecânica e desempenho antes de decidir se vale a imersão.`,
       count: triage.length,
       items: triage.map((g) => ({ name: g.name, detail: formatHours(g.minutes) })),
     },
@@ -348,7 +353,7 @@ export function analyzeProfile(raw: RawProfileData): Dossier {
       id: "demos",
       title: "Caçador de Demos",
       tagline: "Demos e prólogos na biblioteca",
-      summary: `${demos.length} demo(s)/prólogo(s) na biblioteca; ${
+      summary: `${plural(demos.length, "demo ou prólogo", "demos e prólogos")} na biblioteca; ${
         demoMatches.filter((d) => d.full).length
       } delas já têm o jogo completo na wishlist. A demo funciona como filtro antes da compra.`,
       count: demos.length,
@@ -362,7 +367,7 @@ export function analyzeProfile(raw: RawProfileData): Dossier {
       title: "Backlog de Ouro",
       tagline: "Clássicos aclamados parados em 0h",
       summary: golden.length
-        ? `${golden.length} título(s) muito bem avaliados nunca foram abertos. Não joga por pressão social: se não conversa com o perfil, fica para depois.`
+        ? `${plural(golden.length, "título muito bem avaliado nunca foi aberto", "títulos muito bem avaliados nunca foram abertos")}. Não joga por pressão social: se não conversa com o perfil, fica para depois.`
         : "Nenhum clássico aclamado esquecido no backlog.",
       count: golden.length,
       items: golden.map((g) => ({
@@ -375,7 +380,7 @@ export function analyzeProfile(raw: RawProfileData): Dossier {
       title: "Rastro de Compartilhamento",
       tagline: "Poucos minutos + ainda na wishlist",
       summary: family.length
-        ? `${family.length} jogo(s) têm poucos minutos registrados e continuam na wishlist: sinal típico de Steam Family ou fim de semana gratuito.`
+        ? `${plural(family.length, "jogo tem", "jogos têm")} poucos minutos registrados e continuam na wishlist: sinal típico de Steam Family ou fim de semana gratuito.`
         : "Nenhum indício de jogos testados via compartilhamento familiar.",
       count: family.length,
       items: family.map(({ g, w }) => ({ name: g.name, detail: `${formatHours(g.minutes)} · wishlist #${w!.priority}` })),

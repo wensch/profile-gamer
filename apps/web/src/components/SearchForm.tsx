@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { parseSteamInput } from "@app/core/steam";
 
 export function SearchForm({ autoFocus = true }: { autoFocus?: boolean }) {
-  const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
-  const [pending, start] = useTransition();
+  const [pending, setLeaving] = useState(false);
+  // Voltando pelo histórico (página restaurada do bfcache), o botão não pode ficar travado.
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => e.persisted && setLeaving(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
 
   // O aviso aparece colado no campo e rola para a vista (no iPhone SE ficava fora da tela).
   function showError(msg: string) {
@@ -30,7 +34,10 @@ export function SearchForm({ autoFocus = true }: { autoFocus?: boolean }) {
       return;
     }
     setError("");
-    start(() => router.push(`/p/${encodeURIComponent(parsed.value)}`));
+    // Carga completa (não navegação suave): o dossiê precisa vir com a própria CSP (nonce);
+    // numa navegação suave ele herdaria a da página inicial.
+    setLeaving(true);
+    window.location.assign(`/p/${encodeURIComponent(parsed.value)}`);
   }
 
   return (
@@ -88,7 +95,7 @@ export function SearchForm({ autoFocus = true }: { autoFocus?: boolean }) {
         <button
           type="button"
           onClick={() => go("exemplo")}
-          className="rounded-md border border-gold/50 bg-gold/10 px-3 py-1.5 font-medium text-gold transition hover:bg-gold/20"
+          className="min-h-11 rounded-md border border-gold/50 bg-gold/10 px-3 py-2 font-medium text-gold transition hover:bg-gold/20"
         >
           ★ Ver dossiê de exemplo
         </button>

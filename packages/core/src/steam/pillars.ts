@@ -24,7 +24,7 @@ export const PILLARS: Record<PillarId, PillarDef> = {
     id: "coop",
     name: "Extração, Co-op & Tático",
     short: "Co-op/Tático",
-    description: "Tensão em equipe, extração, PvEvP e partidas competitivas.",
+    description: "Tensão em equipe, extração, PvE com PvP (jogadores contra jogadores) e partidas competitivas.",
     color: "#f97316",
   },
   narrative: {

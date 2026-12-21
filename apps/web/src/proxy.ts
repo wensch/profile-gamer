@@ -24,23 +24,32 @@ export function proxy(req: NextRequest) {
   // /p/<texto que nem parece perfil Steam> (ex.: /p/%25, /p/a b): responde 404 com a mesma
   // explicação, sem consultar a Steam. Nomes com formato válido mas inexistentes seguem para a
   // página (a tela de carregamento já começou, então ali o status fica 200 com noindex).
+  // Link inválido: página estática (sem nonce nos scripts), fica com a CSP das demais.
+  // Sem distinção de maiúsculas: a Vercel serve /P/... pela mesma rota.
+  const slug = path.match(/^\/p\/([^/]+)\/?$/i)?.[1];
+  if (slug && !parseSteamInput(slug)) {
+    const res = NextResponse.rewrite(new URL("/perfil-invalido", req.url));
+    res.headers.set("Content-Security-Policy", buildCsp());
+    return res;
+  }
+  // Só o dossiê (/p/<slug>) é renderizado a cada visita e pode levar nonce. O resto que passa
+  // aqui (404 de /p/x/y, imagem de compartilhamento) vem de cache: CSP sem nonce.
+  if (!slug) {
+    const res = NextResponse.next();
+    res.headers.set("Content-Security-Policy", buildCsp());
+    return res;
+  }
+
   // Nonce novo a cada visita: o Next o lê da CSP da requisição e põe nos próprios scripts.
   const nonce = btoa(crypto.randomUUID());
   const csp = buildCsp(nonce);
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", csp);
-
-  // A página de link inválido é estática (sem nonce nos scripts): fica com a CSP das demais.
-  const slug = path.match(/^\/p\/([^/]+)\/?$/)?.[1];
-  if (slug && !parseSteamInput(slug)) {
-    const res = NextResponse.rewrite(new URL("/perfil-invalido", req.url));
-    res.headers.set("Content-Security-Policy", buildCsp());
-    return res;
-  }
   const res = NextResponse.next({ request: { headers } });
   res.headers.set("Content-Security-Policy", csp);
   return res;
 }
 
-export const config = { matcher: "/p/:path*" };
+// /P/... também (a Vercel não diferencia maiúsculas nesta rota).
+export const config = { matcher: ["/p/:path*", "/P/:path*"] };

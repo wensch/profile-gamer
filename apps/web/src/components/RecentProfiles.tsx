@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { clearRecent, readRecent, type RecentProfile } from "@/lib/recent";
 
@@ -26,8 +25,9 @@ export function RecentProfiles() {
       </div>
       <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
         {list.map((p) => (
-          <Link
+          <a
             key={p.slug}
+            // <a> comum: carga completa, para o dossiê vir com a CSP dele (nonce).
             href={`/p/${encodeURIComponent(p.slug)}`}
             className="dossier-card flex w-56 shrink-0 snap-start items-center gap-3 p-3 transition hover:border-accent/60"
           >
@@ -43,7 +43,7 @@ export function RecentProfiles() {
               <span className="block truncate font-semibold text-white">{p.name}</span>
               <span className="block truncate text-xs text-mute">{p.archetype}</span>
             </span>
-          </Link>
+          </a>
         ))}
       </div>
     </div>

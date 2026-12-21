@@ -12,6 +12,10 @@ const COPY: Record<string, { title: string; body: string }> = {
     body: "Cole o link do perfil (steamcommunity.com/id/... ou /profiles/...) ou o código de amigo.",
   },
   RATE_LIMITED: { title: "A Steam pediu uma pausa", body: "Muitas consultas em pouco tempo. Tente de novo em alguns minutos." },
+  TOO_MANY: {
+    title: "Calma, investigador",
+    body: "Você abriu muitos perfis novos em pouco tempo. Os que já abriu continuam liberados; tente outros daqui a pouco.",
+  },
   UPSTREAM: { title: "A Steam não respondeu", body: "Pode ser instabilidade momentânea. Tente de novo em instantes." },
 };
 
@@ -47,7 +51,7 @@ export function ErrorState({ code, message }: { code: string; message?: string }
               Como liberar meu perfil →
             </Link>
           )}
-          <Link href="/" className="text-mute hover:text-white">
+          <Link href="/" className="inline-flex min-h-11 items-center text-mute hover:text-white">
             ← Voltar ao início
           </Link>
         </div>
