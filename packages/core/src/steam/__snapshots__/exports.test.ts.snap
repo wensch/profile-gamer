@@ -1,0 +1,237 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`números do perfil de exemplo > métricas e arquétipo estáveis 1`] = `
+{
+  "library": 151,
+  "metrics": {
+    "activationRate": 0.45695364238410596,
+    "avgTicketCents": 9428,
+    "backlogGames": 82,
+    "gamesWithAchievements": 63,
+    "medianTicketCents": 7499,
+    "perfectGames": [
+      {
+        "achievements": {
+          "total": 63,
+          "unlocked": 63,
+        },
+        "minutes": 9840,
+        "name": "Hollow Knight",
+      },
+      {
+        "achievements": {
+          "total": 51,
+          "unlocked": 51,
+        },
+        "minutes": 27900,
+        "name": "Red Dead Redemption 2",
+      },
+      {
+        "achievements": {
+          "total": 51,
+          "unlocked": 51,
+        },
+        "minutes": 900,
+        "name": "Portal 2",
+      },
+      {
+        "achievements": {
+          "total": 49,
+          "unlocked": 49,
+        },
+        "minutes": 8460,
+        "name": "Hades",
+      },
+      {
+        "achievements": {
+          "total": 47,
+          "unlocked": 47,
+        },
+        "minutes": 2400,
+        "name": "Cult of the Lamb",
+      },
+      {
+        "achievements": {
+          "total": 43,
+          "unlocked": 43,
+        },
+        "minutes": 1800,
+        "name": "Dave the Diver",
+      },
+      {
+        "achievements": {
+          "total": 40,
+          "unlocked": 40,
+        },
+        "minutes": 41220,
+        "name": "Stardew Valley",
+      },
+      {
+        "achievements": {
+          "total": 37,
+          "unlocked": 37,
+        },
+        "minutes": 720,
+        "name": "Dredge",
+      },
+      {
+        "achievements": {
+          "total": 31,
+          "unlocked": 31,
+        },
+        "minutes": 3120,
+        "name": "Outer Wilds",
+      },
+      {
+        "achievements": {
+          "total": 30,
+          "unlocked": 30,
+        },
+        "minutes": 240,
+        "name": "Unpacking",
+      },
+      {
+        "achievements": {
+          "total": 15,
+          "unlocked": 15,
+        },
+        "minutes": 6300,
+        "name": "Subnautica",
+      },
+      {
+        "achievements": {
+          "total": 14,
+          "unlocked": 14,
+        },
+        "minutes": 300,
+        "name": "Untitled Goose Game",
+      },
+      {
+        "achievements": {
+          "total": 7,
+          "unlocked": 7,
+        },
+        "minutes": 240,
+        "name": "A Short Hike",
+      },
+    ],
+    "perfectWeighty": 12,
+    "playedGames": 69,
+    "top7": [
+      {
+        "minutes": 41220,
+        "name": "Stardew Valley",
+      },
+      {
+        "minutes": 38400,
+        "name": "No Man's Sky",
+      },
+      {
+        "minutes": 27900,
+        "name": "Red Dead Redemption 2",
+      },
+      {
+        "minutes": 24600,
+        "name": "Terraria",
+      },
+      {
+        "minutes": 15600,
+        "name": "Deep Rock Galactic",
+      },
+      {
+        "minutes": 9840,
+        "name": "Hollow Knight",
+      },
+      {
+        "minutes": 9600,
+        "name": "Baldur's Gate 3",
+      },
+    ],
+    "top7Minutes": 167160,
+    "top7Share": 0.534433147899482,
+    "topExpensive": [
+      {
+        "name": "Silent Hill 2",
+        "priceCents": 34990,
+        "priority": 26,
+      },
+      {
+        "name": "Octopath Traveler II",
+        "priceCents": 29990,
+        "priority": 24,
+      },
+      {
+        "name": "Kingdom Come: Deliverance II",
+        "priceCents": 29900,
+        "priority": 9,
+      },
+      {
+        "name": "Clair Obscur: Expedition 33",
+        "priceCents": 19120,
+        "priority": 10,
+      },
+      {
+        "name": "Dune: Awakening",
+        "priceCents": 17900,
+        "priority": 38,
+      },
+      {
+        "name": "Metaphor: ReFantazio",
+        "priceCents": 16790,
+        "priority": 13,
+      },
+    ],
+    "totalGames": 151,
+    "totalMinutes": 312780,
+    "wishlistCount": 38,
+    "wishlistFree": 0,
+    "wishlistPriced": 36,
+    "wishlistTotalCents": 339390,
+    "wishlistUnreleased": 2,
+  },
+  "pillars": [
+    [
+      "survival",
+      67500,
+    ],
+    [
+      "narrative",
+      55800,
+    ],
+    [
+      "other",
+      46740,
+    ],
+    [
+      "sim",
+      41220,
+    ],
+    [
+      "roguelite",
+      35760,
+    ],
+    [
+      "coop",
+      26100,
+    ],
+    [
+      "souls",
+      19440,
+    ],
+    [
+      "horror",
+      9120,
+    ],
+    [
+      "puzzle",
+      6720,
+    ],
+    [
+      "indie",
+      4380,
+    ],
+  ],
+  "title": "Sobrevivente Estrategista com Alma de Curador Indie",
+  "wishlist": 38,
+}
+`;

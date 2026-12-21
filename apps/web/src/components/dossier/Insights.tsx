@@ -70,11 +70,11 @@ export function Insights() {
                 <>
                   <ul className="mt-3 space-y-1">
                     {(expanded ? ins.items : ins.items.slice(0, 4)).map((it) => (
-                      <li key={it.name} className="flex justify-between gap-3 text-sm">
+                      <li key={it.name} className="flex flex-wrap justify-between gap-x-3 text-sm">
                         <SteamLink appId={find(it.name).appId} name={it.name} className="-my-2 min-w-0 truncate rounded-sm py-2 text-ink hover:text-accent hover:underline">
                           {it.name}
                         </SteamLink>
-                        <span className="shrink-0 font-mono text-xs text-mute">{it.detail}</span>
+                        <span className="ml-auto shrink-0 font-mono text-xs text-mute">{it.detail}</span>
                       </li>
                     ))}
                   </ul>
@@ -82,7 +82,7 @@ export function Insights() {
                     <button
                       type="button"
                       onClick={() => setOpen(expanded ? null : ins.id)}
-                      className="no-print mt-3 self-start text-xs font-semibold hover:underline"
+                      className="no-print mt-1 inline-flex min-h-11 items-center self-start text-sm font-semibold hover:underline"
                       style={{ color }}
                       aria-expanded={expanded}
                     >

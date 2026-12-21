@@ -11,9 +11,9 @@ export default function Loading() {
           </div>
         </div>
         <ul className="mt-6 space-y-1 font-mono text-xs text-mute">
-          <li>&gt; resolvendo SteamID64…</li>
+          <li>&gt; achando o perfil…</li>
           <li>&gt; lendo biblioteca, horas e conquistas…</li>
-          <li>&gt; hidratando wishlist em lotes de 100…</li>
+          <li>&gt; lendo a lista de desejos…</li>
           <li className="animate-pulse">&gt; cruzando pilares e comportamento…</li>
         </ul>
       </div>

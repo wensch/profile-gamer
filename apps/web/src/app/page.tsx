@@ -20,9 +20,9 @@ async function wallImages(): Promise<string[]> {
 
 const FEATURES = [
   { code: "01", title: "Arquétipo Gamer", text: "Um título único gerado a partir do que você joga e do que deseja." },
-  { code: "02", title: "Raio-X Numérico", text: "Taxa de ativação, concentração de horas, platinas e ticket médio." },
+  { code: "02", title: "Raio-X Numérico", text: "Taxa de ativação, concentração de horas, platinas e preço médio da wishlist." },
   { code: "03", title: "Pilares de Gênero", text: "Sobrevivência, soulslike, terror, puzzles, indies: onde vão suas horas." },
-  { code: "04", title: "Padrão 8 ou 80", text: "Imersão total, triagem rápida, caçador de demos e backlog de ouro." },
+  { code: "04", title: "Padrão 8 ou 80", text: "Imersão total, triagem rápida, caçador de demos e joias nunca abertas." },
 ];
 
 export default async function Home() {

@@ -15,10 +15,10 @@ export function MetricsGrid({ dossier }: { dossier: Dossier }) {
       ring: m.activationRate,
       center: hasLibrary ? `${Math.round(m.activationRate * 100)}%` : "—",
       color: "var(--color-accent)",
-      detail: hasLibrary ? `${m.playedGames} jogados · ${m.backlogGames} no backlog` : "Biblioteca indisponível",
+      detail: hasLibrary ? `${m.playedGames} jogados · ${m.backlogGames} nunca abertos` : "Biblioteca indisponível",
       reading:
         m.activationRate < 0.35
-          ? "Backlog gigante: coleciona muito mais do que joga."
+          ? "Fila gigante: coleciona muito mais do que joga."
           : m.activationRate < 0.65
             ? "Equilíbrio entre colecionar e jogar."
             : "Joga quase tudo o que tem.",
@@ -59,7 +59,7 @@ export function MetricsGrid({ dossier }: { dossier: Dossier }) {
         </div>
       ))}
       <div className="dossier-card flex flex-col overflow-hidden p-5">
-        <div className="text-xs tracking-wide text-mute uppercase">Ticket Médio da Wishlist</div>
+        <div className="text-xs tracking-wide text-mute uppercase">Preço médio da wishlist</div>
         <div className="font-display mt-4 text-4xl font-bold text-white">
           {m.avgTicketCents != null ? (
             <CountUp value={m.avgTicketCents / 100} format={(n) => formatBRL(Math.round(n * 100))} />

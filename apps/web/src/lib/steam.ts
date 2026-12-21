@@ -41,6 +41,7 @@ export type SteamErrorCode =
   | "PRIVATE_PROFILE"
   | "NO_API_KEY"
   | "RATE_LIMITED"
+  | "TOO_MANY"
   | "UPSTREAM";
 
 export class SteamError extends Error {
@@ -387,9 +388,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * conquistas": senão um único app quebrado deixava o perfil parcial (sem cache) para sempre.
  * Prazo estourado e limite 429 não contam: esses são passageiros de verdade.
  */
-const achStrikes = new Map<string, { n: number; at: number }>();
+const achStrikes = new Map<string, { n: number; at: number; last: number }>();
 const ACH_STRIKES = 2;
 const ACH_STRIKE_MS = 6 * 60 * 60 * 1000;
+const ACH_STRIKE_GAP = 5 * 60 * 1000;
 
 function gaveUp(k: string): boolean {
   const s = achStrikes.get(k);
@@ -427,8 +429,12 @@ async function getAchievements(
   } catch (e) {
     const passageira = Date.now() > deadline || (e instanceof SteamError && e.code === "RATE_LIMITED");
     if (!passageira) {
+      // Só conta de novo depois de ACH_STRIKE_GAP: uma instabilidade curta da Steam (várias
+      // visitas no mesmo minuto) não basta para dar o jogo como "sem conquistas".
       const prev = achStrikes.get(strikeKey);
-      achStrikes.set(strikeKey, { n: (prev?.n ?? 0) + 1, at: prev?.at ?? Date.now() });
+      if (!prev || Date.now() - prev.last >= ACH_STRIKE_GAP) {
+        achStrikes.set(strikeKey, { n: (prev?.n ?? 0) + 1, at: prev?.at ?? Date.now(), last: Date.now() });
+      }
       if (achStrikes.size > 2000) achStrikes.delete(achStrikes.keys().next().value!);
       if (gaveUp(strikeKey)) return null;
     }
@@ -528,27 +534,42 @@ async function getEnrichedDemo(): Promise<RawProfileData> {
 }
 
 // Limite por IP para coletas novas na Steam (cada uma custa centenas de chamadas da cota da
-// STEAM_API_KEY). Rever um perfil que já está no cache não conta. Fica na memória da instância:
+// STEAM_API_KEY). Rever um perfil que já está no cache não conta, nem perfil privado ou
+// inexistente (só é cobrado depois que a Steam devolve o perfil). Fica na memória da instância:
 // não é à prova de quem troca de IP, mas segura quem gera dezenas de dossiês seguidos.
+// IPv6 conta por rede /64 (um aparelho costuma ter vários endereços dela).
 const STEAM_IP_HOURLY = 20;
 const steamHits = new Map<string, number[]>();
 
-async function spendSteamBudget() {
+async function steamBudgetKey(): Promise<string> {
   let ip = "";
   try {
     ip = ((await headers()).get("x-forwarded-for") ?? "").split(",")[0]?.trim() ?? "";
   } catch {
-    return; // fora de uma requisição (ex.: build)
+    return ""; // fora de uma requisição (ex.: build)
   }
-  if (!ip) return;
+  return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
+}
+
+function recentHits(key: string): number[] {
   const now = Date.now();
-  const recent = (steamHits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
-  if (recent.length >= STEAM_IP_HOURLY) {
-    throw new SteamError("RATE_LIMITED", "Muitos perfis novos em pouco tempo. Tente de novo daqui a pouco.", 429);
+  return (steamHits.get(key) ?? []).filter((t) => now - t < 3_600_000);
+}
+
+function checkSteamBudget(key: string) {
+  if (key && recentHits(key).length >= STEAM_IP_HOURLY) {
+    throw new SteamError("TOO_MANY", "Muitos perfis novos em pouco tempo. Tente de novo daqui a pouco.", 429);
   }
-  recent.push(now);
-  steamHits.set(ip, recent);
-  if (steamHits.size > 5000) steamHits.clear();
+}
+
+function chargeSteamBudget(key: string) {
+  if (!key) return;
+  const hits = recentHits(key);
+  hits.push(Date.now());
+  steamHits.delete(key); // reinsere no fim: o Map fica em ordem de uso
+  steamHits.set(key, hits);
+  // Lotou: descarta os mais antigos (em vez de zerar o limite de todo mundo).
+  while (steamHits.size > 5000) steamHits.delete(steamHits.keys().next().value!);
 }
 
 export async function getRawProfile(input: string): Promise<RawProfileData> {
@@ -557,8 +578,10 @@ export async function getRawProfile(input: string): Promise<RawProfileData> {
 
   const steamId = await resolveSteamId(input);
   return cached(`raw:${steamId}`, async () => {
-    await spendSteamBudget();
+    const budget = await steamBudgetKey();
+    checkSteamBudget(budget);
     const profile = await getPlayerProfile(steamId);
+    chargeSteamBudget(budget);
     const warnings: string[] = [];
 
     const [lib, wish] = await Promise.all([
@@ -577,10 +600,14 @@ export async function getRawProfile(input: string): Promise<RawProfileData> {
     }
     if (lib.achievementsUnread) {
       warnings.push(
-        `A Steam demorou e ${lib.achievementsUnread} jogo(s) ficaram sem conquistas lidas: a contagem de 100% pode estar incompleta. Recarregue em 1 minuto.`,
+        `A Steam demorou e ${lib.achievementsUnread === 1 ? "1 jogo ficou" : `${lib.achievementsUnread} jogos ficaram`} sem conquistas lidas: a contagem de 100% pode estar incompleta. Recarregue em 1 minuto.`,
       );
       // Não segura um dossiê parcial por 15 min: a próxima visita tenta de novo.
-      setTimeout(() => cache.delete(`raw:${steamId}`), 60_000).unref?.();
+      // Compara a entrada: se outra coleta (completa) entrou nesse meio tempo, ela fica.
+      const mine = cache.get(`raw:${steamId}`);
+      setTimeout(() => {
+        if (cache.get(`raw:${steamId}`) === mine) cache.delete(`raw:${steamId}`);
+      }, 60_000).unref?.();
     }
     if (lib.status === "no_api_key") {
       warnings.push("Biblioteca, horas e conquistas exigem a STEAM_API_KEY configurada no servidor.");

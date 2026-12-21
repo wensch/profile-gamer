@@ -66,7 +66,7 @@ export function WayCard({
       </div>
       <p className="mt-1 text-sm text-mute">{hint}</p>
 
-      <div className="mt-5 grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div className="mt-5 grid grid-cols-1 items-center gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <ol className="space-y-1.5">
           {steps.map((s, i) => (
             <li key={i}>
@@ -85,7 +85,7 @@ export function WayCard({
                 >
                   {i + 1}
                 </span>
-                <span className="pt-0.5 [&_code]:rounded [&_code]:bg-void-2 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_code]:text-accent">
+                <span className="min-w-0 pt-0.5 [&_code]:rounded [&_code]:bg-void-2 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_code]:text-accent">
                   {s}
                 </span>
               </button>
@@ -107,7 +107,7 @@ export function WayCard({
             <button
               type="button"
               onClick={() => setPlaying((p) => !p)}
-              className="rounded-md px-2 py-1 text-xs text-mute hover:text-accent"
+              className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-mute hover:text-accent"
               aria-label={playing ? "Pausar animação" : "Tocar animação"}
             >
               {playing ? "❚❚ Pausar" : "▶ Tocar"}

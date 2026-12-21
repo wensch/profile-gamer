@@ -1,5 +1,7 @@
 "use client";
 
+import { flushSync } from "react-dom";
+
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   formatBRL,
@@ -33,7 +35,7 @@ function Chip<T extends string>({ value, current, onClick, children }: { value: 
       type="button"
       onClick={() => onClick(value)}
       aria-pressed={active}
-      className={`rounded-full border px-3 py-1 text-xs transition ${
+      className={`relative before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] rounded-full border px-3 py-1 text-xs transition ${
         active ? "border-accent bg-accent/15 text-accent" : "border-line text-mute hover:border-accent/50 hover:text-ink"
       }`}
     >
@@ -90,8 +92,9 @@ export function Explorer({
       rootMargin: "1200px 0px",
     });
     io.observe(root.current);
-    // Imprimir/salvar PDF direto do topo também leva a lista.
-    const all = () => setNear(true);
+    // Imprimir/salvar PDF direto do topo também leva a lista. flushSync: o navegador tira o
+    // retrato da impressão logo depois do beforeprint, sem esperar o React.
+    const all = () => flushSync(() => setNear(true));
     window.addEventListener("beforeprint", all);
     return () => {
       io.disconnect();
@@ -151,7 +154,8 @@ export function Explorer({
 
   return (
     <div ref={root} className="dossier-card p-4 sm:p-5">
-      <div className="flex flex-wrap items-center gap-2" role="tablist">
+      {/* Botões de alternar (aria-pressed), como os filtros: o conteúdo muda logo abaixo. */}
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Lista">
         {(
           [
             ["library", `Biblioteca (${totals.library})`],
@@ -160,8 +164,8 @@ export function Explorer({
         ).map(([id, label]) => (
           <button
             key={id}
-            role="tab"
-            aria-selected={tab === id}
+            type="button"
+            aria-pressed={tab === id}
             onClick={() => {
               setTab(id);
               setPillar("all");
@@ -169,7 +173,7 @@ export function Explorer({
               setQuery("");
               reset();
             }}
-            className={`rounded-md px-4 py-2 text-sm font-medium transition ${
+            className={`min-h-11 rounded-md px-4 py-2 text-sm font-medium transition ${
               tab === id ? "bg-accent text-void" : "bg-void-2 text-mute hover:text-ink"
             }`}
           >
@@ -183,7 +187,7 @@ export function Explorer({
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className={`rounded px-2.5 py-1.5 text-xs ${view === v ? "bg-panel-2 text-white" : "text-mute hover:text-ink"}`}
+              className={`relative before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] rounded px-2.5 py-1.5 text-xs ${view === v ? "bg-panel-2 text-white" : "text-mute hover:text-ink"}`}
             >
               {v === "grid" ? "▦ Capas" : "☰ Lista"}
             </button>
@@ -203,7 +207,7 @@ export function Explorer({
           {/* No celular a lista fica bem abaixo dos filtros: o retorno aparece colado no campo. */}
           {query.trim() && !partial && (
             <p className="mt-1.5 text-xs text-mute sm:hidden" aria-hidden>
-              {rows.length ? `${rows.length} resultado(s) · veja abaixo dos filtros ↓` : "Nada encontrado"}
+              {rows.length ? `${rows.length === 1 ? "1 resultado" : `${rows.length} resultados`} · veja abaixo dos filtros ↓` : "Nada encontrado"}
             </p>
           )}
         </div>
@@ -229,7 +233,7 @@ export function Explorer({
               value={libSort}
               onChange={(e) => setLibSort(e.target.value as LibSort)}
               aria-label="Ordenar biblioteca"
-              className="ml-auto h-8 rounded-md border border-line bg-void-2 px-2 text-xs text-ink"
+              className="ml-auto h-11 rounded-md border border-line bg-void-2 px-2 text-sm text-ink"
             >
               <option value="hours">Mais horas</option>
               <option value="achievements">% conquistas</option>
@@ -258,7 +262,7 @@ export function Explorer({
               value={wishSort}
               onChange={(e) => setWishSort(e.target.value as WishSort)}
               aria-label="Ordenar wishlist"
-              className="ml-auto h-8 rounded-md border border-line bg-void-2 px-2 text-xs text-ink"
+              className="ml-auto h-11 rounded-md border border-line bg-void-2 px-2 text-sm text-ink"
             >
               <option value="priority">Prioridade</option>
               <option value="priceAsc">Menor preço</option>
@@ -283,7 +287,7 @@ export function Explorer({
         </div>
       )}
 
-      <div className="mt-4 text-xs text-mute" aria-live="polite">
+      <div className={`mt-4 text-xs text-mute ${partial ? "no-print" : ""}`} aria-live="polite">
         {partial ? (
           failed ? (
             <>
@@ -296,7 +300,7 @@ export function Explorer({
             "Carregando a lista completa…"
           )
         ) : (
-          `${rows.length} resultado(s)`
+          rows.length === 1 ? "1 resultado" : `${rows.length} resultados`
         )}
       </div>
 

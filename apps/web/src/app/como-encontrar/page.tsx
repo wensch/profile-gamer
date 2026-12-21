@@ -339,7 +339,7 @@ const PRIVACY: Way = {
   steps: [
     <>
       Abra{" "}
-      <a href={`https://${SETTINGS}`} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
+      <a href={`https://${SETTINGS}`} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2 [overflow-wrap:anywhere]">
         {SETTINGS}
       </a>{" "}
       (ou Perfil → Editar perfil → Privacidade).
@@ -480,7 +480,7 @@ export default function HowToFind() {
         <div className="mt-4 space-y-3">
           {PROBLEMS.map(([q, a]) => (
             <details key={q} className="dossier-card group p-5">
-              <summary className="cursor-pointer list-none font-semibold text-white marker:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center font-semibold text-white marker:hidden">
                 <span className="mr-2 inline-block text-accent transition group-open:rotate-90">›</span>
                 {q}
               </summary>

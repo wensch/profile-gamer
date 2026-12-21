@@ -32,9 +32,9 @@ export function PlayedPillars() {
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-panel via-panel/30 to-transparent" />
               <div className="pointer-events-none absolute inset-x-5 bottom-3 flex items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-mono text-xs tracking-[0.25em] text-white/80">
-                    PILAR {String(i + 1).padStart(2, "0")}
-                    {i === 0 && " · PRINCIPAL"}
+                  <div className="font-mono text-xs tracking-[0.15em] text-white/80 sm:tracking-[0.25em]">
+                    <span className="whitespace-nowrap">PILAR {String(i + 1).padStart(2, "0")}</span>
+                    {i === 0 && <span className="whitespace-nowrap"> · PRINCIPAL</span>}
                   </div>
                   <h3 className="font-display mt-0.5 text-lg leading-tight font-bold text-white drop-shadow">{p.name}</h3>
                 </div>
@@ -106,7 +106,7 @@ export function WishedPillars() {
                     <SteamLink
                       appId={find(e.name).appId}
                       name={e.name}
-                      className="block rounded-md bg-void-2/80 px-2.5 py-1.5 text-xs text-ink ring-1 ring-line/60 hover:text-accent hover:ring-accent/50"
+                      className="relative before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] block rounded-md bg-void-2/80 px-2.5 py-1.5 text-xs text-ink ring-1 ring-line/60 hover:text-accent hover:ring-accent/50"
                     >
                       {e.name} <span className="font-mono text-accent/80">#{e.priority}</span>
                     </SteamLink>
