@@ -16,7 +16,7 @@ export function CopyButton({ value, label, className = "" }: { value: string; la
           /* clipboard bloqueado: ignora */
         }
       }}
-      className={`inline-flex items-center gap-1.5 rounded border border-line/70 px-2 py-1 font-mono text-xs text-mute transition hover:border-accent hover:text-accent ${className}`}
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded border border-line/70 px-3 py-2 font-mono text-xs text-mute transition hover:border-accent hover:text-accent ${className}`}
       aria-label={label ?? `Copiar ${value}`}
     >
       <span>{label ?? value}</span>

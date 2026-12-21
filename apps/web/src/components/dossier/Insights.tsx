@@ -71,7 +71,7 @@ export function Insights() {
                   <ul className="mt-3 space-y-1">
                     {(expanded ? ins.items : ins.items.slice(0, 4)).map((it) => (
                       <li key={it.name} className="flex justify-between gap-3 text-sm">
-                        <SteamLink appId={find(it.name).appId} name={it.name} className="min-w-0 truncate rounded-sm text-ink hover:text-accent hover:underline">
+                        <SteamLink appId={find(it.name).appId} name={it.name} className="-my-2 min-w-0 truncate rounded-sm py-2 text-ink hover:text-accent hover:underline">
                           {it.name}
                         </SteamLink>
                         <span className="shrink-0 font-mono text-xs text-mute">{it.detail}</span>

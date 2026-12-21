@@ -40,7 +40,7 @@ function ProfileScreen({ menu }: { menu?: ReactNode }) {
 
 function DesktopTop({ open }: { open?: boolean }) {
   return (
-    <div className="relative flex items-center gap-2 border-b border-line/60 px-3 py-2 text-[9px] font-semibold text-mute">
+    <div className="relative flex items-center gap-2 border-b border-line/60 px-3 py-2 text-xs font-semibold text-mute">
       <span>LOJA</span>
       <span>BIBLIOTECA</span>
       <span>COMUNIDADE</span>
@@ -84,7 +84,7 @@ const WAYS: Way[] = [
               <Line w="80%" />
               <Line w="60%" />
             </div>
-            <div className="mt-auto flex justify-around border-t border-line/60 px-1 py-2 text-[9px] text-mute">
+            <div className="mt-auto flex justify-around border-t border-line/60 px-1 py-2 text-xs text-mute">
               <span>Loja</span>
               <span>Chat</span>
               <Chip target>Amigos</Chip>
@@ -98,7 +98,7 @@ const WAYS: Way[] = [
         screen: (
           <div className="space-y-3 p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate text-[11px] font-bold text-white">Amigos</span>
+              <span className="min-w-0 truncate text-xs font-bold text-white">Amigos</span>
               <Chip target>+ Adicionar amigo</Chip>
             </div>
             {[70, 55, 80, 60].map((w, i) => (
@@ -114,9 +114,9 @@ const WAYS: Way[] = [
         pointer: "tap",
         screen: (
           <div className="space-y-3 p-3">
-            <span className="text-[11px] font-bold text-white">Adicionar amigo</span>
+            <span className="text-xs font-bold text-white">Adicionar amigo</span>
             <div className="rounded-md border border-line bg-panel p-2.5">
-              <span className="text-[9px] text-mute">Seu código de amigo</span>
+              <span className="text-xs text-mute">Seu código de amigo</span>
               <div className="mt-1 flex items-center justify-between gap-2">
                 <span className="font-mono text-[13px] font-bold text-white">123456789</span>
                 <Chip target>Copiar</Chip>
@@ -174,8 +174,8 @@ const WAYS: Way[] = [
         pointer: "none",
         screen: (
           <div className="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
-            <span className="text-[10px] text-mute">Copiado:</span>
-            <span data-target className="rounded-md border border-gold/60 bg-gold/10 px-2 py-1.5 font-mono text-[10px] break-all text-gold">
+            <span className="text-xs text-mute">Copiado:</span>
+            <span data-target className="rounded-md border border-gold/60 bg-gold/10 px-2 py-1.5 font-mono text-xs break-all text-gold">
               {PERSON}
             </span>
           </div>
@@ -207,7 +207,7 @@ const WAYS: Way[] = [
         address: "steamcommunity.com",
         screen: (
           <div className="flex h-full flex-col items-center justify-center gap-2 p-4">
-            <span className="text-[11px] font-bold text-white">Entrar</span>
+            <span className="text-xs font-bold text-white">Entrar</span>
             <span className="h-5 w-32 rounded bg-panel-2" />
             <span className="h-5 w-32 rounded bg-panel-2" />
             <Chip target className="w-32">
@@ -224,7 +224,7 @@ const WAYS: Way[] = [
           <div className="relative h-full">
             <span data-target className="absolute top-0 left-1/2 block h-1 w-1" />
             <ProfileScreen />
-            <span className="absolute top-2 left-1/2 -translate-x-1/2 rounded bg-gold px-1.5 py-0.5 text-[9px] font-bold text-void">
+            <span className="absolute top-2 left-1/2 -translate-x-1/2 rounded bg-gold px-1.5 py-0.5 text-xs font-bold text-void">
               ↑ copie o endereço
             </span>
           </div>
@@ -256,12 +256,12 @@ const WAYS: Way[] = [
         pointer: "rightclick",
         screen: (
           <div className="relative h-full p-3">
-            <span className="text-[10px] font-bold text-white">Amigos</span>
+            <span className="text-xs font-bold text-white">Amigos</span>
             <div className="mt-2 space-y-2">
               {["Ana", "Rafa", "Leo", "Bia"].map((n) => (
                 <div key={n} className="flex items-center gap-2">
                   <Avatar size={18} />
-                  <span className={`text-[10px] ${n === "Rafa" ? "font-semibold text-white" : "text-mute"}`}>{n}</span>
+                  <span className={`text-xs ${n === "Rafa" ? "font-semibold text-white" : "text-mute"}`}>{n}</span>
                 </div>
               ))}
             </div>
@@ -277,10 +277,10 @@ const WAYS: Way[] = [
         pointer: "none",
         screen: (
           <div className="flex h-full flex-col justify-center gap-2 p-4">
-            <span className="self-end rounded-lg rounded-br-sm bg-accent/20 px-2.5 py-1.5 text-[10px] text-white">
+            <span className="self-end rounded-lg rounded-br-sm bg-accent/20 px-2.5 py-1.5 text-xs text-white">
               me manda o link do seu perfil da Steam?
             </span>
-            <span data-target className="self-start rounded-lg rounded-bl-sm bg-panel-2 px-2.5 py-1.5 font-mono text-[10px] break-all text-accent">
+            <span data-target className="self-start rounded-lg rounded-bl-sm bg-panel-2 px-2.5 py-1.5 font-mono text-xs break-all text-accent">
               steamcommunity.com/id/rafa
             </span>
           </div>
@@ -296,7 +296,7 @@ const SETTINGS = "steamcommunity.com/my/edit/settings";
 function PrivacyRow({ label, value, target }: { label: string; value: string; target?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-2 border-b border-line/50 py-1.5">
-      <span className="text-[10px] text-ink">{label}</span>
+      <span className="text-xs text-ink">{label}</span>
       <Chip target={target}>{value} ▾</Chip>
     </div>
   );
@@ -305,11 +305,11 @@ function PrivacyRow({ label, value, target }: { label: string; value: string; ta
 function PrivacyScreen({ step }: { step: number }) {
   return (
     <div className="h-full p-3">
-      <span className="text-[11px] font-bold text-white">Configurações de privacidade</span>
+      <span className="text-xs font-bold text-white">Configurações de privacidade</span>
       <div className="mt-2">
         <PrivacyRow label="Meu perfil" value={step >= 1 ? "Público" : "Privado"} target={step === 1} />
         <PrivacyRow label="Detalhes dos jogos" value={step >= 2 ? "Público" : "Privado"} target={step === 2} />
-        <label className="mt-2 flex items-start gap-1.5 text-[9px] leading-snug text-mute">
+        <label className="mt-2 flex items-start gap-1.5 text-xs leading-snug text-mute">
           <span
             data-target={step === 3 || undefined}
             className={`mt-px flex h-3 w-3 shrink-0 items-center justify-center rounded-sm border ${
@@ -322,7 +322,7 @@ function PrivacyScreen({ step }: { step: number }) {
         </label>
       </div>
       {step === 4 && (
-        <span data-target className="mt-3 inline-block rounded bg-accent/15 px-2 py-1 text-[10px] font-semibold text-accent">
+        <span data-target className="mt-3 inline-block rounded bg-accent/15 px-2 py-1 text-xs font-semibold text-accent">
           ✓ Salvo automaticamente
         </span>
       )}

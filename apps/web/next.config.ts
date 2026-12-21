@@ -1,24 +1,7 @@
 import type { NextConfig } from "next";
 
-// Política de segurança de conteúdo (CSP), em vigor: o navegador bloqueia o que estiver fora
-// da lista e avisa em /api/csp-report. Passou dias em modo de teste (Report-Only) sem avisos.
-const CSP = [
-  "default-src 'self'",
-  // O Next injeta scripts inline para hidratar a página.
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.steamstatic.com https://steamcdn-a.akamaihd.net",
-  "media-src 'self' blob:",
-  "font-src 'self' data:",
-  "connect-src 'self'",
-  "worker-src 'self' blob:",
-  "manifest-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "report-uri /api/csp-report",
-].join("; ");
+import { buildCsp } from "./src/lib/csp";
+
 
 const config: NextConfig = {
   // O pacote compartilhado é TypeScript puro; o Next precisa compilá-lo.
@@ -35,9 +18,13 @@ const config: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "Content-Security-Policy", value: CSP },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
+      },
+      {
+        // /p/* recebe do proxy a CSP com nonce (ver src/lib/csp.ts).
+        source: "/((?!api/img|p/).*)",
+        headers: [{ key: "Content-Security-Policy", value: buildCsp() }],
       },
     ];
   },

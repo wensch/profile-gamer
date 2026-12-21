@@ -61,7 +61,7 @@ export function WayCard({
   return (
     <article ref={rootRef} id={id} className="dossier-card scroll-mt-24 p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-accent">{tag}</span>
+        <span className="rounded bg-accent/15 px-2 py-0.5 text-xs font-semibold text-accent">{tag}</span>
         <h3 className="font-display text-lg font-bold text-white">{title}</h3>
       </div>
       <p className="mt-1 text-sm text-mute">{hint}</p>
@@ -163,11 +163,11 @@ function Screen({ device, frame, index }: { device: Device; frame: DemoFrame; in
         <span className="h-2 w-2 rounded-full bg-line" />
         <span className="h-2 w-2 rounded-full bg-line" />
         {device === "browser" ? (
-          <span className="ml-2 min-w-0 flex-1 truncate rounded-md bg-void px-2 py-1 font-mono text-[10px] text-ink">
+          <span className="ml-2 min-w-0 flex-1 truncate rounded-md bg-void px-2 py-1 font-mono text-xs text-ink">
             {frame.address ?? "steamcommunity.com"}
           </span>
         ) : (
-          <span className="ml-2 font-mono text-[10px] text-mute">Steam</span>
+          <span className="ml-2 font-mono text-xs text-mute">Steam</span>
         )}
       </div>
       <div className="aspect-[16/11] bg-void">{body}</div>
@@ -192,7 +192,7 @@ function PointerMark({ kind, x, y, index }: { kind: Pointer; x: number; y: numbe
             <path d="M1 1v15l4-4 3 7 3-1.4-3-6.6h5.5z" fill="#fff" stroke="#12171f" strokeWidth="1.2" strokeLinejoin="round" />
           </svg>
           {kind === "rightclick" && (
-            <span className="absolute top-5 left-3 rounded bg-gold px-1.5 py-0.5 text-[9px] font-bold whitespace-nowrap text-void">
+            <span className="absolute top-5 left-3 rounded bg-gold px-1.5 py-0.5 text-xs font-bold whitespace-nowrap text-void">
               botão direito
             </span>
           )}
@@ -213,7 +213,7 @@ export function Chip({ children, target = false, className = "" }: { children: R
   return (
     <span
       data-target={target || undefined}
-      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md px-2 py-1 text-[10px] font-semibold ${
+      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold ${
         target ? "bg-accent text-void ring-2 ring-accent/40 ring-offset-2 ring-offset-void" : "bg-panel-2 text-ink"
       } ${className}`}
     >
@@ -238,7 +238,7 @@ export function Menu({ items, target, className = "" }: { items: string[]; targe
         <div
           key={it}
           data-target={it === target || undefined}
-          className={`rounded px-2 py-1 text-[10px] ${it === target ? "bg-accent text-void font-semibold" : "text-ink"}`}
+          className={`rounded px-2 py-1 text-xs ${it === target ? "bg-accent text-void font-semibold" : "text-ink"}`}
         >
           {it}
         </div>
@@ -252,7 +252,7 @@ export function PasteHere({ value }: { value: string }) {
   return (
     <div className="flex h-full flex-col justify-center gap-3 p-4">
       <span className="font-display text-[13px] font-bold text-white">Profile Gamer</span>
-      <div className="rounded-md border border-accent/60 bg-void-2 px-2 py-2 font-mono text-[10px] break-all text-accent">
+      <div className="rounded-md border border-accent/60 bg-void-2 px-2 py-2 font-mono text-xs break-all text-accent">
         {value}
         <span className="ml-0.5 inline-block h-3 w-px animate-pulse bg-accent align-middle" />
       </div>

@@ -210,7 +210,7 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
     }
   }
 
-  const shareText = `Dossiê gamer de ${dossier.profile.personaName}${ai ? `: ${ai.profileType.name}` : ""}. Descubra o seu:`;
+  const shareText = `Olha que tipo de jogador ${dossier.profile.personaName} é${ai ? `: "${ai.profileType.name}"` : ""} 🎮 Veja o dossiê:`;
 
   async function share(file: File) {
     const data = { files: [file], title: `Dossiê gamer de ${dossier.profile.personaName}`, text: `${shareText} ${shareUrl}` };
@@ -307,7 +307,7 @@ export default function VideoMaker({ shareUrl, ai }: { shareUrl: string; ai: AiR
                     />
                     <span className="min-w-0">
                       <span className="block text-xs font-semibold">{f.label}</span>
-                      <span className="block truncate text-[11px] text-mute">{f.hint}</span>
+                      <span className="block truncate text-xs text-mute">{f.hint}</span>
                     </span>
                   </button>
                 );

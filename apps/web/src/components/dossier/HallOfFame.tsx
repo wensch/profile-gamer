@@ -33,14 +33,14 @@ export function HallOfFame() {
                   <div className="h-full rounded-full bg-accent" style={{ width: `${(t.minutes / max) * 100}%` }} />
                 </div>
                 {ach && ach.total > 0 && (
-                  <div className={`mt-1.5 font-mono text-[11px] ${perfect ? "text-gold" : "text-white/70"}`}>
+                  <div className={`mt-1.5 font-mono text-xs ${perfect ? "text-gold" : "text-white/70"}`}>
                     {perfect ? "★ 100% · " : ""}
                     {ach.unlocked}/{ach.total} conquistas
                   </div>
                 )}
               </div>
               {perfect && (
-                <span className="absolute top-2 right-2 rounded-md bg-gold px-1.5 py-0.5 text-[10px] font-black text-void">
+                <span className="absolute top-2 right-2 rounded-md bg-gold px-1.5 py-0.5 text-xs font-black text-void">
                   100%
                 </span>
               )}
@@ -70,7 +70,7 @@ export function TrophyRoom() {
     <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-[radial-gradient(120%_100%_at_50%_0%,rgb(245_158_11/0.14),transparent_60%)] p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="font-mono text-[10px] tracking-[0.3em] text-gold">SALA DE TROFÉUS</div>
+          <div className="font-mono text-xs tracking-[0.3em] text-gold">SALA DE TROFÉUS</div>
           <h3 className="font-display mt-1 text-2xl font-bold text-white">
             {perfect.length} {perfect.length === 1 ? "platina" : "platinas"}
           </h3>

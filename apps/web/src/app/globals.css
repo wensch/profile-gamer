@@ -116,6 +116,16 @@
     transform: translateY(-4px);
     box-shadow: 0 26px 50px -20px rgb(26 159 255 / 0.35);
   }
+  /* Pôster gerado (sem capa): tom (--h) a partir do nome e cor do pilar (--c). */
+  .poster-art {
+    background:
+      radial-gradient(120% 80% at 20% 10%, hsl(var(--h) 60% 32% / 0.9), transparent 60%),
+      radial-gradient(100% 70% at 90% 100%, color-mix(in srgb, var(--c) 33%, transparent), transparent 60%),
+      linear-gradient(160deg, hsl(var(--h) 35% 14%), #0d1117);
+  }
+  .poster-lines {
+    background-image: repeating-linear-gradient(135deg, #fff 0 1px, transparent 1px 9px);
+  }
   .poster-gold {
     box-shadow: 0 0 0 2px rgb(245 158 11 / 0.75), 0 18px 40px -18px rgb(245 158 11 / 0.55);
   }
@@ -130,10 +140,10 @@
     display: none;
   }
   .section-code {
-    @apply font-mono text-[11px] tracking-[0.25em] text-accent/80 uppercase;
+    @apply font-mono text-xs tracking-[0.25em] text-accent/80 uppercase;
   }
   .stamp {
-    @apply inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] tracking-[0.2em] uppercase;
+    @apply inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-xs tracking-[0.2em] uppercase;
   }
 }
 

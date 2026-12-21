@@ -32,7 +32,7 @@ export function PlayedPillars() {
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-panel via-panel/30 to-transparent" />
               <div className="pointer-events-none absolute inset-x-5 bottom-3 flex items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-mono text-[10px] tracking-[0.25em] text-white/80">
+                  <div className="font-mono text-xs tracking-[0.25em] text-white/80">
                     PILAR {String(i + 1).padStart(2, "0")}
                     {i === 0 && " · PRINCIPAL"}
                   </div>
@@ -40,7 +40,7 @@ export function PlayedPillars() {
                 </div>
                 <div className="shrink-0 text-right">
                   <div className="font-display text-2xl font-bold text-white drop-shadow">{formatHours(p.minutes)}</div>
-                  <div className="font-mono text-[11px] text-white/80">{Math.round(p.share * 100)}% das horas</div>
+                  <div className="font-mono text-xs text-white/80">{Math.round(p.share * 100)}% das horas</div>
                 </div>
               </div>
             </div>
@@ -55,8 +55,8 @@ export function PlayedPillars() {
                       <div className={`poster aspect-[2/3] rounded-lg ${perfect ? "poster-gold" : ""}`}>
                         <Cover game={find(g.name)} variant="capsule" />
                       </div>
-                      <div className="mt-1 truncate text-[11px] text-ink group-hover/game:text-accent">{g.name}</div>
-                      <div className={`font-mono text-[10px] ${perfect ? "text-gold" : "text-mute"}`}>
+                      <div className="mt-1 truncate text-xs text-ink group-hover/game:text-accent">{g.name}</div>
+                      <div className={`font-mono text-xs ${perfect ? "text-gold" : "text-mute"}`}>
                         {formatHours(g.minutes)}
                         {perfect && " ★"}
                       </div>
@@ -95,7 +95,7 @@ export function WishedPillars() {
             <div className="flex flex-1 flex-col p-5">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="font-display leading-tight font-bold text-white">{p.name}</h3>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${WEIGHT_STYLE[p.weight]}`}>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${WEIGHT_STYLE[p.weight]}`}>
                   {p.weight}
                 </span>
               </div>
@@ -106,7 +106,7 @@ export function WishedPillars() {
                     <SteamLink
                       appId={find(e.name).appId}
                       name={e.name}
-                      className="block rounded-md bg-void-2/80 px-2 py-0.5 text-xs text-ink ring-1 ring-line/60 hover:text-accent hover:ring-accent/50"
+                      className="block rounded-md bg-void-2/80 px-2.5 py-1.5 text-xs text-ink ring-1 ring-line/60 hover:text-accent hover:ring-accent/50"
                     >
                       {e.name} <span className="font-mono text-accent/80">#{e.priority}</span>
                     </SteamLink>
@@ -134,11 +134,11 @@ export function HotRadar() {
           <SteamLink appId={find(t.name).appId} name={t.name} className="block">
           <div className="poster aspect-[2/3]">
             <Cover game={find(t.name)} variant="capsule" className="transition duration-500 group-hover:scale-105" />
-            <span className="absolute top-2 left-2 rounded-md bg-void/85 px-1.5 py-0.5 font-mono text-[11px] font-bold text-accent ring-1 ring-accent/40">
+            <span className="absolute top-2 left-2 rounded-md bg-void/85 px-1.5 py-0.5 font-mono text-xs font-bold text-accent ring-1 ring-accent/40">
               #{t.priority}
             </span>
             <span
-              className={`absolute right-2 bottom-2 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
+              className={`absolute right-2 bottom-2 rounded-md px-1.5 py-0.5 font-mono text-xs font-semibold ${
                 t.priceCents != null ? "bg-accent text-void" : "bg-void/85 text-mute ring-1 ring-line"
               }`}
             >
