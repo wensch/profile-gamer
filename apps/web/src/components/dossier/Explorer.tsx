@@ -61,6 +61,7 @@ export function Explorer({
 }) {
   const [tab, setTab] = useState<Tab>(totals.library ? "library" : "wishlist");
   const root = useRef<HTMLDivElement>(null);
+  const results = useRef<HTMLDivElement>(null);
   // Busca as listas completas quando o explorador está chegando na tela.
   useEffect(() => {
     // Depois de uma falha, só tenta de novo pelo botão (sem repetir sozinho).
@@ -200,6 +201,13 @@ export function Explorer({
               setQuery(e.target.value);
               reset();
             }}
+            enterKeyHint="search"
+            // No celular, Enter fecha o teclado e leva até a lista (que fica abaixo dos filtros).
+            onKeyDown={(e) => {
+              if (e.key !== "Enter") return;
+              e.currentTarget.blur();
+              results.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
             placeholder="Buscar jogo…"
             aria-label="Buscar jogo"
             className="h-10 w-full rounded-md border border-line bg-void-2 px-3 text-sm text-white placeholder:text-mute/60 focus:border-accent focus:outline-none"
@@ -287,7 +295,7 @@ export function Explorer({
         </div>
       )}
 
-      <div className={`mt-4 text-xs text-mute ${partial ? "no-print" : ""}`} aria-live="polite">
+      <div ref={results} className={`mt-4 scroll-mt-24 text-xs text-mute ${partial ? "no-print" : ""}`} aria-live="polite">
         {partial ? (
           failed ? (
             <>
