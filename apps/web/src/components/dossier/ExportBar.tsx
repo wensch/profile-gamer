@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { dossierToMarkdown, dossierToText, type AiReading, type Dossier } from "@app/core/steam";
 import { fileSlug, SocialShare } from "@/components/share/SocialShare";
+import { CompareButton } from "@/components/compare/CompareButton";
 import { VideoButton } from "./VideoMaker";
 
 function download(filename: string, content: string, type: string) {
@@ -120,6 +121,13 @@ export function ExportBar({
         compact={variant === "bar"}
         className={variant === "sheet" ? "col-span-3 justify-center py-1!" : ""}
       />
+      {query && (
+        <CompareButton
+          query={query}
+          name={dossier.profile.personaName}
+          className={`${btn} ${variant === "sheet" ? "col-span-3" : ""}`}
+        />
+      )}
       {variant === "sheet" ? (
         // No celular os arquivos ficam recolhidos: o destaque é compartilhar e o vídeo.
         <details className="group col-span-3 py-0!">

@@ -27,14 +27,17 @@ export function proxy(req: NextRequest) {
   // Link inválido: página estática (sem nonce nos scripts), fica com a CSP das demais.
   // Sem distinção de maiúsculas: a Vercel serve /P/... pela mesma rota.
   const slug = path.match(/^\/p\/([^/]+)\/?$/i)?.[1];
-  if (slug && !parseSteamInput(slug)) {
+  // Comparação (/comparar/<seu>/<amigo>): também mostra dados vindos da Steam, então leva nonce.
+  const pair = path.match(/^\/comparar\/([^/]+)\/([^/]+)\/?$/)?.slice(1);
+  const slugs = slug ? [slug] : pair;
+  if (slugs && slugs.some((s) => !parseSteamInput(s))) {
     const res = NextResponse.rewrite(new URL("/perfil-invalido", req.url));
     res.headers.set("Content-Security-Policy", buildCsp());
     return res;
   }
-  // Só o dossiê (/p/<slug>) é renderizado a cada visita e pode levar nonce. O resto que passa
-  // aqui (404 de /p/x/y, imagem de compartilhamento) vem de cache: CSP sem nonce.
-  if (!slug) {
+  // Só o dossiê e a comparação são renderizados a cada visita e podem levar nonce. O resto que
+  // passa aqui (404 de /p/x/y, imagem de compartilhamento) vem de cache: CSP sem nonce.
+  if (!slugs) {
     const res = NextResponse.next();
     res.headers.set("Content-Security-Policy", buildCsp());
     return res;
@@ -52,4 +55,4 @@ export function proxy(req: NextRequest) {
 }
 
 // /P/... também (a Vercel não diferencia maiúsculas nesta rota).
-export const config = { matcher: ["/p/:path*", "/P/:path*"] };
+export const config = { matcher: ["/p/:path*", "/P/:path*", "/comparar/:path*"] };

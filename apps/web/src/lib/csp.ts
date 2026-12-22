@@ -1,7 +1,7 @@
 // Política de segurança de conteúdo (CSP), em vigor: o navegador bloqueia o que estiver fora
 // da lista e avisa em /api/csp-report.
 //
-// - Páginas de perfil (/p/*): o proxy gera um nonce por visita e só scripts com ele rodam
+// - Páginas de perfil (/p/*) e comparação (/comparar/*): o proxy gera um nonce por visita e só scripts com ele rodam
 //   ('strict-dynamic' deixa esses carregarem os pedaços do app). Um script injetado não roda.
 // - Demais páginas (estáticas, em cache): o Next injeta scripts inline sem nonce, então ficam
 //   com 'unsafe-inline'. Elas não mostram dados vindos de terceiros.

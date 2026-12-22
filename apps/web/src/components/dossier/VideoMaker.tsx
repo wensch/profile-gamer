@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AiReading } from "@app/core/steam";
 import { Sheet } from "@/components/app/Sheet";
@@ -13,13 +13,23 @@ const VideoMaker = dynamic(() => import("./VideoMakerPanel"), {
 });
 
 /** Botão + painel que gera o vídeo (vertical ou quadrado) do dossiê no próprio navegador. */
-export function VideoButton({ shareUrl, ai, className }: { shareUrl: string; ai: AiReading | null; className: string }) {
+export function VideoButton({
+  shareUrl,
+  ai,
+  className,
+  children = "Vídeo ▶",
+}: {
+  shareUrl: string;
+  ai: AiReading | null;
+  className: string;
+  children?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
       <button type="button" className={className} onClick={() => setOpen(true)}>
-        Vídeo ▶
+        {children}
       </button>
       {open &&
         createPortal(
