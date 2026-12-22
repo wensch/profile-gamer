@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useCallback, useState, type CSSProperties } from "react";
 import { PILLARS } from "@app/core/steam";
 import type { GameRef } from "@/lib/art";
 
@@ -41,6 +41,10 @@ export function Cover({
 }) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  // Vinda do cache, a imagem pode terminar antes da hidratação: o onLoad já passou e a capa ficaria invisível.
+  const imgRef = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+  }, []);
   const src = failed ? null : pick(game, variant);
   return (
     <div className={`relative h-full w-full overflow-hidden ${className}`}>
@@ -49,6 +53,7 @@ export function Cover({
       {src && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={imgRef}
           src={src}
           alt={named ? "" : game.name}
           loading="lazy"
