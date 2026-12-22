@@ -22,8 +22,8 @@ const config: NextConfig = {
         ],
       },
       {
-        // /p/* recebe do proxy a CSP com nonce (ver src/lib/csp.ts).
-        source: "/((?!api/img|p/).*)",
+        // /p/* e /comparar/* recebem do proxy a CSP (com nonce; ver src/lib/csp.ts).
+        source: "/((?!api/img|p/|comparar/).*)",
         headers: [{ key: "Content-Security-Policy", value: buildCsp() }],
       },
     ];

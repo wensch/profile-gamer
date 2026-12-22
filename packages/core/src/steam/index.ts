@@ -5,3 +5,4 @@ export * from "./analyze";
 export * from "./markdown";
 export * from "./ai";
 export * from "./slim";
+export * from "./compare";

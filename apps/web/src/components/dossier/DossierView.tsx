@@ -31,6 +31,7 @@ const PriceBandChart = dynamic(() => import("./Charts").then((m) => m.PriceBandC
   loading: chartBox("h-[180px]"),
 });
 import { ExportBar } from "./ExportBar";
+import { VideoButton } from "./VideoMaker";
 import { Explorer } from "./Explorer";
 import { HallOfFame, TrophyRoom } from "./HallOfFame";
 import { Insights } from "./Insights";
@@ -142,7 +143,15 @@ export function DossierView({
         </div>
       </div>
 
-      <MobileDock items={dock} actions={<ExportBar dossier={dossier} ensureFull={ensureFull} query={query} shareUrl={shareUrl} variant="sheet" ai={aiReading} />} />
+      <MobileDock
+        items={dock}
+        extra={
+          <VideoButton shareUrl={shareUrl} ai={aiReading} className="flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium text-accent">
+            <span className="rounded-full px-3 py-1">{dockIcon("video")}</span>
+            <span className="truncate">Vídeo</span>
+          </VideoButton>
+        }
+        actions={<ExportBar dossier={dossier} ensureFull={ensureFull} query={query} shareUrl={shareUrl} variant="sheet" ai={aiReading} />} />
 
       <main className="pb-dock mx-auto max-w-6xl space-y-16 px-4 py-8 md:space-y-20 md:py-10">
         <StatusBanner dossier={dossier} />

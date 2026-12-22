@@ -12,6 +12,7 @@ const I = {
   pilares: <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5" />,
   wish: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
   explorar: <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" />,
+  video: <path d="M4 6h11a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM16 10l5-3v10l-5-3" />,
   share: <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />,
 };
 
@@ -24,7 +25,7 @@ export function dockIcon(name: keyof typeof I) {
 }
 
 /** Barra inferior do dossiê no celular: seções + ações (compartilhar/exportar). */
-export function MobileDock({ items, actions }: { items: DockItem[]; actions: ReactNode }) {
+export function MobileDock({ items, actions, extra }: { items: DockItem[]; actions: ReactNode; extra?: ReactNode }) {
   const [active, setActive] = useState(items[0]?.id);
   const [open, setOpen] = useState(false);
 
@@ -79,6 +80,7 @@ export function MobileDock({ items, actions }: { items: DockItem[]; actions: Rea
               </a>
             );
           })}
+          {extra}
           <button
             type="button"
             onClick={() => setOpen(true)}
