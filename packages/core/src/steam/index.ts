@@ -6,3 +6,4 @@ export * from "./markdown";
 export * from "./ai";
 export * from "./slim";
 export * from "./compare";
+export * from "./music";

@@ -6,7 +6,7 @@ import { SteamLink } from "@/components/ui/SteamLink";
 
 // Um único componente cliente recebe o dossiê: o payload (biblioteca + wishlist)
 // viaja uma vez só do servidor para o navegador.
-import { unpackDossier, type AiReading as Reading, type Dossier, type PackedDossier } from "@app/core/steam";
+import { unpackDossier, type AiReading as Reading, type Dossier, type MusicPick, type PackedDossier } from "@app/core/steam";
 import { Section } from "@/components/ui/Section";
 import { AiReading, type AiInitial } from "./AiReading";
 import { dockIcon, MobileDock, type DockItem } from "./MobileDock";
@@ -35,6 +35,7 @@ import { VideoButton } from "./VideoMaker";
 import { Explorer } from "./Explorer";
 import { HallOfFame, TrophyRoom } from "./HallOfFame";
 import { Insights } from "./Insights";
+import { Mixtape } from "./Mixtape";
 import { MetricsGrid } from "./MetricsGrid";
 import { HotRadar, PlayedPillars, WishedPillars } from "./Pillars";
 import { ProfileHero } from "./ProfileHero";
@@ -43,6 +44,7 @@ import { StatusBanner } from "./StatusBanner";
 const NAV = [
   ["ia", "Leitura da IA"],
   ["hall", "Hall da Fama"],
+  ["trilha", "Trilha"],
   ["raio-x", "Raio-X"],
   ["pilares", "Pilares"],
   ["wishlist", "Wishlist"],
@@ -56,12 +58,14 @@ export function DossierView({
   query,
   aiEnabled,
   initialAi,
+  music,
 }: {
   dossier: PackedDossier;
   shareUrl: string;
   query: string;
   aiEnabled: boolean;
   initialAi: AiInitial;
+  music: MusicPick[];
 }) {
   // O servidor manda o dossiê compactado (URLs de capa encurtadas); aqui volta ao normal.
   const first = useMemo(() => unpackDossier(packed), [packed]);
@@ -129,7 +133,7 @@ export function DossierView({
       <div className="no-print z-20 hidden border-b border-line/40 bg-void/85 backdrop-blur-md md:sticky md:top-14 md:block">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
           <nav aria-label="Seções" className="no-scrollbar flex gap-1 overflow-x-auto">
-            {NAV.filter(([id]) => id !== "ia" || aiEnabled).map(([id, label]) => (
+            {NAV.filter(([id]) => (id !== "ia" || aiEnabled) && (id !== "trilha" || music.length > 0)).map(([id, label]) => (
               <a
                 key={id}
                 href={`#${id}`}
@@ -179,13 +183,19 @@ export function DossierView({
           </Section>
         )}
 
-        <Section id="raio-x" code="02" title="Raio-X Numérico" subtitle="As métricas que definem o comportamento.">
+        {music.length > 0 && (
+          <Section id="trilha" code="02" title="Sua trilha sonora" subtitle="Músicas para ouvir jogando, no clima dos jogos que você mais joga.">
+            <Mixtape picks={music} />
+          </Section>
+        )}
+
+        <Section id="raio-x" code="03" title="Raio-X Numérico" subtitle="As métricas que definem o comportamento.">
           <MetricsGrid dossier={dossier} />
         </Section>
 
         <Section
           id="pilares"
-          code="03"
+          code="04"
           title="Os Pilares do Jogador"
           subtitle="Onde as horas realmente vão: jogos agrupados por afinidade mecânica e temática."
         >
@@ -217,7 +227,7 @@ export function DossierView({
 
         <Section
           id="wishlist"
-          code="04"
+          code="05"
           title="O Que Mais Deseja"
           subtitle={`Padrões da wishlist de ${m.wishlistCount.toLocaleString("pt-BR")} jogos.`}
         >
@@ -258,14 +268,14 @@ export function DossierView({
 
         <Section
           id="insights"
-          code="05"
+          code="06"
           title='O padrão "8 ou 80"'
           subtitle="Insights detectados cruzando horas, demos, notas e wishlist."
         >
           <Insights />
         </Section>
 
-        <Section id="explorador" code="06" title="Explorador" subtitle="Biblioteca e wishlist completas, com busca, filtros e ordenação.">
+        <Section id="explorador" code="07" title="Explorador" subtitle="Biblioteca e wishlist completas, com busca, filtros e ordenação.">
           <Explorer
             dossier={dossier}
             totals={totals}

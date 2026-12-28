@@ -1,34 +1,10 @@
 // Trilhas sonoras do vídeo, compostas por código e sintetizadas no navegador (Web Audio).
 // Nada de arquivo de áudio nem música de terceiros: zero custo e sem problema de direitos autorais.
-import type { AiReading, Dossier, PillarId } from "@app/core/steam";
+import type { AiReading, Dossier } from "@app/core/steam";
 import { isTrackId, type TrackId } from "./tracks";
 
 export { TRACKS, TRACK_IDS, isTrackId, type TrackId, type TrackInfo } from "./tracks";
-import { normalizeTitle } from "@app/core/steam";
-
-
-
-/** Temas que nenhum pilar cobre, pelas tags da Steam (em inglês). */
-const BY_TAG: [RegExp, TrackId][] = [
-  [/\bwestern\b|cowboy|wild west/i, "faroeste"],
-  [/\bspace\b|sci-fi|science fiction|space sim|aliens/i, "espacial"],
-  [/\bcute\b|funny|cartoon|family friendly|comedy|colorful|cozy|wholesome/i, "animada"],
-  [/horror|psychological horror|survival horror/i, "terror"],
-];
-
-const BY_PILLAR: Record<PillarId, TrackId> = {
-  survival: "acampamento",
-  souls: "chefao",
-  coop: "neon",
-  narrative: "jornada",
-  horror: "terror",
-  puzzle: "lofi",
-  indie: "pixel",
-  roguelite: "pixel",
-  sim: "lofi",
-  tools: "lofi",
-  other: "neon",
-};
+import { MOOD_BY_PILLAR, moodOf, normalizeTitle } from "@app/core/steam";
 
 /** A IA escolhe quando já leu o perfil; senão vale a regra local abaixo. */
 export function pickTrack(dossier: Dossier, ai: AiReading | null): { id: TrackId; reason: string; byAi: boolean } {
@@ -50,13 +26,10 @@ export function suggestTrack(dossier: Dossier): { id: TrackId; reason: string } 
   for (const c of candidates) {
     const g = byName.get(normalizeTitle(c.name));
     if (!g) continue;
-    // Só as 6 tags mais votadas: "Space" lá no fim da lista não faz o jogo ser espacial.
-    const tags = g.tags.slice(0, 6).join(" | ");
-    const theme = BY_TAG.find(([re]) => re.test(tags));
-    if (theme) return { id: theme[1], reason: `pelo seu ${c.label}: ${c.name}` };
-    if (g.pillar !== "other") return { id: BY_PILLAR[g.pillar], reason: `pelo seu ${c.label}: ${c.name}` };
+    const mood = moodOf(g);
+    if (mood) return { id: mood, reason: `pelo seu ${c.label}: ${c.name}` };
   }
-  return { id: BY_PILLAR[dossier.archetype.primary] ?? "neon", reason: "pelo seu arquétipo" };
+  return { id: MOOD_BY_PILLAR[dossier.archetype.primary] ?? "neon", reason: "pelo seu arquétipo" };
 }
 
 // ---------------------------------------------------------------------------
