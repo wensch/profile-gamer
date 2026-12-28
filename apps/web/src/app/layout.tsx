@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { InstallButton } from "@/components/app/InstallButton";
+import { VisitCounter } from "@/components/app/VisitCounter";
 import { Logo } from "@/components/ui/Logo";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
@@ -62,8 +63,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </header>
         {children}
         <footer className="no-print mx-auto max-w-6xl px-4 py-10 pb-28 text-center text-xs text-mute md:pb-10">
-          Projeto independente, sem afiliação com a Valve. Dados públicos obtidos pela Steam Web API.
+          <p>Projeto independente, sem afiliação com a Valve. Dados públicos obtidos pela Steam Web API.</p>
+          <Link href="/privacidade" className="mt-1 inline-block py-3 text-ink underline underline-offset-2 hover:text-accent">
+            Privacidade e contato
+          </Link>
         </footer>
+        <VisitCounter />
       </body>
     </html>
   );

@@ -122,11 +122,9 @@ async function checkIp(client: SupabaseClient, ip: string) {
   if (today.filter((r) => Date.parse(r.created_at) >= hourAgo).length >= IP_LIMIT) throw rateLimited();
   const { error: insertError } = await client.from(HITS_TABLE).insert({ ip_hash: hash });
   if (insertError) return checkIpMemory(ip);
-  // Faxina: nada com mais de 1 dia fica guardado.
-  if (Math.random() < 0.1) {
-    const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
-    await client.from(HITS_TABLE).delete().lt("created_at", dayAgo);
-  }
+  // Faxina a cada leitura nova: a página de privacidade promete apagar o que passou de 24 h.
+  const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
+  await client.from(HITS_TABLE).delete().lt("created_at", dayAgo);
 }
 
 // --- Cache no Supabase --------------------------------------------------------

@@ -73,6 +73,14 @@ export function AiReading({
               <>✦ Gerar leitura com IA</>
             )}
           </button>
+          {state.kind !== "loading" && (
+            <p className="no-print mt-3 text-xs text-mute">
+              Envia um resumo do perfil, sem o apelido, ao Google.{" "}
+              <a href="/privacidade" className="underline underline-offset-2 hover:text-accent">
+                Saiba mais
+              </a>
+            </p>
+          )}
           {state.kind === "loading" && (
             <p className="mt-3 text-xs text-mute">Isso leva uns 10 a 20 segundos.</p>
           )}
