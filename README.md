@@ -76,7 +76,10 @@ Steam → Editar perfil → Configurações de privacidade: **Meu perfil** e **D
 
 ## No ar
 
-- Endereço oficial: https://profilegamer.vercel.app (`NEXT_PUBLIC_SITE_URL` na Vercel, usado nos links e imagens de compartilhamento)
+- Endereço oficial: https://gamer.mawen.app (`NEXT_PUBLIC_SITE_URL` na Vercel, usado nos links e imagens de compartilhamento)
+- Privacidade e contato: `/privacidade`. O e-mail vem de `CONTACT_EMAIL` (só na Vercel). Mudou o que é coletado
+  ou guardado? Atualize essa página junto.
+- Acessos: Vercel Web Analytics, sem cookies. `src/lib/analyticsPath.ts` tira o apelido do endereço antes do envio.
 - Instalável como app (PWA): `app/manifest.ts`, ícones em `app/icon.svg`, `app/apple-icon.tsx` e `/icons/[size]`
 - Guia "como achar meu perfil": `/como-encontrar`. A busca aceita link, apelido, SteamID64, SteamID3 e código de amigo.
 

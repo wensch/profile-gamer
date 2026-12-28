@@ -93,7 +93,8 @@ export function buildAiPrompt(d: Dossier): string {
   const played = [...d.library].filter((g) => g.minutes > 0).sort((a, b) => b.minutes - a.minutes);
   const lines: string[] = [];
 
-  lines.push(`Jogador: ${d.profile.personaName}${d.profile.memberSince ? ` (na Steam desde ${d.profile.memberSince})` : ""}`);
+  // Sem apelido nem SteamID: a página de privacidade promete que eles não vão para a IA.
+  if (d.profile.memberSince) lines.push(`Na Steam desde ${d.profile.memberSince}`);
   lines.push(`Arquétipo calculado: ${d.archetype.title}. Traços: ${d.archetype.traits.join("; ")}`);
 
   if (d.library.length) {
