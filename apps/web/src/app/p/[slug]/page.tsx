@@ -4,7 +4,7 @@ import { cache } from "react";
 import { DossierView } from "@/components/dossier/DossierView";
 import { ErrorState } from "@/components/dossier/ErrorState";
 import { aiConfigured, getCachedReading } from "@/lib/ai";
-import { packDossier, safeDecode, trimDossier } from "@app/core/steam";
+import { packDossier, pickMusic, safeDecode, trimDossier } from "@app/core/steam";
 import { getDossier, SteamError } from "@/lib/steam";
 
 export const maxDuration = 60;
@@ -59,10 +59,14 @@ export default async function DossierPage({ params }: Props) {
       ])
     : null;
 
+  // Aqui, com a biblioteca inteira: no navegador ela pode chegar cortada.
+  const music = pickMusic(r.dossier);
+
   return (
     <DossierView
       // Perfil grande: só parte das listas vai agora; o explorador busca o resto depois.
-      dossier={trimDossier(packDossier(r.dossier), ai?.reading)}
+      dossier={trimDossier(packDossier(r.dossier), [ai?.reading, music])}
+      music={music}
       shareUrl={shareUrl}
       query={safeDecode(slug)}
       aiEnabled={aiConfigured()}
