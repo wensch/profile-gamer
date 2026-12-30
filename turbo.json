@@ -15,6 +15,7 @@
       ],
       "env": [
         "NEXT_PUBLIC_*",
+        "CONTACT_EMAIL",
         "STEAM_API_KEY",
         "PROFILE_GAMER_BOT_EMAIL",
         "PROFILE_GAMER_BOT_PASSWORD"
